@@ -1,0 +1,62 @@
+[
+  {
+    "empathy": 4,
+    "accuracy": 5,
+    "actionability": 5,
+    "naturalness": 4,
+    "comment": "回复较自然，信息准确且有具体操作步骤，但语气稍显模板化",
+    "session_id": "S00034",
+    "scene": {
+      "major": "补发换货",
+      "minor": "直播承诺赠品"
+    }
+  },
+  {
+    "empathy": 4,
+    "accuracy": 2,
+    "actionability": 3,
+    "naturalness": 3,
+    "comment": "共情较好，但存在虚构单号和承诺未核实的退款流程，不够真实自然",
+    "session_id": "S00010",
+    "scene": {
+      "major": "不良反应",
+      "minor": "泛红刺痒"
+    }
+  },
+  {
+    "empathy": 5,
+    "accuracy": 4,
+    "actionability": 5,
+    "naturalness": 4,
+    "comment": "共情到位，信息清晰，语气自然，但部分细节可能超出实际处理范围",
+    "session_id": "S00015",
+    "scene": {
+      "major": "不良反应",
+      "minor": "过敏就医"
+    }
+  },
+  {
+    "empathy": 4,
+    "accuracy": 3,
+    "actionability": 4,
+    "naturalness": 3,
+    "comment": "共情不错，信息较具体但报告编号略显生硬",
+    "session_id": "S00140",
+    "scene": {
+      "major": "产品咨询",
+      "minor": "比价与决策"
+    }
+  },
+  {
+    "empathy": 4,
+    "accuracy": 3,
+    "actionability": 4,
+    "naturalness": 3,
+    "comment": "共情不错，但部分信息可能不真实，如自动加入VIP和福利券",
+    "session_id": "S00106",
+    "scene": {
+      "major": "其他服务",
+      "minor": "好评回访"
+    }
+  }
+]

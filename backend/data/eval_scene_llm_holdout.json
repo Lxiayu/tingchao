@@ -1,0 +1,491 @@
+{
+ "task": "scene",
+ "backend": "llm",
+ "split": "holdout",
+ "n": 45,
+ "elapsed_s": 20.5,
+ "major": {
+  "accuracy": 0.8,
+  "macro_f1": 0.814
+ },
+ "minor": {
+  "accuracy": 0.778,
+  "macro_f1": 0.72
+ },
+ "top_confusions_minor": [
+  [
+   "退款进度查询",
+   "售后期关闭过敏退款",
+   2
+  ],
+  [
+   "退款迟迟不到账",
+   "退款金额少退补打",
+   1
+  ],
+  [
+   "拦截改址",
+   "催发货",
+   1
+  ],
+  [
+   "直播间承诺纠纷",
+   "直播承诺赠品",
+   1
+  ],
+  [
+   "正品鉴别咨询",
+   "质疑正品退货",
+   1
+  ],
+  [
+   "仅退款疑似异常",
+   "拆封少件拒收",
+   1
+  ],
+  [
+   "优惠与赠品咨询",
+   "预售尾款咨询",
+   1
+  ],
+  [
+   "会员权益加赠补发",
+   "积分兑换咨询",
+   1
+  ]
+ ],
+ "per_class_major": [
+  {
+   "label": "不良反应",
+   "support": 3,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  {
+   "label": "产品咨询",
+   "support": 8,
+   "precision": 1.0,
+   "recall": 0.75,
+   "f1": 0.857
+  },
+  {
+   "label": "会员服务",
+   "support": 1,
+   "precision": 0.5,
+   "recall": 1.0,
+   "f1": 0.667
+  },
+  {
+   "label": "其他服务",
+   "support": 1,
+   "precision": 1.0,
+   "recall": 1.0,
+   "f1": 1.0
+  },
+  {
+   "label": "售后退货",
+   "support": 6,
+   "precision": 0.833,
+   "recall": 0.833,
+   "f1": 0.833
+  },
+  {
+   "label": "物流异常",
+   "support": 5,
+   "precision": 0.8,
+   "recall": 0.8,
+   "f1": 0.8
+  },
+  {
+   "label": "物流服务",
+   "support": 3,
+   "precision": 0.75,
+   "recall": 1.0,
+   "f1": 0.857
+  },
+  {
+   "label": "补发换货",
+   "support": 7,
+   "precision": 0.857,
+   "recall": 0.857,
+   "f1": 0.857
+  },
+  {
+   "label": "订单服务",
+   "support": 7,
+   "precision": 0.75,
+   "recall": 0.429,
+   "f1": 0.545
+  },
+  {
+   "label": "退款打款",
+   "support": 4,
+   "precision": 0.571,
+   "recall": 1.0,
+   "f1": 0.727
+  }
+ ],
+ "predictions": [
+  {
+   "session_id": "S00002",
+   "pred_major": "产品咨询",
+   "pred_minor": "套装搭配推荐",
+   "gt_major": "产品咨询",
+   "gt_minor": "套装搭配推荐",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00005",
+   "pred_major": "退款打款",
+   "pred_minor": "退款金额少退补打",
+   "gt_major": "订单服务",
+   "gt_minor": "退款迟迟不到账",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00010",
+   "pred_major": "不良反应",
+   "pred_minor": "泛红刺痒",
+   "gt_major": "不良反应",
+   "gt_minor": "泛红刺痒",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00016",
+   "pred_major": "退款打款",
+   "pred_minor": "售后期关闭过敏退款",
+   "gt_major": "订单服务",
+   "gt_minor": "退款进度查询",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00018",
+   "pred_major": "补发换货",
+   "pred_minor": "错发色号",
+   "gt_major": "补发换货",
+   "gt_minor": "错发色号",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00023",
+   "pred_major": "物流异常",
+   "pred_minor": "包裹少件",
+   "gt_major": "物流异常",
+   "gt_minor": "包裹少件",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00028",
+   "pred_major": "物流服务",
+   "pred_minor": "催发货",
+   "gt_major": "物流异常",
+   "gt_minor": "拦截改址",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00030",
+   "pred_major": "其他服务",
+   "pred_minor": "好评回访",
+   "gt_major": "其他服务",
+   "gt_minor": "好评回访",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00034",
+   "pred_major": "补发换货",
+   "pred_minor": "直播承诺赠品",
+   "gt_major": "订单服务",
+   "gt_minor": "直播间承诺纠纷",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00035",
+   "pred_major": "补发换货",
+   "pred_minor": "漏发赠品",
+   "gt_major": "补发换货",
+   "gt_minor": "漏发赠品",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00042",
+   "pred_major": "订单服务",
+   "pred_minor": "保价申请被拒",
+   "gt_major": "订单服务",
+   "gt_minor": "保价申请被拒",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00047",
+   "pred_major": "售后退货",
+   "pred_minor": "质疑正品退货",
+   "gt_major": "产品咨询",
+   "gt_minor": "正品鉴别咨询",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00050",
+   "pred_major": "物流异常",
+   "pred_minor": "包裹破损",
+   "gt_major": "物流异常",
+   "gt_minor": "包裹破损",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00054",
+   "pred_major": "补发换货",
+   "pred_minor": "错发色号",
+   "gt_major": "补发换货",
+   "gt_minor": "错发色号",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00055",
+   "pred_major": "退款打款",
+   "pred_minor": "大促价保补差",
+   "gt_major": "退款打款",
+   "gt_minor": "大促价保补差",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00057",
+   "pred_major": "物流服务",
+   "pred_minor": "物流查询",
+   "gt_major": "物流服务",
+   "gt_minor": "物流查询",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00059",
+   "pred_major": "售后退货",
+   "pred_minor": "拆封少件拒收",
+   "gt_major": "售后退货",
+   "gt_minor": "仅退款疑似异常",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00061",
+   "pred_major": "物流服务",
+   "pred_minor": "物流查询",
+   "gt_major": "物流服务",
+   "gt_minor": "物流查询",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00062",
+   "pred_major": "物流服务",
+   "pred_minor": "催发货",
+   "gt_major": "物流服务",
+   "gt_minor": "催发货",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00066",
+   "pred_major": "订单服务",
+   "pred_minor": "预售尾款咨询",
+   "gt_major": "订单服务",
+   "gt_minor": "预售尾款咨询",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00067",
+   "pred_major": "产品咨询",
+   "pred_minor": "色号选择",
+   "gt_major": "产品咨询",
+   "gt_minor": "色号选择",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00070",
+   "pred_major": "不良反应",
+   "pred_minor": "闷痘爆痘",
+   "gt_major": "不良反应",
+   "gt_minor": "闷痘爆痘",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00072",
+   "pred_major": "退款打款",
+   "pred_minor": "退货运费报销",
+   "gt_major": "退款打款",
+   "gt_minor": "退货运费报销",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00074",
+   "pred_major": "补发换货",
+   "pred_minor": "漏发赠品",
+   "gt_major": "补发换货",
+   "gt_minor": "漏发赠品",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00075",
+   "pred_major": "物流异常",
+   "pred_minor": "显示签收未收到",
+   "gt_major": "物流异常",
+   "gt_minor": "显示签收未收到",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00078",
+   "pred_major": "售后退货",
+   "pred_minor": "质疑正品退货",
+   "gt_major": "售后退货",
+   "gt_minor": "质疑正品退货",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00083",
+   "pred_major": "产品咨询",
+   "pred_minor": "成分与肤质适配",
+   "gt_major": "产品咨询",
+   "gt_minor": "成分与肤质适配",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00084",
+   "pred_major": "退款打款",
+   "pred_minor": "售后期关闭过敏退款",
+   "gt_major": "订单服务",
+   "gt_minor": "退款进度查询",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00087",
+   "pred_major": "补发换货",
+   "pred_minor": "少发正装",
+   "gt_major": "补发换货",
+   "gt_minor": "少发正装",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00091",
+   "pred_major": "订单服务",
+   "pred_minor": "预售尾款咨询",
+   "gt_major": "产品咨询",
+   "gt_minor": "优惠与赠品咨询",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00092",
+   "pred_major": "产品咨询",
+   "pred_minor": "使用方法",
+   "gt_major": "产品咨询",
+   "gt_minor": "使用方法",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00093",
+   "pred_major": "物流异常",
+   "pred_minor": "物流停滞疑似丢件",
+   "gt_major": "物流异常",
+   "gt_minor": "物流停滞疑似丢件",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00102",
+   "pred_major": "售后退货",
+   "pred_minor": "色号不合适退货",
+   "gt_major": "售后退货",
+   "gt_minor": "色号不合适退货",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00117",
+   "pred_major": "订单服务",
+   "pred_minor": "发票申请",
+   "gt_major": "订单服务",
+   "gt_minor": "发票申请",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00153",
+   "pred_major": "会员服务",
+   "pred_minor": "积分兑换咨询",
+   "gt_major": "补发换货",
+   "gt_minor": "会员权益加赠补发",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00154",
+   "pred_major": "不良反应",
+   "pred_minor": "过敏就医",
+   "gt_major": "不良反应",
+   "gt_minor": "过敏就医",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00161",
+   "pred_major": "售后退货",
+   "pred_minor": "七天无理由退货",
+   "gt_major": "售后退货",
+   "gt_minor": "七天无理由退货",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00169",
+   "pred_major": "产品咨询",
+   "pred_minor": "比价与决策",
+   "gt_major": "产品咨询",
+   "gt_minor": "比价与决策",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00200",
+   "pred_major": "退款打款",
+   "pred_minor": "退款金额少退补打",
+   "gt_major": "退款打款",
+   "gt_minor": "退款金额少退补打",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00203",
+   "pred_major": "补发换货",
+   "pred_minor": "破损换货",
+   "gt_major": "补发换货",
+   "gt_minor": "破损换货",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00232",
+   "pred_major": "售后退货",
+   "pred_minor": "使用不适退货",
+   "gt_major": "售后退货",
+   "gt_minor": "使用不适退货",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00277",
+   "pred_major": "物流异常",
+   "pred_minor": "包裹破损",
+   "gt_major": "售后退货",
+   "gt_minor": "拆封少件拒收",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00303",
+   "pred_major": "产品咨询",
+   "pred_minor": "孕妇可用咨询",
+   "gt_major": "产品咨询",
+   "gt_minor": "孕妇可用咨询",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00364",
+   "pred_major": "会员服务",
+   "pred_minor": "积分兑换咨询",
+   "gt_major": "会员服务",
+   "gt_minor": "积分兑换咨询",
+   "method": "llm"
+  },
+  {
+   "session_id": "S00381",
+   "pred_major": "退款打款",
+   "pred_minor": "售后期关闭过敏退款",
+   "gt_major": "退款打款",
+   "gt_minor": "售后期关闭过敏退款",
+   "method": "llm"
+  }
+ ]
+}

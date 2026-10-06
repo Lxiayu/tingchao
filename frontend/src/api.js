@@ -1,0 +1,51 @@
+const BASE = '/api'
+
+async function get(path) {
+  const res = await fetch(BASE + path)
+  if (!res.ok) throw new Error(`${res.status} ${path}`)
+  return res.json()
+}
+
+async function post(path, body) {
+  const res = await fetch(BASE + path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+  if (!res.ok) throw new Error(`${res.status} ${path}`)
+  return res.json()
+}
+
+export const api = {
+  health: () => get('/health'),
+  sessions: () => get('/sessions'),
+  messages: (id) => get(`/sessions/${id}/messages`),
+  trajectory: (id) => get(`/sessions/${id}/trajectory`),
+  analyze: (id, uptoSeq) =>
+    get(`/sessions/${id}/analyze${uptoSeq ? `?upto_seq=${uptoSeq}` : ''}`),
+  dashboard: () => get('/dashboard/detail'),
+  submitTicket: (sessionId, prefill) =>
+    post('/actions/ticket-submit', { session_id: sessionId, prefill }),
+  escalate: (sessionId, level, target) =>
+    post('/actions/escalate', { session_id: sessionId, level, target }),
+  setRiskStatus: (sessionId, status) =>
+    post('/actions/risk-status', { session_id: sessionId, status }),
+}
+
+export const RISK_META = {
+  0: { label: '正常', color: '#52c41a' },
+  1: { label: '关注', color: '#faad14' },
+  2: { label: '高风险', color: '#fa541c' },
+  3: { label: '紧急', color: '#f5222d' },
+}
+
+export const RISK_TEXT = { low: 0, medium: 1, high: 2, critical: 3 }
+
+export const EMOTION_META = {
+  愤怒: { color: '#f5222d', icon: '😠' },
+  焦虑: { color: '#fa8c16', icon: '😟' },
+  不满: { color: '#fa541c', icon: '😒' },
+  困惑: { color: '#722ed1', icon: '😕' },
+  满意: { color: '#52c41a', icon: '😊' },
+  中性: { color: '#8c8c8c', icon: '😐' },
+}

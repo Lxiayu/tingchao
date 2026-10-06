@@ -1,0 +1,236 @@
+"""FastAPI 后端：客服工作台 API。
+
+启动：uvicorn app.main:app --reload --port 8000
+首次运行前执行 ETL：python -m app.etl
+"""
+from fastapi import Body, FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
+
+from . import actions, db, trajectory, config
+from .agent import pipeline
+from .llm import usage_stats, degraded, use_mock
+
+app = FastAPI(title="数据共情者 — 消费者的AI管家", version="0.1.0")
+app.add_middleware(
+    CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"],
+)
+db.init_action_tables()
+
+
+@app.get("/api/health")
+def health():
+    return {"ok": True, "llm_mock": use_mock(), "degraded": degraded["active"],
+            "degraded_reason": degraded["reason"]}
+
+
+@app.get("/api/sessions")
+def list_sessions():
+    """接待列表：全部会话 + 规则层风险等级（用于左栏风险排序）。"""
+    sessions = db.query("SELECT * FROM sessions ORDER BY start_time")
+    # 轻量风险标注（纯规则，0 token）
+    out = []
+    for s in sessions:
+        traj = trajectory.build_trajectory(s["session_id"])
+        out.append({
+            **s,
+            "risk_level": traj["risk_level"],
+            "risk_names": [r["name"] for r in traj["risk_signals"][:3]],
+            "last_message": _last_text(s["session_id"]),
+        })
+    return sorted(out, key=lambda x: (-x["risk_level"], x["start_time"]))
+
+
+def _last_text(session_id):
+    m = db.query(
+        "SELECT text FROM chat_messages WHERE session_id=? ORDER BY seq DESC LIMIT 1",
+        (session_id,))
+    return (m[0]["text"] or "")[:30] if m else ""
+
+
+@app.get("/api/sessions/{session_id}/messages")
+def session_messages(session_id: str):
+    msgs = trajectory.get_messages(session_id)
+    if not msgs:
+        raise HTTPException(404, "session not found")
+    return msgs
+
+
+@app.get("/api/sessions/{session_id}/trajectory")
+def session_trajectory(session_id: str):
+    traj = trajectory.build_trajectory(session_id)
+    if "error" in traj:
+        raise HTTPException(404, traj["error"])
+    return traj
+
+
+@app.get("/api/sessions/{session_id}/analyze")
+def session_analyze(session_id: str, upto_seq: int | None = None):
+    """Agent 综合分析：情绪/场景/风险/回复建议（回放模式可传 upto_seq）。"""
+    result = pipeline.analyze_session(session_id, upto_seq)
+    if "error" in result:
+        raise HTTPException(404, result["error"])
+    return result
+
+
+@app.get("/api/dashboard/overview")
+def dashboard_overview():
+    """预警看板基础数据。"""
+    sessions = list_sessions()
+    by_level = {0: 0, 1: 0, 2: 0, 3: 0}
+    for s in sessions:
+        by_level[s["risk_level"]] += 1
+    tickets = db.query(
+        "SELECT ticket_type, status, COUNT(*) n FROM tickets GROUP BY ticket_type, status")
+    return {
+        "session_total": len(sessions),
+        "risk_distribution": {"normal": by_level[0], "medium": by_level[1],
+                              "high": by_level[2], "critical": by_level[3]},
+        "high_risk_sessions": [s for s in sessions if s["risk_level"] >= 2][:20],
+        "ticket_stats": tickets,
+        "llm_usage": dict(usage_stats),
+    }
+
+
+@app.get("/api/dashboard/detail")
+def dashboard_detail():
+    """预警看板完整数据（P4：主管视角）。"""
+    sessions = list_sessions()
+
+    # 风险分布
+    by_level = {0: 0, 1: 0, 2: 0, 3: 0}
+    for s in sessions:
+        by_level[s["risk_level"]] += 1
+
+    # 场景分布（10 大类）
+    scene_dist = db.query(
+        "SELECT scene_major, COUNT(*) n, "
+        "SUM(CASE WHEN scene_minor LIKE '%过敏%' OR scene_minor LIKE '%闷痘%' "
+        "OR scene_minor LIKE '%泛红%' THEN 1 ELSE 0 END) adverse "
+        "FROM sessions GROUP BY scene_major ORDER BY n DESC")
+
+    # 风险事件列表（high + critical，含完整信号）
+    risk_events = []
+    for s in sessions:
+        if s["risk_level"] >= 2:
+            traj = trajectory.build_trajectory(s["session_id"])
+            risk_events.append({
+                "session_id": s["session_id"],
+                "buyer_nick": s["buyer_nick"],
+                "scene": f"{s['scene_major']}/{s['scene_minor']}",
+                "risk_level": s["risk_level"],
+                "risk_names": [r["name"] for r in traj["risk_signals"]],
+                "start_time": s["start_time"],
+                "msg_count": s["msg_count"],
+                "has_ticket": bool(s.get("ticket_id")),
+                "ticket_status": _ticket_status(s.get("ticket_id")),
+                "status": _event_status(s, traj),
+            })
+    risk_events.sort(key=lambda x: -x["risk_level"])
+
+    # 工单积压统计
+    ticket_backlog = db.query(
+        "SELECT ticket_type, status, COUNT(*) n FROM tickets GROUP BY ticket_type, status")
+    open_tickets = db.query(
+        "SELECT COUNT(*) n FROM tickets WHERE status != '已完结'")
+
+    # 合规概览：不良反应工单法定分级统计（30/15/3 日档）
+    from collections import Counter
+    from . import compliance as comp_mod
+    adv = [db.parse_ticket(t) for t in db.query(
+        "SELECT * FROM tickets WHERE ticket_type='不良反应'")]
+    batches = Counter(str(t["detail"].get("产品批次号") or "").strip() for t in adv)
+    levels = {"一般": 0, "严重": 0, "较大社会影响": 0}
+    for t in adv:
+        b = str(t["detail"].get("产品批次号") or "").strip()
+        bc = batches[b] if b not in ("", "0", "00", "-", "无") else 1
+        levels[comp_mod.classify_adverse(t["detail"], bc)["level"]] += 1
+    compliance_overview = {
+        "adverse_total": len(adv),
+        "open": sum(1 for t in adv if t["status"] != "已完结"),
+        "levels": levels,
+    }
+
+    # 情绪概览（按场景大类的平均风险等级）
+    emotion_by_scene = []
+    for sd in scene_dist:
+        scene_sessions = [s for s in sessions if s["scene_major"] == sd["scene_major"]]
+        avg_risk = sum(s["risk_level"] for s in scene_sessions) / max(len(scene_sessions), 1)
+        emotion_by_scene.append({
+            "scene": sd["scene_major"],
+            "count": sd["n"],
+            "adverse": sd["adverse"],
+            "avg_risk": round(avg_risk, 2),
+        })
+
+    return {
+        "session_total": len(sessions),
+        "risk_distribution": {"normal": by_level[0], "medium": by_level[1],
+                              "high": by_level[2], "critical": by_level[3]},
+        "risk_events": risk_events,
+        "scene_distribution": scene_dist,
+        "emotion_by_scene": emotion_by_scene,
+        "ticket_backlog": ticket_backlog,
+        "open_tickets": open_tickets[0]["n"] if open_tickets else 0,
+        "compliance_overview": compliance_overview,
+        "llm_usage": dict(usage_stats),
+    }
+
+
+def _ticket_status(ticket_id):
+    if not ticket_id:
+        return None
+    rows = db.query("SELECT status FROM tickets WHERE ticket_id=?", (ticket_id,))
+    return rows[0]["status"] if rows else None
+
+
+def _event_status(session, traj):
+    """风险事件处理状态：人工流转优先，未流转时按工单状态推断（闭环跟踪）。"""
+    manual = actions.get_risk_status(session["session_id"])
+    if manual:
+        return manual
+    tickets = traj.get("current_tickets", [])
+    if not tickets:
+        return "待处理"
+    t = tickets[0]
+    if t.get("status") == "已完结":
+        return "已解决"
+    if t.get("status") == "进行中":
+        return "处理中"
+    return "待处理"
+
+
+# ─── 行动闭环 API（客服确认后的动作落库） ─────────────────────
+
+@app.post("/api/actions/ticket-submit")
+def action_ticket_submit(body: dict = Body(...)):
+    """确认提交工单：落库 + 推进风险状态。"""
+    session_id = body.get("session_id") or ""
+    if not session_id:
+        raise HTTPException(400, "session_id required")
+    prefill = body.get("prefill") or {}
+    if not isinstance(prefill, dict):
+        raise HTTPException(400, "prefill must be an object")
+    return actions.submit_ticket(session_id, prefill)
+
+
+@app.post("/api/actions/escalate")
+def action_escalate(body: dict = Body(...)):
+    """风险升级：落库 + 推进风险状态。"""
+    session_id = body.get("session_id") or ""
+    if not session_id:
+        raise HTTPException(400, "session_id required")
+    return actions.escalate(session_id, body.get("level") or "high",
+                            body.get("target") or "客诉主管")
+
+
+@app.post("/api/actions/risk-status")
+def action_risk_status(body: dict = Body(...)):
+    """风险事件状态流转：待处理→处理中→已解决→已验证（留痕）。"""
+    status = body.get("status") or ""
+    if status not in ("待处理", "处理中", "已解决", "已验证"):
+        raise HTTPException(400, "status must be 待处理/处理中/已解决/已验证")
+    session_id = body.get("session_id") or ""
+    if not session_id:
+        raise HTTPException(400, "session_id required")
+    actions.set_risk_status(session_id, status)
+    return {"ok": True, "session_id": session_id, "status": status}

@@ -1,0 +1,1017 @@
+{
+ "task": "risk",
+ "backend": "text-only(0 token)",
+ "all": {
+  "n": 138,
+  "positives": 23,
+  "tp": 16,
+  "fp": 4,
+  "fn": 7,
+  "precision": 0.8,
+  "recall": 0.696,
+  "f1": 0.744
+ },
+ "dev": {
+  "n": 93,
+  "positives": 15,
+  "tp": 11,
+  "fp": 3,
+  "fn": 4,
+  "precision": 0.786,
+  "recall": 0.733,
+  "f1": 0.759
+ },
+ "holdout": {
+  "n": 45,
+  "positives": 8,
+  "tp": 5,
+  "fp": 1,
+  "fn": 3,
+  "precision": 0.833,
+  "recall": 0.625,
+  "f1": 0.714
+ },
+ "false_negatives": [
+  "S00004",
+  "S00031",
+  "S00153",
+  "S00156",
+  "S00203",
+  "S00223",
+  "S00277"
+ ],
+ "false_positives": [
+  "S00048",
+  "S00073",
+  "S00109",
+  "S00232"
+ ],
+ "predictions": [
+  {
+   "session_id": "S00001",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00002",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00003",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00004",
+   "gt": true,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00005",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00006",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00007",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00008",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00009",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00010",
+   "gt": true,
+   "pred": true,
+   "why": "不良反应",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00011",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00012",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00013",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00014",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00015",
+   "gt": true,
+   "pred": true,
+   "why": "维权升级,不良反应",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00016",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00017",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00018",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00019",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00020",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00021",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00022",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00023",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00024",
+   "gt": true,
+   "pred": true,
+   "why": "欺诈质疑,仅退款风控",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00025",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00026",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00027",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00028",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00029",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00030",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00031",
+   "gt": true,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00032",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00033",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00034",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00035",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00036",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00037",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00038",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00039",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00040",
+   "gt": true,
+   "pred": true,
+   "why": "仅退款风控",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00041",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00042",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00043",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00044",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00045",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00046",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00047",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00048",
+   "gt": false,
+   "pred": true,
+   "why": "欺诈质疑",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00049",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00050",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00051",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00052",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00053",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00054",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00055",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00056",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00057",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00058",
+   "gt": true,
+   "pred": true,
+   "why": "不良反应",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00059",
+   "gt": true,
+   "pred": true,
+   "why": "仅退款风控",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00060",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00061",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00062",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00063",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00064",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00065",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00066",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00067",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00068",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00069",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00070",
+   "gt": true,
+   "pred": true,
+   "why": "不良反应",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00071",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00072",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00073",
+   "gt": false,
+   "pred": true,
+   "why": "不良反应",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00074",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00075",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00076",
+   "gt": true,
+   "pred": true,
+   "why": "欺诈质疑",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00077",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00078",
+   "gt": true,
+   "pred": true,
+   "why": "欺诈质疑",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00079",
+   "gt": true,
+   "pred": true,
+   "why": "不良反应",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00080",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00081",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00082",
+   "gt": true,
+   "pred": true,
+   "why": "不良反应",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00083",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00084",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00085",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00086",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00087",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00088",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00089",
+   "gt": true,
+   "pred": true,
+   "why": "不良反应",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00090",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00091",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00092",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00093",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00095",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00097",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00098",
+   "gt": true,
+   "pred": true,
+   "why": "不良反应",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00099",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00102",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00103",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00106",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00107",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00108",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00109",
+   "gt": false,
+   "pred": true,
+   "why": "欺诈质疑",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00113",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00115",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00117",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00130",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00132",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00134",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00137",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00140",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00141",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00146",
+   "gt": true,
+   "pred": true,
+   "why": "欺诈质疑",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00151",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00153",
+   "gt": true,
+   "pred": false,
+   "why": "",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00154",
+   "gt": true,
+   "pred": true,
+   "why": "不良反应",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00156",
+   "gt": true,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00158",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00159",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00161",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00162",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00169",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00183",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00200",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00203",
+   "gt": true,
+   "pred": false,
+   "why": "",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00223",
+   "gt": true,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00226",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00232",
+   "gt": false,
+   "pred": true,
+   "why": "不良反应",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00268",
+   "gt": true,
+   "pred": true,
+   "why": "维权升级,不良反应",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00277",
+   "gt": true,
+   "pred": false,
+   "why": "",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00285",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00303",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00322",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00336",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00362",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  },
+  {
+   "session_id": "S00364",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00381",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "holdout"
+  },
+  {
+   "session_id": "S00474",
+   "gt": false,
+   "pred": false,
+   "why": "",
+   "split": "dev"
+  }
+ ]
+}

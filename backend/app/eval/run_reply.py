@@ -1,0 +1,83 @@
+"""回复质量评估：LLM-as-Judge 对生成回复打分。
+
+评估维度（1-5分）：
+- empathy: 共情度（是否承认感受、有温度）
+- accuracy: 准确度（事实是否来自轨迹、不虚构）
+- actionability: 可操作性（是否有具体方案/时间/步骤）
+- naturalness: 自然度（是否像真人客服、非模板）
+
+用法：python -m app.eval.run_reply [--n 20]
+"""
+import argparse
+import json
+import random
+
+from .. import db
+from ..agent.pipeline import analyze_session
+from ..llm import chat_json
+
+JUDGE_SYSTEM = """你是客服质量评审专家。你将收到一段客服对话的AI生成回复，请从4个维度打分（1-5分）：
+
+1. empathy（共情度）：是否承认买家感受、语气有温度、不机械
+2. accuracy（准确度）：事实信息是否合理、不虚构承诺、不编造单号/金额
+3. actionability（可操作性）：是否给出具体解决方案、时间节点、下一步动作
+4. naturalness（自然度）：是否像真人美妆旗舰店客服说话、非AI模板腔
+
+只输出JSON：{"empathy": N, "accuracy": N, "actionability": N, "naturalness": N, "comment": "一句话点评"}"""
+
+
+def judge_reply(dialogue_context: str, reply_text: str) -> dict:
+    user = f"【对话上下文】\n{dialogue_context}\n\n【AI生成的回复】\n{reply_text}"
+    return chat_json(JUDGE_SYSTEM, user, tier="light", temperature=0.1)
+
+
+def run(n: int = 20):
+    sessions = db.query("SELECT session_id FROM sessions ORDER BY RANDOM() LIMIT ?", (n,))
+    results = []
+    for s in sessions:
+        sid = s["session_id"]
+        try:
+            analysis = analyze_session(sid)
+            replies = analysis["analysis"].get("replies", [])
+            if not replies:
+                continue
+            # 取第一条回复评估
+            reply = replies[0]["text"]
+            # 构建简要上下文
+            msgs = db.query(
+                "SELECT role, text FROM chat_messages WHERE session_id=? ORDER BY seq LIMIT 6",
+                (sid,))
+            ctx = "\n".join(f"[{m['role']}] {m['text'] or ''}" for m in msgs)
+            scores = judge_reply(ctx, reply)
+            scores["session_id"] = sid
+            scores["scene"] = analysis["analysis"].get("scene", {})
+            results.append(scores)
+            avg = sum(scores.get(k, 0) for k in ["empathy", "accuracy", "actionability", "naturalness"]) / 4
+            print(f"  {sid}: E={scores.get('empathy')} A={scores.get('accuracy')} "
+                  f"Act={scores.get('actionability')} N={scores.get('naturalness')} avg={avg:.1f}")
+        except Exception as e:
+            print(f"  {sid}: ERROR {e}")
+
+    # 汇总
+    if results:
+        dims = ["empathy", "accuracy", "actionability", "naturalness"]
+        print(f"\n=== 汇总（{len(results)} 条）===")
+        for d in dims:
+            vals = [r[d] for r in results if isinstance(r.get(d), (int, float))]
+            if vals:
+                print(f"  {d:15s}: avg={sum(vals)/len(vals):.2f}  min={min(vals)}  max={max(vals)}")
+        all_avgs = [sum(r.get(d, 0) for d in dims) / 4 for r in results]
+        print(f"  {'overall':15s}: avg={sum(all_avgs)/len(all_avgs):.2f}")
+
+        # 保存
+        out_path = "data/eval_reply_scores.json"
+        with open(out_path, "w", encoding="utf-8") as f:
+            json.dump(results, f, ensure_ascii=False, indent=2)
+        print(f"\n结果已保存: {out_path}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--n", type=int, default=20)
+    args = parser.parse_args()
+    run(args.n)
