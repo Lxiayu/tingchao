@@ -6,3 +6,4 @@ snownlp>=0.12
 python-dotenv>=1.0
 pydantic>=2.6
 numpy
+python-multipart>=0.0.9

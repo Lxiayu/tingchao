@@ -3,12 +3,12 @@
 启动：uvicorn app.main:app --reload --port 8000
 首次运行前执行 ETL：python -m app.etl
 """
-from fastapi import Body, FastAPI, HTTPException
+from fastapi import Body, FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
-from . import actions, db, trajectory, config
+from . import actions, db, trajectory, config, vision
 from .agent import pipeline
-from .llm import usage_stats, degraded, use_mock
+from .llm import usage_stats, degraded, use_mock, avg_latency_ms
 
 app = FastAPI(title="数据共情者 — 消费者的AI管家", version="0.1.0")
 app.add_middleware(
@@ -181,7 +181,7 @@ def dashboard_detail():
         "ticket_backlog": ticket_backlog,
         "open_tickets": open_tickets[0]["n"] if open_tickets else 0,
         "compliance_overview": compliance_overview,
-        "llm_usage": dict(usage_stats),
+        "llm_usage": {**dict(usage_stats), "avg_latency_ms": avg_latency_ms()},
     }
 
 
@@ -243,3 +243,16 @@ def action_risk_status(body: dict = Body(...)):
         raise HTTPException(400, "session_id required")
     actions.set_risk_status(session_id, status)
     return {"ok": True, "session_id": session_id, "status": status}
+
+
+# ─── 多模态：图片证据解析（qwen3-vl） ────────────────────────
+
+@app.post("/api/vision/analyze")
+async def vision_analyze(file: UploadFile = File(...)):
+    """买家图片证据解析：破损/色号对比/皮肤状况/物流面单 → 风险提示与处置建议。"""
+    data = await file.read()
+    if not data:
+        raise HTTPException(400, "empty file")
+    if len(data) > 8 * 1024 * 1024:
+        raise HTTPException(400, "image too large (max 8MB)")
+    return vision.analyze_image(data, file.content_type or "image/jpeg")

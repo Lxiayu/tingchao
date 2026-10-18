@@ -76,7 +76,7 @@ export default function Dashboard({ onJumpToSession }) {
                  sub={`未完结 ${data.compliance_overview?.open ?? 0} · 严重档 ${data.compliance_overview?.levels?.['严重'] ?? 0} · 聚集档 ${data.compliance_overview?.levels?.['较大社会影响'] ?? 0}`}
                  color="#cf1322" />
         <KpiCard label="LLM 调用" value={data.llm_usage?.calls || 0}
-                 sub={`${((data.llm_usage?.prompt_tokens || 0) + (data.llm_usage?.completion_tokens || 0)).toLocaleString()} tokens`}
+                 sub={`${((data.llm_usage?.prompt_tokens || 0) + (data.llm_usage?.completion_tokens || 0)).toLocaleString()} tokens · 均延迟 ${data.llm_usage?.avg_latency_ms ?? 0}ms`}
                  color="#13c2c2" />
       </div>
 

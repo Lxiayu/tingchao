@@ -7,6 +7,7 @@
 """
 import json
 import re
+import time
 
 from . import config
 
@@ -28,8 +29,14 @@ TIER_MODEL = {
     "heavy": config.MODEL_HEAVY,
 }
 
-# 记录 token 用量（演示成本优化用）
-usage_stats = {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0, "by_model": {}}
+# 记录 token 用量与延迟（演示成本优化/可观测用）
+usage_stats = {"calls": 0, "prompt_tokens": 0, "completion_tokens": 0,
+               "by_model": {}, "total_latency_ms": 0.0}
+
+
+def avg_latency_ms() -> float:
+    return round(usage_stats["total_latency_ms"] / usage_stats["calls"], 1) \
+        if usage_stats["calls"] else 0.0
 
 # 运行时降级：API 异常（401/断网/限流）时切 mock，保证演示不中断
 degraded = {"active": False, "reason": ""}
@@ -54,15 +61,18 @@ def chat(system: str, user: str, tier: str = "main", json_mode: bool = False,
     if json_mode:
         kwargs["response_format"] = {"type": "json_object"}
     try:
+        t0 = time.perf_counter()
         resp = _get_client().chat.completions.create(
             model=model,
             messages=[{"role": "system", "content": system},
                       {"role": "user", "content": user}],
             temperature=temperature, max_tokens=max_tokens, **kwargs,
         )
+        latency_ms = (time.perf_counter() - t0) * 1000
     except Exception as e:  # API 层任何异常（认证/网络/限流）→ 降级 mock
         _mark_degraded(e)
         return _mock_reply(system, user, json_mode)
+    usage_stats["total_latency_ms"] += latency_ms
     if resp.usage:
         usage_stats["calls"] += 1
         usage_stats["prompt_tokens"] += resp.usage.prompt_tokens

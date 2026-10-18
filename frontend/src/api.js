@@ -32,6 +32,14 @@ export const api = {
     post('/actions/escalate', { session_id: sessionId, level, target }),
   setRiskStatus: (sessionId, status) =>
     post('/actions/risk-status', { session_id: sessionId, status }),
+  analyzeImage: (file) => {
+    const fd = new FormData()
+    fd.append('file', file)
+    return fetch(`${BASE}/vision/analyze`, { method: 'POST', body: fd }).then((r) => {
+      if (!r.ok) throw new Error(`${r.status} /vision/analyze`)
+      return r.json()
+    })
+  },
 }
 
 export const RISK_META = {

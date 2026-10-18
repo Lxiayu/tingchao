@@ -26,6 +26,8 @@ export default function PluginPanel({ trajectory, analysis, analyzing }) {
   const [ticketDone, setTicketDone] = useState(null)
   const [escDone, setEscDone] = useState(null)
   const [pending, setPending] = useState('')
+  const [imageResult, setImageResult] = useState(null)
+  const [imageBusy, setImageBusy] = useState(false)
 
   if (!trajectory) {
     return (
@@ -46,8 +48,24 @@ export default function PluginPanel({ trajectory, analysis, analyzing }) {
   const prefill = analysis?.action_assist?.ticket_prefill
   const escalation = analysis?.action_assist?.escalation
   const compliance = analysis?.action_assist?.compliance
+  const promises = analysis?.action_assist?.promises
 
   const useReply = (text) => window.dispatchEvent(new CustomEvent('use-reply', { detail: text }))
+
+  const onPickImage = async (e) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setImageBusy(true)
+    setImageResult(null)
+    try {
+      setImageResult(await api.analyzeImage(file))
+    } catch (err) {
+      setImageResult({ error: String(err) })
+    } finally {
+      setImageBusy(false)
+      e.target.value = ''
+    }
+  }
 
   const submitTicket = () => {
     if (!prefill || ticketDone || pending) return
@@ -109,7 +127,14 @@ export default function PluginPanel({ trajectory, analysis, analyzing }) {
                 <div className="zero-token-hint">逐句曲线由本地情感层生成 · 0 LLM token</div>
               )}
               {a.scene && (
-                <div className="scene-chip">🏷️ {a.scene.major} / {a.scene.minor}</div>
+                <div className="scene-chip">
+                  🏷️ {a.scene.major} / {a.scene.minor}
+                  <span className="scene-meta">
+                    {a.scene.method === 'llm' || a.scene.method === 'llm+rule'
+                      ? `LLM 复判（${a.scene.method}）`
+                      : `规则基线 · 置信 ${a.scene.confidence ?? '-'}`}
+                  </span>
+                </div>
               )}
               {a.summary && <div className="summary">📋 {a.summary}</div>}
             </>
@@ -386,6 +411,56 @@ export default function PluginPanel({ trajectory, analysis, analyzing }) {
             })()}
           </section>
         )}
+
+        {/* 服务承诺台账（自查） */}
+        {promises?.total > 0 && (
+          <section className="card promise-card">
+            <div className="card-title">
+              📌 服务承诺台账
+              <span className="tag-fusion">自查</span>
+            </div>
+            {promises.items.map((p, i) => (
+              <div className={`promise-item ${p.status.startsWith('已到期') ? 'expired' : ''}`} key={i}>
+                <div className="pm-head">
+                  <span className="pm-seq">第 {p.seq} 条</span>
+                  <span className="pm-promise">「{p.promise}」</span>
+                  <span className={`pm-status ${p.status.startsWith('已到期') ? 'expired' : 'pending'}`}>
+                    {p.status}
+                  </span>
+                </div>
+                <div className="pm-snippet">…{p.snippet}…</div>
+                <div className="pm-deadline">承诺时限：{p.deadline_at}</div>
+              </div>
+            ))}
+            <div className="pm-note">{promises.note}</div>
+          </section>
+        )}
+
+        {/* 图片证据解析（多模态 · Qwen-VL） */}
+        <section className="card vision-card">
+          <div className="card-title">
+            📷 图片证据解析
+            <span className="tag-fusion">Qwen-VL 多模态</span>
+          </div>
+          <input type="file" accept="image/*" className="vision-input" onChange={onPickImage} />
+          {imageBusy && <div className="waiting">解析中…</div>}
+          {imageResult && !imageResult.error && (
+            <div className="vision-result">
+              <div className="vr-grid">
+                <div><label>证据类型</label><span>{imageResult.category}</span></div>
+                <div><label>证据质量</label>
+                  <span className={imageResult.evidence_quality === '疑似合成或修图' ? 'vr-warn' : ''}>
+                    {imageResult.evidence_quality}
+                  </span>
+                </div>
+              </div>
+              <div className="vr-desc">{imageResult.description}</div>
+              {imageResult.risk_hint && <div className="vr-risk">⚠ 风险提示：{imageResult.risk_hint}</div>}
+              {imageResult.suggested_action && <div className="vr-action">▸ {imageResult.suggested_action}</div>}
+            </div>
+          )}
+          {imageResult?.error && <div className="action-error">✗ {imageResult.error}</div>}
+        </section>
 
         {/* RAG 知识来源 */}
         {analysis?.local_layer?.rag_sources?.length > 0 && (

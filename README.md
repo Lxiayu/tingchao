@@ -55,6 +55,8 @@ cd frontend && npm install && npm run dev   # http://localhost:5173
 | 合规 Agent | 回复护栏（医疗宣称/绝对化承诺/虚构单号拦截改写） | `guardrail.py` | 0 token |
 | 风控 Agent | 规则风险信号 + 升级路径（SLA/处置动作） | `trajectory.py` + `actions.py` | 0 token |
 | 合规登记 Agent | 不良反应法定分级/倒计时/第 24 条字段采集 | `compliance.py` | 0 token |
+| 承诺追踪 Agent | 从客服话术抽取时限承诺，形成服务承诺台账（自查） | `promises.py` | 0 token |
+| 多模态 Agent | 买家图片证据解析（破损/色号/皮肤/面单 + 疑似修图提示） | `vision.py`（qwen3-vl-plus） | 1 次视觉调用 |
 
 **两段式渐进增强**：前端先取 `/analyze/fast`（本地层，实测 **8~19ms**，0 token）立即渲染
 情绪曲线、场景、风险、工单预填与合规卡；随后 `/analyze` 异步补齐共情回复与摘要（LLM 精修）。
@@ -73,7 +75,8 @@ cd frontend && npm install && npm run dev   # http://localhost:5173
 | `POST /api/actions/ticket-submit` | 确认提交工单（落库 + 推进风险状态） |
 | `POST /api/actions/escalate` | 风险升级（落库 + 留痕） |
 | `POST /api/actions/risk-status` | 风险事件状态流转（待处理→处理中→已解决→已验证） |
-| `GET /api/dashboard/detail` | 预警看板（风险分布/事件/合规概览/工单积压/用量） |
+| `POST /api/vision/analyze` | **多模态图片证据解析**（qwen3-vl：类型/描述/风险/疑似修图） |
+| `GET /api/dashboard/detail` | 预警看板（风险分布/事件/合规概览/工单积压/用量与延迟） |
 
 ---
 
@@ -129,7 +132,7 @@ backend/
   app/eval/            量化评估（场景/风险/检索/回复/报告）
   app/main.py          FastAPI 端点
   data/knowledge/      12 份知识文档（SOP/产品手册/成分/色号/正品/政策/FAQ）
-  tests/               47 个测试（合规分级/护栏/降级/行动闭环/API 契约/RAG 数值安全）
+  tests/               58 个测试（合规分级/护栏/降级/行动闭环/API 契约/RAG 数值安全）
 frontend/src/
   App.jsx              三栏工作台 + 看板切换（请求代际号防竞态）
   components/          SessionList / ChatWindow / PluginPanel / Dashboard
@@ -141,7 +144,8 @@ docs/                  深度调研与差异化战略 / 程序升级方案 / 五
 
 ## 八、已知限制（如实说明）
 
-1. **多模态**：官方未提供图片文件本体，聊天图片以"证据卡"呈现；Qwen-VL 图片理解链路为下一步迭代项
+1. **多模态**：已支持**上传图片 → qwen3-vl 解析**（类型/描述/风险提示/疑似修图标注，含皮肤类强制就医转介）；
+   官方数据集未提供 29 条图片消息的文件本体，故会话内图片仍以"证据卡"呈现
 2. **回复质量**：自然度维度仍有模板腔（LLM-as-Judge 自然度 3.27/5），改进方向为 prompt 去模板化与事实接地强化
 3. **响应时延**：完整分析依赖 LLM，约 8~20s；本地层 8ms 已先行渲染（渐进增强），非阻塞
 4. **风险识别**：仅凭文本的漏报均来自"运营侧信号"（工单加急等文本不可见因素），已由规则层跨表补齐

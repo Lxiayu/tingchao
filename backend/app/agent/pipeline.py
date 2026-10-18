@@ -14,7 +14,8 @@ Token 优化：情绪曲线不进 LLM 输出；轨迹压缩 ~200 token；场景�
 """
 from datetime import datetime
 
-from .. import actions, compliance, config, db, guardrail, rag, scene, sentiment, trajectory
+from .. import (actions, compliance, config, db, guardrail, promises, rag, scene,
+                sentiment, trajectory)
 from ..llm import chat_json, usage_stats, use_mock
 from . import prompts
 
@@ -98,6 +99,7 @@ def _local_bundle(traj: dict, messages: list) -> dict:
             traj["session"]["session_id"], scene_pred["minor"], traj),
         "escalation": actions.build_escalation(risk_name, traj["risk_signals"]),
         "compliance": _compliance_for(traj, messages),
+        "promises": promises.build_promise_ledger(messages),
     }
 
 
@@ -121,7 +123,9 @@ def analyze_fast(session_id: str, upto_seq: int | None = None) -> dict:
             "score": local["score"],
             "trend": local["trend"],
             "emotion_curve": local["curve"],
-            "scene": {"major": b["scene"]["major"], "minor": b["scene"]["minor"]},
+            "scene": {"major": b["scene"]["major"], "minor": b["scene"]["minor"],
+                      "method": b["scene"].get("method", "rule"),
+                      "confidence": b["scene"].get("confidence")},
         },
         "risk": {
             "final": b["risk_name"],
@@ -132,6 +136,7 @@ def analyze_fast(session_id: str, upto_seq: int | None = None) -> dict:
             "ticket_prefill": b["ticket_prefill"],
             "escalation": b["escalation"],
             "compliance": b["compliance"],
+            "promises": b["promises"],
         },
         "local_layer": {
             "scored_messages": len(local["points"]),
@@ -185,7 +190,9 @@ def analyze_session(session_id: str, upto_seq: int | None = None) -> dict:
 
     # 本地层结果并入输出：曲线来自 0-token 层（LLM 不再输出曲线）
     llm_out["emotion_curve"] = local["curve"]
-    llm_out["scene"] = {"major": scene_pred["major"], "minor": scene_pred["minor"]}
+    llm_out["scene"] = {"major": scene_pred["major"], "minor": scene_pred["minor"],
+                        "method": scene_pred.get("method", "rule"),
+                        "confidence": scene_pred.get("confidence")}
 
     # 回复合规护栏（0 token）：医疗宣称/绝对化承诺/虚构单号 → 拦截改写
     # 覆盖全部展示给客服的 LLM 文案（回复/摘要/核心诉求/策略）
@@ -231,6 +238,7 @@ def analyze_session(session_id: str, upto_seq: int | None = None) -> dict:
             "ticket_prefill": b["ticket_prefill"],
             "escalation": escalation,
             "compliance": b["compliance"],
+            "promises": b["promises"],
         },
         "local_layer": {  # 0-token 层统计（成本优化叙事，前端可展示）
             "scored_messages": len(local["points"]),
