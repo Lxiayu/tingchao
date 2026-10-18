@@ -1,13 +1,16 @@
-"""Agent 分析管线：轨迹还原 → 三层情绪检测 + 场景识别 → RAG知识检索 → 情绪自适应回复。
+"""Agent 分析管线：本地层（0-token）→ LLM 精修层，两段式渐进增强。
 
 工作流（对应技术方案 §三，分级路由见 §六）：
-  接入会话 → 轨迹还原(0 token,规则)
-          → 逐句情绪打分(0 token, sentiment.py 词典+轻量模型)
-          → 场景分类(qwen-turbo 轻调用 / mock 时规则基线)
-          → RAG 知识检索(0 LLM token, embedding 检索)
-          → 会话级综合(qwen-plus 单次 JSON：情绪终判/风险/回复建议/SOP步骤)
-          → 合并规则风险信号 → 输出插件所需全部数据
-Token 优化：情绪曲线不进 LLM 输出；轨迹压缩 ~200 token；场景走 turbo；RAG 0 token。
+  ① 本地层 analyze_fast（0 LLM token，毫秒级）
+     轨迹还原 → 逐句情绪打分(词典+SnowNLP) → 规则场景识别 → 规则风险 → 行动辅助/合规卡
+  ② LLM 精修层 analyze_session（在本地层之上追加）
+     场景轻档复判(qwen-turbo) → RAG 知识检索 → 会话级综合(qwen-plus 单次 JSON)
+     → 回复合规护栏(0 token 改写) → 合并规则风险 → 输出插件所需全部数据
+
+前端用法：先取 /analyze/fast 立即渲染（情绪/场景/风险/工单预填/合规卡），
+再取 /analyze 异步补上共情回复与摘要——"本地层秒出，LLM 精修"。
+
+Token 优化：情绪曲线不进 LLM 输出；轨迹压缩 ~200 token；场景走 turbo；RAG 检索 0 LLM token。
 """
 from datetime import datetime
 
@@ -16,6 +19,7 @@ from ..llm import chat_json, usage_stats, use_mock
 from . import prompts
 
 RISK_ORDER = {"low": 0, "medium": 1, "high": 2, "critical": 3}
+RISK_NAMES = ["low", "medium", "high", "critical"]
 
 
 def _known_ids(traj: dict) -> set:
@@ -74,17 +78,83 @@ def format_dialogue(messages, upto_seq=None) -> str:
     return "\n".join(lines)
 
 
-def analyze_session(session_id: str, upto_seq: int | None = None) -> dict:
-    """完整分析一个会话（可指定只看前 upto_seq 条，用于回放模式逐步分析）。"""
-    traj = trajectory.build_trajectory(session_id)
-    if "error" in traj:
-        return traj
+def _visible_messages(session_id: str, upto_seq: int | None):
     messages = trajectory.get_messages(session_id)
     if upto_seq is not None:
         messages = [m for m in messages if m["seq"] <= upto_seq]
+    return messages
 
-    # 0-token 本地层：逐句情绪曲线 + 场景（mock 时规则 / 有 Key 时 qwen-turbo）
+
+def _local_bundle(traj: dict, messages: list) -> dict:
+    """0-token 本地层：情绪曲线 + 规则场景 + 行动辅助 + 合规卡（fast 与 full 共用）。"""
     local = sentiment.analyze_messages(messages)
+    scene_pred = scene.classify_rule(scene.buyer_text_of(messages))
+    risk_name = RISK_NAMES[traj["risk_level"]]
+    return {
+        "local": local,
+        "scene": scene_pred,
+        "risk_name": risk_name,
+        "ticket_prefill": actions.build_ticket_prefill(
+            traj["session"]["session_id"], scene_pred["minor"], traj),
+        "escalation": actions.build_escalation(risk_name, traj["risk_signals"]),
+        "compliance": _compliance_for(traj, messages),
+    }
+
+
+def analyze_fast(session_id: str, upto_seq: int | None = None) -> dict:
+    """本地层快速分析（0 LLM token，毫秒级）：供前端"先出结果"渲染。
+
+    返回结构与 analyze_session 对齐，pending_llm=True 表示共情回复等
+    LLM 产出尚未就绪（前端随后用 /analyze 补齐）。
+    """
+    traj = trajectory.build_trajectory(session_id)
+    if "error" in traj:
+        return traj
+    messages = _visible_messages(session_id, upto_seq)
+    b = _local_bundle(traj, messages)
+    local = b["local"]
+    return {
+        "session_id": session_id,
+        "pending_llm": True,
+        "analysis": {
+            "emotion": local["emotion"],
+            "score": local["score"],
+            "trend": local["trend"],
+            "emotion_curve": local["curve"],
+            "scene": {"major": b["scene"]["major"], "minor": b["scene"]["minor"]},
+        },
+        "risk": {
+            "final": b["risk_name"],
+            "rule_signals": traj["risk_signals"],
+            "llm_reasons": [],
+        },
+        "action_assist": {
+            "ticket_prefill": b["ticket_prefill"],
+            "escalation": b["escalation"],
+            "compliance": b["compliance"],
+        },
+        "local_layer": {
+            "scored_messages": len(local["points"]),
+            "latency_ms": local["latency_ms"],
+            "tokens": 0,
+            "scene_method": "rule(0-token)",
+            "rag_sources": [],
+        },
+        "trajectory_compact": trajectory.compact_context(traj, messages),
+        "usage": dict(usage_stats),
+    }
+
+
+def analyze_session(session_id: str, upto_seq: int | None = None) -> dict:
+    """完整分析：本地层 + LLM 精修（场景复判/RAG/共情回复/护栏）。"""
+    traj = trajectory.build_trajectory(session_id)
+    if "error" in traj:
+        return traj
+    messages = _visible_messages(session_id, upto_seq)
+    b = _local_bundle(traj, messages)
+    local = b["local"]
+
+    # 场景轻档复判（有 Key 时 qwen-turbo，可推翻规则基线；mock 时即规则结果）
     scene_pred = scene.classify(messages)
 
     compact = trajectory.compact_context(traj, messages)
@@ -143,15 +213,14 @@ def analyze_session(session_id: str, upto_seq: int | None = None) -> dict:
     rule_rank = traj["risk_level"]  # 0-3
     llm_rank = RISK_ORDER.get(llm_out.get("risk", "low"), 0)
     final_rank = max(rule_rank, llm_rank)
-    final_risk = ["low", "medium", "high", "critical"][final_rank]
+    final_risk = RISK_NAMES[final_rank]
 
-    # 行动辅助层（0 token，纯规则）：工单预填 + 升级路径
-    ticket_prefill = actions.build_ticket_prefill(
-        session_id, scene_pred["minor"], traj)
+    # 行动辅助层（0 token，纯规则）：工单预填 + 升级路径（随 LLM 风险重算升级档）
     escalation = actions.build_escalation(final_risk, traj["risk_signals"])
 
     return {
         "session_id": session_id,
+        "pending_llm": False,
         "analysis": llm_out,
         "risk": {
             "final": final_risk,
@@ -159,9 +228,9 @@ def analyze_session(session_id: str, upto_seq: int | None = None) -> dict:
             "llm_reasons": llm_out.get("reasons", []),
         },
         "action_assist": {
-            "ticket_prefill": ticket_prefill,
+            "ticket_prefill": b["ticket_prefill"],
             "escalation": escalation,
-            "compliance": _compliance_for(traj, messages),
+            "compliance": b["compliance"],
         },
         "local_layer": {  # 0-token 层统计（成本优化叙事，前端可展示）
             "scored_messages": len(local["points"]),

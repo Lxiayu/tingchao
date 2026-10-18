@@ -3,19 +3,19 @@
  "backend": "llm",
  "split": "holdout",
  "n": 45,
- "elapsed_s": 20.5,
+ "elapsed_s": 25.1,
  "major": {
-  "accuracy": 0.8,
-  "macro_f1": 0.814
+  "accuracy": 0.844,
+  "macro_f1": 0.871
  },
  "minor": {
   "accuracy": 0.778,
-  "macro_f1": 0.72
+  "macro_f1": 0.729
  },
  "top_confusions_minor": [
   [
    "退款进度查询",
-   "售后期关闭过敏退款",
+   "退款金额少退补打",
    2
   ],
   [
@@ -34,23 +34,23 @@
    1
   ],
   [
-   "正品鉴别咨询",
-   "质疑正品退货",
-   1
-  ],
-  [
    "仅退款疑似异常",
    "拆封少件拒收",
    1
   ],
   [
-   "优惠与赠品咨询",
-   "预售尾款咨询",
+   "闷痘爆痘",
+   "泛红刺痒",
    1
   ],
   [
-   "会员权益加赠补发",
-   "积分兑换咨询",
+   "优惠与赠品咨询",
+   "保价申请被拒",
+   1
+  ],
+  [
+   "过敏就医",
+   "泛红刺痒",
    1
   ]
  ],
@@ -66,15 +66,15 @@
    "label": "产品咨询",
    "support": 8,
    "precision": 1.0,
-   "recall": 0.75,
-   "f1": 0.857
+   "recall": 0.875,
+   "f1": 0.933
   },
   {
    "label": "会员服务",
    "support": 1,
-   "precision": 0.5,
+   "precision": 1.0,
    "recall": 1.0,
-   "f1": 0.667
+   "f1": 1.0
   },
   {
    "label": "其他服务",
@@ -86,9 +86,9 @@
   {
    "label": "售后退货",
    "support": 6,
-   "precision": 0.833,
+   "precision": 1.0,
    "recall": 0.833,
-   "f1": 0.833
+   "f1": 0.909
   },
   {
    "label": "物流异常",
@@ -107,9 +107,9 @@
   {
    "label": "补发换货",
    "support": 7,
-   "precision": 0.857,
-   "recall": 0.857,
-   "f1": 0.857
+   "precision": 0.875,
+   "recall": 1.0,
+   "f1": 0.933
   },
   {
    "label": "订单服务",
@@ -154,7 +154,7 @@
   {
    "session_id": "S00016",
    "pred_major": "退款打款",
-   "pred_minor": "售后期关闭过敏退款",
+   "pred_minor": "退款金额少退补打",
    "gt_major": "订单服务",
    "gt_minor": "退款进度查询",
    "method": "llm"
@@ -217,8 +217,8 @@
   },
   {
    "session_id": "S00047",
-   "pred_major": "售后退货",
-   "pred_minor": "质疑正品退货",
+   "pred_major": "产品咨询",
+   "pred_minor": "正品鉴别咨询",
    "gt_major": "产品咨询",
    "gt_minor": "正品鉴别咨询",
    "method": "llm"
@@ -298,7 +298,7 @@
   {
    "session_id": "S00070",
    "pred_major": "不良反应",
-   "pred_minor": "闷痘爆痘",
+   "pred_minor": "泛红刺痒",
    "gt_major": "不良反应",
    "gt_minor": "闷痘爆痘",
    "method": "llm"
@@ -346,7 +346,7 @@
   {
    "session_id": "S00084",
    "pred_major": "退款打款",
-   "pred_minor": "售后期关闭过敏退款",
+   "pred_minor": "退款金额少退补打",
    "gt_major": "订单服务",
    "gt_minor": "退款进度查询",
    "method": "llm"
@@ -362,7 +362,7 @@
   {
    "session_id": "S00091",
    "pred_major": "订单服务",
-   "pred_minor": "预售尾款咨询",
+   "pred_minor": "保价申请被拒",
    "gt_major": "产品咨询",
    "gt_minor": "优惠与赠品咨询",
    "method": "llm"
@@ -401,8 +401,8 @@
   },
   {
    "session_id": "S00153",
-   "pred_major": "会员服务",
-   "pred_minor": "积分兑换咨询",
+   "pred_major": "补发换货",
+   "pred_minor": "会员权益加赠补发",
    "gt_major": "补发换货",
    "gt_minor": "会员权益加赠补发",
    "method": "llm"
@@ -410,7 +410,7 @@
   {
    "session_id": "S00154",
    "pred_major": "不良反应",
-   "pred_minor": "过敏就医",
+   "pred_minor": "泛红刺痒",
    "gt_major": "不良反应",
    "gt_minor": "过敏就医",
    "method": "llm"

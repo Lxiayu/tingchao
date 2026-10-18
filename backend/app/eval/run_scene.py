@@ -3,7 +3,7 @@
 预测只用买家消息文本（官方标签绝不进入模型输入，见 trajectory.compact_context 注释）。
 用法：
   python -m app.eval.run_scene --backend rule            # 0-token 关键词基线
-  python -m app.eval.run_scene --backend llm             # qwen-turbo（需 DASHSCOPE_API_KEY）
+  python -m app.eval.run_scene --backend llm             # qwen-flash（light 档，需 DASHSCOPE_API_KEY）
   python -m app.eval.run_scene --backend rule --split dev
 结果落盘 data/eval_scene_<backend>_<split>.json，供 report.py 汇总。
 """

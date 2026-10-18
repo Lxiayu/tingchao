@@ -19,7 +19,9 @@ DASHSCOPE_BASE_URL = os.getenv(
 )
 
 # 分级模型路由（Token 成本优化：轻任务用小模型）
-MODEL_LIGHT = os.getenv("MODEL_LIGHT", "qwen-turbo")      # 场景分类等轻任务
+# 注意：百炼工作空间可能调整模型供给（qwen-turbo 已在本工作空间下架），
+# 轻档默认 qwen-flash（可用且更便宜：0.15/1.5 元每百万 token）
+MODEL_LIGHT = os.getenv("MODEL_LIGHT", "qwen-flash")      # 场景分类/裁判等轻任务
 MODEL_MAIN = os.getenv("MODEL_MAIN", "qwen-plus")         # 情绪理解/回复生成
 MODEL_HEAVY = os.getenv("MODEL_HEAVY", "qwen-max")        # 复杂风险仲裁（预留）
 

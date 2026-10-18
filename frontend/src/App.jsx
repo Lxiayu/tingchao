@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react'
+import React, { useEffect, useState, useCallback, useRef } from 'react'
 import SessionList from './components/SessionList.jsx'
 import ChatWindow from './components/ChatWindow.jsx'
 import PluginPanel from './components/PluginPanel.jsx'
@@ -21,22 +21,44 @@ export default function App() {
     api.health().then(setHealth).catch(() => {})
   }, [])
 
+  // 请求代际号：防止快速切换会话/回放步进时旧响应覆盖新状态
+  const reqGen = useRef(0)
+
   const selectSession = useCallback(async (id) => {
+    const gen = ++reqGen.current
     setCurrent(id)
     setAnalysis(null)
     setReplaySeq(null)
     setView('workbench') // 从看板跳转时自动切回工作台
     const [msgs, traj] = await Promise.all([api.messages(id), api.trajectory(id)])
+    if (gen !== reqGen.current) return
     setMessages(msgs)
     setTrajectory(traj)
     setAnalyzing(true)
-    api.analyze(id).then(setAnalysis).catch(console.error).finally(() => setAnalyzing(false))
+    // 本地层秒出（0 token）：情绪曲线/规则场景/风险/工单预填/合规卡立即可见
+    api.analyzeFast(id)
+      .then(d => { if (gen === reqGen.current) setAnalysis(d) })
+      .catch(console.error)
+    // LLM 精修层：异步补齐共情回复与摘要
+    api.analyze(id)
+      .then(d => { if (gen === reqGen.current) setAnalysis(d) })
+      .catch(console.error)
+      .finally(() => { if (gen === reqGen.current) setAnalyzing(false) })
   }, [])
 
   const runAnalyze = useCallback((uptoSeq) => {
     if (!current) return
+    const gen = ++reqGen.current
     setAnalyzing(true)
-    api.analyze(current, uptoSeq).then(setAnalysis).catch(console.error).finally(() => setAnalyzing(false))
+    if (uptoSeq != null) {
+      api.analyzeFast(current, uptoSeq)
+        .then(d => { if (gen === reqGen.current) setAnalysis(d) })
+        .catch(console.error)
+    }
+    api.analyze(current, uptoSeq)
+      .then(d => { if (gen === reqGen.current) setAnalysis(d) })
+      .catch(console.error)
+      .finally(() => { if (gen === reqGen.current) setAnalyzing(false) })
   }, [current])
 
   const visibleMessages = replaySeq == null ? messages : messages.filter(m => m.seq <= replaySeq)

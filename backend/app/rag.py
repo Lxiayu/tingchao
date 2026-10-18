@@ -65,13 +65,19 @@ def _get_embed_client():
 def _embed_texts(texts: list[str]) -> np.ndarray:
     """调用 embedding API，返回归一化向量矩阵。"""
     if config.LLM_MOCK:
-        # mock 模式：用哈希生成伪向量（保证检索逻辑可跑）
+        # mock 模式：用哈希生成伪向量（保证检索逻辑可跑、且数值有限可序列化）
         vecs = []
         for t in texts:
             h = hashlib.md5(t.encode()).digest()
-            v = np.frombuffer(h * 8, dtype=np.float32)[:128]
-            vecs.append(v / (np.linalg.norm(v) + 1e-9))
-        return np.array(vecs)
+            v = np.frombuffer(h * 8, dtype=np.float32)[:128].astype(np.float64)
+            # md5 字节按 float32 解释可能撞上 NaN/Inf 位模式：清洗后再归一化，
+            # 否则余弦分数为 NaN 会让 /analyze 的 JSON 序列化直接失败
+            v = np.nan_to_num(v, nan=0.0, posinf=0.0, neginf=0.0)
+            v = v - v.mean()
+            n = float(np.linalg.norm(v))
+            v = v / n if n > 1e-9 else np.ones(128) / np.sqrt(128)
+            vecs.append(v)
+        return np.array(vecs, dtype=np.float32)
 
     client = _get_embed_client()
     # 分批（工作空间端点限制每次最多 10 条）
@@ -97,10 +103,11 @@ class RAGIndex:
         self._loaded = False
 
     def build(self):
-        """构建索引（有缓存则加载缓存）。"""
+        """构建索引（有缓存则加载缓存；mock 与真实 embedding 分文件缓存，互不覆盖）。"""
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
-        cache_file = CACHE_DIR / "index.npz"
-        meta_file = CACHE_DIR / "meta.json"
+        mode = "mock" if config.LLM_MOCK else "real"
+        cache_file = CACHE_DIR / f"index_{mode}.npz"
+        meta_file = CACHE_DIR / f"meta_{mode}.json"
 
         self.docs = _load_docs()
         if not self.docs:
@@ -147,6 +154,8 @@ class RAGIndex:
 
         q_vec = _embed_texts([query])[0]
         scores = self.embeddings @ q_vec  # 余弦相似度（已归一化）
+        # 防御：任何非有限分数都视为不相关（避免 NaN 泄漏到 API 响应）
+        scores = np.nan_to_num(scores, nan=-1.0, posinf=-1.0, neginf=-1.0)
 
         # 场景 boost：如果 scene_hint 匹配文档名，加权
         if scene_hint:

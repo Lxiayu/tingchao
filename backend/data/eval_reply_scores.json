@@ -1,62 +1,512 @@
 [
   {
-    "empathy": 4,
+    "empathy": 5,
     "accuracy": 5,
     "actionability": 5,
-    "naturalness": 4,
-    "comment": "回复较自然，信息准确且有具体操作步骤，但语气稍显模板化",
-    "session_id": "S00034",
+    "naturalness": 5,
+    "comment": "语气亲切自然，信息准确且有具体指引，动作闭环清晰，完全符合真人客服表达习惯",
+    "session_id": "S00322",
     "scene": {
-      "major": "补发换货",
-      "minor": "直播承诺赠品"
-    }
-  },
-  {
-    "empathy": 4,
-    "accuracy": 2,
-    "actionability": 3,
-    "naturalness": 3,
-    "comment": "共情较好，但存在虚构单号和承诺未核实的退款流程，不够真实自然",
-    "session_id": "S00010",
-    "scene": {
-      "major": "不良反应",
-      "minor": "泛红刺痒"
-    }
+      "major": "会员服务",
+      "minor": "积分兑换咨询"
+    },
+    "rag_sources": [
+      "12_高频FAQ",
+      "11_直播承诺与大促政策",
+      "12_高频FAQ"
+    ]
   },
   {
     "empathy": 5,
     "accuracy": 4,
     "actionability": 5,
     "naturalness": 4,
-    "comment": "共情到位，信息清晰，语气自然，但部分细节可能超出实际处理范围",
+    "comment": "共情到位，信息具体但单号未填实属瑕疵",
+    "session_id": "S00103",
+    "scene": {
+      "major": "补发换货",
+      "minor": "直播承诺赠品"
+    },
+    "rag_sources": [
+      "11_直播承诺与大促政策",
+      "01_退换货与补发SOP",
+      "12_高频FAQ"
+    ]
+  },
+  {
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 4,
+    "naturalness": 5,
+    "comment": "共情到位，信息准确，补偿动作清晰，语气自然贴近真人客服",
+    "session_id": "S00003",
+    "scene": {
+      "major": "退款打款",
+      "minor": "大促价保补差"
+    },
+    "rag_sources": [
+      "05_订单服务与退款SOP",
+      "11_直播承诺与大促政策",
+      "12_高频FAQ"
+    ]
+  },
+  {
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 5,
+    "naturalness": 4,
+    "comment": "语气真诚有温度，信息准确可追踪，但使用'彭女士'等具体称呼略显突兀，真人客服通常不会直接用名字称呼未确认身份的买家",
+    "session_id": "S00064",
+    "scene": {
+      "major": "补发换货",
+      "minor": "少发正装"
+    },
+    "rag_sources": [
+      "01_退换货与补发SOP",
+      "12_高频FAQ",
+      "01_退换货与补发SOP"
+    ]
+  },
+  {
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 5,
+    "naturalness": 5,
+    "comment": "回复情感自然，信息准确且有明确时间点，动作指引清晰，符合美妆旗舰店客服口语风格",
+    "session_id": "S00091",
+    "scene": {
+      "major": "产品咨询",
+      "minor": "优惠与赠品咨询"
+    },
+    "rag_sources": [
+      "04_产品咨询与美妆知识",
+      "12_高频FAQ",
+      "12_高频FAQ"
+    ]
+  },
+  {
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 3,
+    "naturalness": 4,
+    "comment": "共情到位但缺乏具体动作指引，略显空泛",
+    "session_id": "S00056",
+    "scene": {
+      "major": "退款打款",
+      "minor": "退款金额少退补打"
+    },
+    "rag_sources": [
+      "12_高频FAQ",
+      "05_订单服务与退款SOP",
+      "12_高频FAQ"
+    ]
+  },
+  {
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 5,
+    "naturalness": 5,
+    "comment": "语气亲切自然，信息准确且有温度，体现主动跟进意识，符合美妆旗舰店客服风格",
+    "session_id": "S00232",
+    "scene": {
+      "major": "售后退货",
+      "minor": "使用不适退货"
+    },
+    "rag_sources": [
+      "12_高频FAQ",
+      "01_退换货与补发SOP",
+      "12_高频FAQ"
+    ]
+  },
+  {
+    "empathy": 5,
+    "accuracy": 4,
+    "actionability": 5,
+    "naturalness": 5,
+    "comment": "共情到位，承诺具体且有补偿机制，语气自然像真人客服",
+    "session_id": "S00043",
+    "scene": {
+      "major": "物流服务",
+      "minor": "催发货"
+    },
+    "rag_sources": [
+      "12_高频FAQ",
+      "12_高频FAQ",
+      "05_订单服务与退款SOP"
+    ]
+  },
+  {
+    "empathy": 5,
+    "accuracy": 4,
+    "actionability": 5,
+    "naturalness": 5,
+    "comment": "共情到位，信息清晰且自然，仅单号标注稍显模板化",
+    "session_id": "S00065",
+    "scene": {
+      "major": "补发换货",
+      "minor": "少发正装"
+    },
+    "rag_sources": [
+      "01_退换货与补发SOP",
+      "11_直播承诺与大促政策",
+      "01_退换货与补发SOP"
+    ]
+  },
+  {
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 5,
+    "naturalness": 5,
+    "comment": "回复自然流畅，共情到位，信息准确且提供可操作搭配建议，符合美妆客服口语风格",
+    "session_id": "S00113",
+    "scene": {
+      "major": "产品咨询",
+      "minor": "使用方法"
+    },
+    "rag_sources": [
+      "04_产品咨询与美妆知识",
+      "07_产品手册",
+      "07_产品手册"
+    ]
+  },
+  {
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 5,
+    "naturalness": 5,
+    "comment": "共情到位，信息准确，步骤清晰，语气自然像真人客服",
+    "session_id": "S00019",
+    "scene": {
+      "major": "产品咨询",
+      "minor": "色号选择"
+    },
+    "rag_sources": [
+      "09_色号与肤色指南",
+      "09_色号与肤色指南",
+      "07_产品手册"
+    ]
+  },
+  {
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 5,
+    "naturalness": 5,
+    "comment": "回复自然流畅，共情到位，信息准确且步骤清晰，完全符合真人客服表达习惯",
+    "session_id": "S00039",
+    "scene": {
+      "major": "补发换货",
+      "minor": "错发色号"
+    },
+    "rag_sources": [
+      "09_色号与肤色指南",
+      "01_退换货与补发SOP",
+      "09_色号与肤色指南"
+    ]
+  },
+  {
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 5,
+    "naturalness": 5,
+    "comment": "语气亲切自然，信息准确且有具体时间节点和操作指引，完全符合真人客服表达习惯",
+    "session_id": "S00115",
+    "scene": {
+      "major": "补发换货",
+      "minor": "漏发赠品"
+    },
+    "rag_sources": [
+      "11_直播承诺与大促政策",
+      "07_产品手册",
+      "01_退换货与补发SOP"
+    ]
+  },
+  {
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 3,
+    "naturalness": 4,
+    "comment": "共情到位，语气自然亲切，但缺少具体操作指引",
+    "session_id": "S00002",
+    "scene": {
+      "major": "产品咨询",
+      "minor": "套装搭配推荐"
+    },
+    "rag_sources": [
+      "07_产品手册",
+      "12_高频FAQ",
+      "04_产品咨询与美妆知识"
+    ]
+  },
+  {
+    "empathy": 5,
+    "accuracy": 4,
+    "actionability": 4,
+    "naturalness": 5,
+    "comment": "共情到位，但积分金额为虚构数据，存在信息不准确风险",
+    "session_id": "S00095",
+    "scene": {
+      "major": "会员服务",
+      "minor": "积分兑换咨询"
+    },
+    "rag_sources": [
+      "12_高频FAQ",
+      "11_直播承诺与大促政策",
+      "12_高频FAQ"
+    ]
+  },
+  {
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 5,
+    "naturalness": 5,
+    "comment": "情感呼应自然，信息准确且具象，动作指引清晰，语气如真人客服般亲切流畅",
+    "session_id": "S00153",
+    "scene": {
+      "major": "补发换货",
+      "minor": "会员权益加赠补发"
+    },
+    "rag_sources": [
+      "11_直播承诺与大促政策",
+      "12_高频FAQ",
+      "12_高频FAQ"
+    ]
+  },
+  {
+    "empathy": 5,
+    "accuracy": 3,
+    "actionability": 3,
+    "naturalness": 4,
+    "comment": "共情到位但承诺金额和时效未经核实，存在虚构风险",
+    "session_id": "S00024",
+    "scene": {
+      "major": "售后退货",
+      "minor": "拆封少件拒收"
+    },
+    "rag_sources": [
+      "12_高频FAQ",
+      "01_退换货与补发SOP",
+      "11_直播承诺与大促政策"
+    ]
+  },
+  {
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 4,
+    "naturalness": 5,
+    "comment": "共情到位，信息准确且自然，但积分双倍与生日礼券未在上下文中提及，略显突兀",
+    "session_id": "S00025",
+    "scene": {
+      "major": "产品咨询",
+      "minor": "优惠与赠品咨询"
+    },
+    "rag_sources": [
+      "04_产品咨询与美妆知识",
+      "11_直播承诺与大促政策",
+      "07_产品手册"
+    ]
+  },
+  {
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 5,
+    "naturalness": 5,
+    "comment": "语气自然亲切，信息准确且有明确行动指引，符合美妆旗舰店客服真实表达",
+    "session_id": "S00013",
+    "scene": {
+      "major": "产品咨询",
+      "minor": "优惠与赠品咨询"
+    },
+    "rag_sources": [
+      "09_色号与肤色指南",
+      "04_产品咨询与美妆知识",
+      "09_色号与肤色指南"
+    ]
+  },
+  {
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 5,
+    "naturalness": 5,
+    "comment": "情感真挚、信息准确、步骤清晰且语气自然，符合美妆旗舰店客服风格",
+    "session_id": "S00203",
+    "scene": {
+      "major": "补发换货",
+      "minor": "破损换货"
+    },
+    "rag_sources": [
+      "06_情绪应对与共情话术",
+      "01_退换货与补发SOP",
+      "09_色号与肤色指南"
+    ]
+  },
+  {
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 5,
+    "naturalness": 5,
+    "comment": "语气亲切自然，信息准确且有明确时间节点，符合美妆旗舰店客服风格",
+    "session_id": "S00017",
+    "scene": {
+      "major": "订单服务",
+      "minor": "预售尾款咨询"
+    },
+    "rag_sources": [
+      "05_订单服务与退款SOP",
+      "07_产品手册",
+      "11_直播承诺与大促政策"
+    ]
+  },
+  {
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 5,
+    "naturalness": 4,
+    "comment": "共情到位、信息准确、动作明确，但使用‘廖女士’等称呼略显生硬，真人客服较少如此正式称呼买家",
+    "session_id": "S00090",
+    "scene": {
+      "major": "补发换货",
+      "minor": "漏发赠品"
+    },
+    "rag_sources": [
+      "07_产品手册",
+      "11_直播承诺与大促政策",
+      "01_退换货与补发SOP"
+    ]
+  },
+  {
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 5,
+    "naturalness": 5,
+    "comment": "回复情感真挚、信息精准、步骤清晰，语气自然贴近真人客服",
+    "session_id": "S00035",
+    "scene": {
+      "major": "补发换货",
+      "minor": "漏发赠品"
+    },
+    "rag_sources": [
+      "07_产品手册",
+      "11_直播承诺与大促政策",
+      "01_退换货与补发SOP"
+    ]
+  },
+  {
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 5,
+    "naturalness": 5,
+    "comment": "情感回应自然，信息完整且具体，符合真人客服表达习惯",
+    "session_id": "S00097",
+    "scene": {
+      "major": "补发换货",
+      "minor": "直播承诺赠品"
+    },
+    "rag_sources": [
+      "11_直播承诺与大促政策",
+      "04_产品咨询与美妆知识",
+      "01_退换货与补发SOP"
+    ]
+  },
+  {
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 4,
+    "naturalness": 5,
+    "comment": "共情自然，信息准确，结尾提醒贴心但缺乏具体动作指引",
+    "session_id": "S00057",
+    "scene": {
+      "major": "物流服务",
+      "minor": "物流查询"
+    },
+    "rag_sources": [
+      "12_高频FAQ",
+      "03_物流异常处理SOP",
+      "03_物流异常处理SOP"
+    ]
+  },
+  {
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 5,
+    "naturalness": 5,
+    "comment": "情感共鸣到位，信息准确且有具体工单号和后续跟进动作，语气自然像真人客服",
+    "session_id": "S00098",
+    "scene": {
+      "major": "不良反应",
+      "minor": "闷痘爆痘"
+    },
+    "rag_sources": [
+      "08_成分知识与配伍禁忌",
+      "02_不良反应处理SOP",
+      "04_产品咨询与美妆知识"
+    ]
+  },
+  {
+    "empathy": 5,
+    "accuracy": 4,
+    "actionability": 5,
+    "naturalness": 4,
+    "comment": "共情到位，信息具体但单号/日期虚构，略显AI模板感",
+    "session_id": "S00223",
+    "scene": {
+      "major": "补发换货",
+      "minor": "少发正装"
+    },
+    "rag_sources": [
+      "01_退换货与补发SOP",
+      "09_色号与肤色指南",
+      "12_高频FAQ"
+    ]
+  },
+  {
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 5,
+    "naturalness": 5,
+    "comment": "语气温暖自然，信息明确且符合流程，像真人客服的贴心回应",
     "session_id": "S00015",
     "scene": {
       "major": "不良反应",
       "minor": "过敏就医"
-    }
+    },
+    "rag_sources": [
+      "02_不良反应处理SOP",
+      "02_不良反应处理SOP",
+      "02_不良反应处理SOP"
+    ]
   },
   {
-    "empathy": 4,
-    "accuracy": 3,
+    "empathy": 5,
+    "accuracy": 5,
     "actionability": 4,
-    "naturalness": 3,
-    "comment": "共情不错，信息较具体但报告编号略显生硬",
-    "session_id": "S00140",
+    "naturalness": 5,
+    "comment": "共情到位，信息准确，自然流畅如真人客服，仅缺具体购买指引",
+    "session_id": "S00069",
     "scene": {
       "major": "产品咨询",
-      "minor": "比价与决策"
-    }
+      "minor": "色号选择"
+    },
+    "rag_sources": [
+      "09_色号与肤色指南",
+      "09_色号与肤色指南",
+      "07_产品手册"
+    ]
   },
   {
-    "empathy": 4,
-    "accuracy": 3,
+    "empathy": 5,
+    "accuracy": 5,
     "actionability": 4,
-    "naturalness": 3,
-    "comment": "共情不错，但部分信息可能不真实，如自动加入VIP和福利券",
-    "session_id": "S00106",
+    "naturalness": 5,
+    "comment": "共情到位，语气自然，但建议部分略显泛化，缺乏具体搭配推荐",
+    "session_id": "S00030",
     "scene": {
       "major": "其他服务",
       "minor": "好评回访"
-    }
+    },
+    "rag_sources": [
+      "04_产品咨询与美妆知识",
+      "07_产品手册",
+      "12_高频FAQ"
+    ]
   }
 ]

@@ -62,10 +62,10 @@ def build_report() -> str:
     ]
     if scene_llm:
         L.append(
-            f"| qwen-turbo（分级路由轻档） | {scene_llm['major']['accuracy']} | {scene_llm['major']['macro_f1']} "
+            f"| qwen-flash（分级路由轻档） | {scene_llm['major']['accuracy']} | {scene_llm['major']['macro_f1']} "
             f"| {scene_llm['minor']['accuracy']} | {scene_llm['minor']['macro_f1']} | ~500/会话 |")
     else:
-        L.append("| qwen-turbo（分级路由轻档） | 待配置 DASHSCOPE_API_KEY 后运行 | | | | |")
+        L.append("| qwen-flash（分级路由轻档） | 待配置 DASHSCOPE_API_KEY 后运行 | | | | |")
     conf = scene_rule.get("top_confusions_minor", [])[:5]
     if conf:
         L += ["\n主要混淆（规则基线，真实→预测）：",
@@ -87,7 +87,7 @@ def build_report() -> str:
         "\n后续（P5）：抽样 100-200 条买家消息人工标注情绪类别，报告准确率与 Kappa 一致性。",
         "\n## 5. Token 成本口径（考察方向④，P5 完整展开）",
         "- 逐句情绪曲线 / 场景基线 / 风险文本层：全部 0 token（本地词典+轻量模型）",
-        "- 场景分类：qwen-turbo（light）；会话综合：qwen-plus（main）单次 JSON；qwen-max 仅预留仲裁",
+        "- 场景分类：qwen-flash（light）；会话综合：qwen-plus（main）单次 JSON；qwen-max 仅预留仲裁",
         "- 轨迹上下文压缩至 ~200 token；LLM 输出不含逐句曲线（由本地层供给）",
     ]
     REPORT_DIR.mkdir(exist_ok=True)

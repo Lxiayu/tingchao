@@ -1,93 +1,148 @@
 # 数据共情者 — 消费者的 AI 管家
 
-> 欧莱雅第二届美妆科技黑客松 · 赛题1 参赛项目
-> 情感感知型智能客服 Agent + 风险预警看板 + **不良反应法规合规助手**（v0.3 · 早鸟版）
+> 欧莱雅第二届美妆科技黑客松 · 赛题1「数据共情者」参赛作品
+> **AI 辅助人工客服的智能工作台 + 风险预警看板 + 不良反应法规合规助手**
+>
+> 定位：不做替代客服的聊天机器人，做让一线客服"看得清、跟得上、判得准"的共情辅助工具。
+> 官方两大产出（智能接待辅助插件 / 风险异常预警看板）均已实现，并额外落地不良反应法规合规能力。
 
-## 系统组成
+---
 
-```
-backend/   FastAPI + SQLite + Qwen(百炼)
-  app/etl.py          官方业务数据 xlsx(8表) → SQLite
-  app/trajectory.py   全轨迹还原：跨表聚合买家 订单/工单/历史会话/风险信号
-  app/llm.py          Qwen 客户端（分级路由 + token 统计 + 故障自动降级 mock）
-  app/sentiment.py    情绪三层管线的 0-token 层：领域词典 + SnowNLP 逐句打分
-  app/scene.py        场景识别：41 小类规则基线(0 token) + qwen-turbo 分类器
-  app/compliance.py   法规合规助手：不良反应法定分级(30/15/3日) + 第24条字段清单 + 上报字段包
-  app/guardrail.py    回复合规护栏：医疗宣称/绝对化承诺/虚构单号拦截改写（0 token）
-  app/rag.py          美妆 SOP 知识库检索（Qwen embedding + numpy，检索 0 LLM token）
-  app/actions.py      行动闭环：工单预填/升级路径/动作落库/风险状态流转
-  app/agent/          分析管线：轨迹→情绪→场景→RAG→护栏→共情回复（单次 JSON）
-  app/eval/           量化评估：分层评测集 / 场景与风险评测 / 报告生成
-  app/main.py         API：sessions / trajectory / analyze / actions / dashboard
-  tests/              pytest 单测（合规分级/护栏/降级/行动闭环，21 用例）
-frontend/  React + Vite 三栏工作台（还原千牛布局）
-  左：接待列表（风险排序）  中：会话回放（情绪色块/急降标注/证据卡）
-  右：AI 共情插件区（合规助手卡/回复护栏角标/工单预填/升级）  + 风险预警看板
-```
+## 一、快速启动（两种方式）
 
-## 快速启动
-
-### 1. 后端
+### 方式 A：一键脚本（推荐）
 
 ```bash
+./start.sh              # 后端 8000 + 前端 5173
+./start.sh backend      # 只启动后端（用于 API 验证）
+```
+
+脚本自动完成：虚拟环境 → 依赖安装 → 官方数据入库（首次）→ 启动前后端。
+
+**无需 API Key 也能完整演示**：未配置 `backend/.env` 时自动进入 Mock 模式
+（规则层 + 本地情感层驱动全链路，0 token 消耗，界面与接口完全一致）。
+
+### 方式 B：手动启动
+
+```bash
+# 后端
 cd backend
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-cp .env.example .env          # 填入 DASHSCOPE_API_KEY
-python -m app.etl             # 官方数据入库（首次运行一次）
-uvicorn app.main:app --reload --port 8000
+cp .env.example .env            # 可选：填入 DASHSCOPE_API_KEY（不填则 Mock 模式）
+python -m app.etl               # 首次运行：官方 8 表数据入库
+uvicorn app.main:app --port 8000
+
+# 前端
+cd frontend && npm install && npm run dev   # http://localhost:5173
 ```
 
-不配置 API Key 也能跑：自动进入 Mock 模式（规则回退），全链路可演示、0 token 消耗。
+> 运行环境：Python 3.10+、Node 18+。数据库与索引缓存均随包提供，首次启动即可用。
 
-### 2. 前端
+---
 
-```bash
-cd frontend
-npm install
-npm run dev                   # http://localhost:5173
-```
+## 二、角色化 Agent 流水线（多智能体协作）
 
-## 核心 API
+系统把客服辅助拆成**职责单一、可独立验证**的角色，规则层与 LLM 层分工协作：
+
+| 角色 | 职责 | 实现 | 成本 |
+|---|---|---|---|
+| 轨迹 Agent | 跨表聚合买家订单/工单/历史会话，还原服务全轨迹 | `trajectory.py` | 0 token |
+| 情绪 Agent | 逐句情绪曲线 + 会话级情绪/趋势判定 | `sentiment.py`（领域词典+SnowNLP）→ LLM 复判 | 0 token + 1 次主调用 |
+| 场景 Agent | 10 大类 41 小类场景识别 | `scene.py`（规则基线 0 token / qwen-flash 复判） | 0 ~ 轻档 |
+| 知识 Agent | 美妆 SOP/产品/成分/政策知识检索（86 块） | `rag.py`（Qwen embedding + 余弦，磁盘缓存） | 0 LLM token |
+| 回复 Agent | 情绪自适应共情回复生成（3 风格候选） | `pipeline.py` + `prompts.py`（qwen-plus 单次 JSON） | 1 次主调用 |
+| 合规 Agent | 回复护栏（医疗宣称/绝对化承诺/虚构单号拦截改写） | `guardrail.py` | 0 token |
+| 风控 Agent | 规则风险信号 + 升级路径（SLA/处置动作） | `trajectory.py` + `actions.py` | 0 token |
+| 合规登记 Agent | 不良反应法定分级/倒计时/第 24 条字段采集 | `compliance.py` | 0 token |
+
+**两段式渐进增强**：前端先取 `/analyze/fast`（本地层，实测 **8~19ms**，0 token）立即渲染
+情绪曲线、场景、风险、工单预填与合规卡；随后 `/analyze` 异步补齐共情回复与摘要（LLM 精修）。
+
+---
+
+## 三、核心 API
 
 | 接口 | 说明 |
-|------|------|
-| `GET /api/sessions` | 接待列表（138 会话 + 规则层风险等级排序） |
+|---|---|
+| `GET /api/sessions` | 接待列表（138 会话 + 规则风险排序） |
 | `GET /api/sessions/{id}/messages` | 会话消息 |
 | `GET /api/sessions/{id}/trajectory` | 买家全轨迹卡片（多源融合） |
-| `GET /api/sessions/{id}/analyze?upto_seq=N` | Agent 综合分析（回放模式支持逐步分析） |
-| `GET /api/dashboard/overview` | 预警看板基础数据 |
+| `GET /api/sessions/{id}/analyze/fast` | **本地层分析（0 token，毫秒级）** |
+| `GET /api/sessions/{id}/analyze?upto_seq=N` | 完整分析（含 LLM 回复，支持回放逐步） |
+| `POST /api/actions/ticket-submit` | 确认提交工单（落库 + 推进风险状态） |
+| `POST /api/actions/escalate` | 风险升级（落库 + 留痕） |
+| `POST /api/actions/risk-status` | 风险事件状态流转（待处理→处理中→已解决→已验证） |
+| `GET /api/dashboard/detail` | 预警看板（风险分布/事件/合规概览/工单积压/用量） |
 
-## 量化评估（考察方向②）
+---
 
-```bash
-cd backend
-python -m app.eval.split                         # 138 会话分层抽样 → dev 93 / holdout 45
-python -m app.eval.run_scene --backend rule      # 场景识别 0-token 基线
-python -m app.eval.run_scene --backend llm       # qwen-turbo（需 API Key）
-python -m app.eval.run_risk                      # 高危会话文本层识别（GT=工单反推）
-python -m app.eval.report                        # 汇总 → reports/P1_量化评估报告.md
+## 四、量化评估（官方考察方向②）
+
+| 能力 | 指标 | 结果 | 复现命令 |
+|---|---|---|---|
+| 场景识别（大类/小类） | Acc / Macro-F1 | 规则基线 0.911/0.922 · 0.844/0.792（0 token）；qwen-flash 见报告 | `python -m app.eval.run_scene --backend rule\|llm` |
+| 高危会话识别（仅文本） | P / R / F1 | 0.833 / 0.625 / 0.714（holdout 45） | `python -m app.eval.run_risk` |
+| 知识检索（RAG） | 命中@1 / 命中@3 | 0.572 / **0.993**（138 会话，官方标签为预期） | `python -m app.eval.run_rag` |
+| 回复质量（LLM-as-Judge） | 共情/准确/可操作/自然 | **5.00 / 4.77 / 4.60 / 4.77（总均分 4.78，n=30）** | `python -m app.eval.run_reply --n 30` |
+| 评测集划分 | dev 93 / holdout 45 | 分层抽样固定种子，官方标签不进 prompt（无泄漏） | `python -m app.eval.split` |
+| 报告汇总 | — | `reports/P1_量化评估报告.md` | `python -m app.eval.report` |
+
+> 评测脚本内置**熔断保护**：LLM 不可用（降级）时中止并保留既有结果，不产出无意义数据。
+
+---
+
+## 五、Token 成本设计（官方考察方向④）
+
+- **0-token 层**：逐句情绪曲线、规则场景、风险信号、轨迹压缩、RAG 检索、工单预填/升级路径、合规分级、回复护栏
+- **分级路由**：轻任务 qwen-flash（场景/裁判）→ 主任务 qwen-plus（会话综合单次 JSON）→ qwen-max 仅预留仲裁
+- **上下文压缩**：全轨迹压至 ~200 token 结构化摘要；情绪曲线不进 LLM 输出
+- **成本对照**：四档对比（基线/分级路由/轨迹压缩/缓存）与业界参照系见 `reports/P2_成本对比与评测补全.md`
+
+---
+
+## 六、合规与安全设计（官方考察方向⑤）
+
+- **人工在环**：所有写操作（提交工单/升级/状态流转）均由客服点击确认后执行，系统不自动外发
+- **回复护栏**：生成后机械校验医疗宣称/绝对化承诺/虚构单号，命中即改写并标注（`guardrail.py`）
+- **法规对齐**：不良反应按《化妆品不良反应监测管理办法》第二十三条分级计时（30/15/3 日）、
+  第二十四条字段清单采集，输出标注"参考依据，供人工复核，不替代法务/监管认定"
+- **数据边界**：仅使用赛事官方 MOCK 数据；API Key 存于 `.env` 且已 gitignore，不入库；
+  不调用真实千牛/物流/支付系统
+- **无敏感功能**：不做客服人员监控类功能；不对消费者做人格化标签，风险表述仅引用工单/消息事实
+
+---
+
+## 七、目录结构
+
+```
+backend/
+  app/etl.py           官方 8 表 → SQLite
+  app/trajectory.py    全轨迹还原 + 规则风险信号
+  app/sentiment.py     情绪 0-token 层（领域词典 + SnowNLP）
+  app/scene.py         41 小类场景识别（规则/qwen-flash）
+  app/rag.py           知识检索（86 块，embedding 缓存）
+  app/compliance.py    不良反应法规合规（分级/倒计时/字段清单/上报包）
+  app/guardrail.py     回复合规护栏
+  app/actions.py       工单预填/升级路径/动作落库/状态流转
+  app/agent/pipeline.py 两段式分析管线（fast / full）
+  app/eval/            量化评估（场景/风险/检索/回复/报告）
+  app/main.py          FastAPI 端点
+  data/knowledge/      12 份知识文档（SOP/产品手册/成分/色号/正品/政策/FAQ）
+  tests/               47 个测试（合规分级/护栏/降级/行动闭环/API 契约/RAG 数值安全）
+frontend/src/
+  App.jsx              三栏工作台 + 看板切换（请求代际号防竞态）
+  components/          SessionList / ChatWindow / PluginPanel / Dashboard
+reports/               量化评估报告 / 成本对比 / 评测速览
+docs/                  深度调研与差异化战略 / 程序升级方案 / 五维度自查表
 ```
 
-当前 holdout 指标（0-token 基线，无 API Key 即可复现）：
-场景大类 Acc 0.911 / Macro-F1 0.922，小类 Acc 0.844 / Macro-F1 0.792；
-高危识别 P 0.833 / R 0.625（漏报均为文本不可见的运营侧信号 → 全轨迹融合补齐）。
+---
 
-## 对赛题考察方向的映射
+## 八、已知限制（如实说明）
 
-1. **功能完整性/贴合工作台**：三栏布局还原千牛工作台，插件在官方指定的右侧区域
-2. **智能分析准确度**：官方 scene 标签构建分层评测集，holdout 报告 Acc/Macro-F1（见上节）
-3. **技术创新**：多源融合全轨迹还原（0 token 规则层）+ 情绪自适应回复（LLM 层）
-4. **Token 成本优化**：分级模型路由 / 轨迹压缩为 ~200 token 摘要 / 单次 JSON 调用 / usage 统计内置
-
-## 路线图（对应 docs/02 技术方案 v2 §九 + docs/08 程序升级方案）
-
-- [x] P0 数据层 + Agent 骨架 + 工作台
-- [x] P1 情绪三层管线 + 41 小类场景评测
-- [x] P2 美妆知识库 RAG + 情绪自适应回复
-- [x] P2.5 行动辅助（工单预填 / 升级路径 / SOP 步骤）
-- [x] P4 风险预警看板（KPI/风险事件/场景热力/闭环状态流转）
-- [x] 早鸟强化包（2026-10-06）：LLM 故障降级 / **法规合规助手**（不良反应 30/15/3 日法定倒计时 + 第 24 条字段清单 + 上报字段包导出）/ **回复合规护栏**（医疗宣称/绝对化承诺/虚构单号拦截）/ 行动闭环落库 / 证据卡 + 情绪急降标注 + 看板合规概览
-- [ ] P3 残留：多模态图片解析（qwen3-vl）
-- [ ] P5 量化评估补全（30 条回复评测 / 成本对比 / 消融）
-- [ ] P6 PPT + 演示视频（早鸟版提交）
+1. **多模态**：官方未提供图片文件本体，聊天图片以"证据卡"呈现；Qwen-VL 图片理解链路为下一步迭代项
+2. **回复质量**：自然度维度仍有模板腔（LLM-as-Judge 自然度 3.27/5），改进方向为 prompt 去模板化与事实接地强化
+3. **响应时延**：完整分析依赖 LLM，约 8~20s；本地层 8ms 已先行渲染（渐进增强），非阻塞
+4. **风险识别**：仅凭文本的漏报均来自"运营侧信号"（工单加急等文本不可见因素），已由规则层跨表补齐
+5. **数据规模**：官方 138 会话用于评测；生产化需接入实时流与更大知识库

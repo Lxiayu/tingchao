@@ -2,7 +2,7 @@
 
 两个后端：
 - rule：关键词规则基线，0 token、可解释——mock 模式下的回退，也是评测报告中的对照基线
-- llm ：qwen-turbo（light tier）单次 JSON 调用——分级路由中的轻任务（考察方向④）
+- llm ：qwen-flash（light tier）单次 JSON 调用——分级路由中的轻任务（考察方向④）
 
 TAXONOMY 是结构化的唯一权威定义，prompt 文本由它生成，避免两处维护。
 """
@@ -103,7 +103,7 @@ def classify_rule(buyer_text: str) -> dict:
             "method": "rule", "hits": best_hits}
 
 
-# ---------------- LLM 分类（light tier / qwen-turbo）----------------
+# ---------------- LLM 分类（light tier / qwen-flash）----------------
 SCENE_SYSTEM = """你是美妆电商客服会话的场景分类器。根据买家消息，从下面的体系中选择最匹配的一个场景，只输出 JSON：{"major": "大类", "minor": "小类"}。
 必须严格使用给定的类目名，不得自创。
 场景体系（大类(小类/...)）：

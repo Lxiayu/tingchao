@@ -211,7 +211,13 @@ export default function PluginPanel({ trajectory, analysis, analyzing }) {
               )}
               <button className="reply-adopt-btn" onClick={() => useReply(r.text)}>采纳回复</button>
             </div>
-          )) : <div className="waiting">等待 AI 分析…</div>}
+          )) : (
+            <div className="waiting">
+              {analysis?.pending_llm
+                ? '⚡ 本地层已就绪（0 token）· AI 精修回复生成中…'
+                : '等待 AI 分析…'}
+            </div>
+          )}
         </section>
 
         {/* 建议操作 */}

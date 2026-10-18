@@ -72,6 +72,15 @@ def session_analyze(session_id: str, upto_seq: int | None = None):
     return result
 
 
+@app.get("/api/sessions/{session_id}/analyze/fast")
+def session_analyze_fast(session_id: str, upto_seq: int | None = None):
+    """本地层快速分析（0 LLM token，毫秒级）：前端先出结果，LLM 精修随后补齐。"""
+    result = pipeline.analyze_fast(session_id, upto_seq)
+    if "error" in result:
+        raise HTTPException(404, result["error"])
+    return result
+
+
 @app.get("/api/dashboard/overview")
 def dashboard_overview():
     """预警看板基础数据。"""

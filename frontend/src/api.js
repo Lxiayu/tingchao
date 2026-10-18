@@ -23,6 +23,8 @@ export const api = {
   trajectory: (id) => get(`/sessions/${id}/trajectory`),
   analyze: (id, uptoSeq) =>
     get(`/sessions/${id}/analyze${uptoSeq ? `?upto_seq=${uptoSeq}` : ''}`),
+  analyzeFast: (id, uptoSeq) =>
+    get(`/sessions/${id}/analyze/fast${uptoSeq ? `?upto_seq=${uptoSeq}` : ''}`),
   dashboard: () => get('/dashboard/detail'),
   submitTicket: (sessionId, prefill) =>
     post('/actions/ticket-submit', { session_id: sessionId, prefill }),

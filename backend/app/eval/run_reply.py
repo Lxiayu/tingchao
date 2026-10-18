@@ -14,6 +14,7 @@ import random
 
 from .. import db
 from ..agent.pipeline import analyze_session
+from ..llm import degraded
 from ..llm import chat_json
 
 JUDGE_SYSTEM = """你是客服质量评审专家。你将收到一段客服对话的AI生成回复，请从4个维度打分（1-5分）：
@@ -32,10 +33,15 @@ def judge_reply(dialogue_context: str, reply_text: str) -> dict:
 
 
 def run(n: int = 20):
+    dims = ["empathy", "accuracy", "actionability", "naturalness"]
     sessions = db.query("SELECT session_id FROM sessions ORDER BY RANDOM() LIMIT ?", (n,))
-    results = []
+    results, skipped = [], 0
     for s in sessions:
         sid = s["session_id"]
+        # 熔断：LLM 已降级（Key/模型名/网络问题）时立即中止，避免产出无意义评分
+        if degraded["active"]:
+            print(f"[中止] LLM 已降级：{degraded['reason']} —— 请检查 Key 与模型名后重试")
+            break
         try:
             analysis = analyze_session(sid)
             replies = analysis["analysis"].get("replies", [])
@@ -49,8 +55,15 @@ def run(n: int = 20):
                 (sid,))
             ctx = "\n".join(f"[{m['role']}] {m['text'] or ''}" for m in msgs)
             scores = judge_reply(ctx, reply)
+            # 校验裁判输出完整（降级/解析失败时不记录，避免污染统计）
+            if not all(isinstance(scores.get(k), (int, float)) for k in dims):
+                skipped += 1
+                print(f"  {sid}: 跳过（裁判输出无效）")
+                continue
             scores["session_id"] = sid
             scores["scene"] = analysis["analysis"].get("scene", {})
+            scores["rag_sources"] = [s["source"] for s in
+                                     analysis.get("local_layer", {}).get("rag_sources", [])]
             results.append(scores)
             avg = sum(scores.get(k, 0) for k in ["empathy", "accuracy", "actionability", "naturalness"]) / 4
             print(f"  {sid}: E={scores.get('empathy')} A={scores.get('accuracy')} "
@@ -61,13 +74,18 @@ def run(n: int = 20):
     # 汇总
     if results:
         dims = ["empathy", "accuracy", "actionability", "naturalness"]
-        print(f"\n=== 汇总（{len(results)} 条）===")
+        print(f"\n=== 汇总（{len(results)} 条有效 / 跳过 {skipped} 条）===")
         for d in dims:
             vals = [r[d] for r in results if isinstance(r.get(d), (int, float))]
             if vals:
                 print(f"  {d:15s}: avg={sum(vals)/len(vals):.2f}  min={min(vals)}  max={max(vals)}")
         all_avgs = [sum(r.get(d, 0) for d in dims) / 4 for r in results]
         print(f"  {'overall':15s}: avg={sum(all_avgs)/len(all_avgs):.2f}")
+
+        # 有效样本过少时不覆盖既有结果（防止一次故障跑坏历史数据）
+        if len(results) < max(5, n // 3):
+            print(f"\n有效样本不足（{len(results)} < {max(5, n // 3)}），保留既有结果文件不覆盖")
+            return
 
         # 保存
         out_path = "data/eval_reply_scores.json"
