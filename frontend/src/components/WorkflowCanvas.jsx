@@ -11,10 +11,12 @@ const NODE_STYLE = {
   trigger: { color: '#389e0d', bg: '#f6ffed', border: '#b7eb8f', icon: '▶', tag: '触发' },
   condition: { color: '#d46b08', bg: '#fffbe6', border: '#ffd591', icon: '◆', tag: '条件' },
   action: { color: '#0958d9', bg: '#f0f7ff', border: '#91caff', icon: '⚡', tag: '动作' },
+  custom: { color: '#722ed1', bg: '#f9f0ff', border: '#d3adf7', icon: '✏️', tag: '自定义' },
 }
+const styleOf = (n) => (n.data?.custom ? NODE_STYLE.custom : NODE_STYLE[n.type])
 
 function BaseNode({ data, type, children, sourceHandles = true }) {
-  const st = NODE_STYLE[type]
+  const st = styleOf({ data, type })
   return (
     <div className={`wf-node wf-${type} ${data._hit ? 'hit' : ''} ${data._selected ? 'sel' : ''}`}
          style={{ background: st.bg, borderColor: data._hit ? '#52c41a' : st.border }}>
@@ -73,7 +75,7 @@ function ActionNode({ data }) {
     <div>
       <Handle type="target" position={Position.Left} style={{ background: '#0958d9' }} />
       <BaseNode data={data} type="action">
-        <div className="wf-node-chip">{data.action}</div>
+        <div className="wf-node-chip">{data.custom ? '自定义动作' : data.action}</div>
       </BaseNode>
     </div>
   )
@@ -103,6 +105,10 @@ const PALETTE = [
   { kind: 'action', label: '升级主管', data: { action: 'escalate' } },
   { kind: 'action', label: '转人工', data: { action: 'human' } },
   { kind: 'action', label: '质检记录', data: { action: 'qa' } },
+  { kind: 'condition', label: '✏️ 自定义条件（任意字段）', custom: true,
+    data: { custom: true, field: 'member_level', op: '==', value: '' } },
+  { kind: 'action', label: '✏️ 自定义动作（任意动作）', custom: true,
+    data: { custom: true, action: 'custom_action', label: '自定义动作' } },
 ]
 
 let seq = 0
@@ -178,6 +184,11 @@ function Editor() {
   const [msg, setMsg] = useState('')
   const [showJson, setShowJson] = useState(false)
   const [paletteFilter, setPaletteFilter] = useState('')
+  const [flowList, setFlowList] = useState([])
+  const [currentFlowId, setCurrentFlowId] = useState(null)
+  const [showAi, setShowAi] = useState(false)
+  const [aiPrompt, setAiPrompt] = useState('')
+  const [aiBusy, setAiBusy] = useState(false)
   const clipboard = useRef(null)
   const history = useRef({ past: [], future: [] })
   const skipHistory = useRef(false)
@@ -210,15 +221,27 @@ function Editor() {
     setNodes(next.nodes); setEdges(next.edges)
   }, [nodes, edges, setNodes, setEdges])
 
-  // ─── 加载 ───
-  useEffect(() => {
-    api.workflow().then((f) => {
+  const loadFlow = useCallback((id) => {
+    const req = id ? api.workflow(id) : api.workflowDefault()
+    req.then((f) => {
       setFlowName(f.name || '')
       setNodes(toRf(f))
       setEdges(toRfEdges(f))
+      setCurrentFlowId(id || null)
+      setTrial(null)
     }).catch(console.error)
-    api.sessions().then((ss) => setSessions(ss.slice(0, 40))).catch(console.error)
   }, [setNodes, setEdges])
+
+  const refreshFlowList = useCallback(() => {
+    api.workflowList().then((d) => setFlowList(d.flows || [])).catch(console.error)
+  }, [])
+
+  // ─── 加载 ───
+  useEffect(() => {
+    loadFlow(null)
+    refreshFlowList()
+    api.sessions().then((ss) => setSessions(ss.slice(0, 40))).catch(console.error)
+  }, [loadFlow, refreshFlowList])
 
   // ─── 快捷键 ───
   useEffect(() => {
@@ -287,6 +310,19 @@ function Editor() {
     e.dataTransfer.setData('application/wf-node', JSON.stringify(item))
     e.dataTransfer.effectAllowed = 'move'
   }
+  const addCustomNode = (kind) => {
+    const item = kind === 'condition'
+      ? { kind: 'condition', custom: true, label: '自定义条件',
+          data: { custom: true, field: 'member_level', op: '==', value: '' } }
+      : { kind: 'action', custom: true, label: '自定义动作',
+          data: { custom: true, action: 'custom_action', label: '自定义动作' } }
+    const id = newId(kind === 'condition' ? 'c' : 'a')
+    commit(() => setNodes((ns) => [...ns, {
+      id, type: kind, position: { x: 420, y: 160 + (ns.length % 5) * 130 },
+      data: { ...item.data, label: item.label },
+    }]))
+    setSelectedId(id)
+  }
   const onDrop = (e) => {
     e.preventDefault()
     let item = null
@@ -297,7 +333,7 @@ function Editor() {
     commit(() => setNodes((ns) => [...ns, {
       id, type: item.kind,
       position: { x: e.clientX - bounds.left - 70, y: e.clientY - bounds.top - 30 },
-      data: { label: item.label, ...item.data },
+      data: { ...item.data, label: item.label || (item.kind === 'condition' ? '新条件' : '新动作') },
     }]))
   }
 
@@ -317,9 +353,29 @@ function Editor() {
   }
 
   // ─── 保存 / 恢复 / 排版 / 导入导出 ───
-  const save = async () => {
-    const r = await api.saveWorkflow(toDef(nodes, edges, flowName))
-    setMsg(r.ok ? `✓ 已保存（${r.saved_at}）` : `✗ ${(r.errors || []).join('；')}`)
+  const save = async (asNew = false) => {
+    const flow = toDef(nodes, edges, flowName)
+    const r = await api.saveWorkflow(asNew ? flow : { ...flow, id: currentFlowId })
+    if (r.ok) {
+      setCurrentFlowId(r.id)
+      refreshFlowList()
+      setMsg(asNew ? `✓ 已另存为新流程 #${r.id}` : `✓ 已保存（${r.saved_at}）`)
+    } else {
+      setMsg(`✗ ${(r.errors || []).join('；')}`)
+    }
+  }
+
+  const switchFlow = (id) => {
+    if (!id) { loadFlow(null); setMsg('已切换到默认流程'); return }
+    api.selectWorkflow({ id }).then(() => { loadFlow(id); refreshFlowList(); setMsg('已切换流程') })
+  }
+  const deleteFlow = async () => {
+    if (!currentFlowId) { setMsg('默认流程不可删除（可先另存为）'); return }
+    if (!window.confirm('确认删除当前流程？')) return
+    await api.deleteWorkflow({ id: currentFlowId })
+    refreshFlowList()
+    loadFlow(null)
+    setMsg('已删除并切回默认流程')
   }
   const reset = async () => {
     const f = await api.resetWorkflow()
@@ -354,6 +410,31 @@ function Editor() {
     e.target.value = ''
   }
 
+  const runAiGenerate = async () => {
+    if (!aiPrompt.trim() || aiBusy) return
+    setAiBusy(true)
+    try {
+      const r = await api.aiGenerateFlow({ prompt: aiPrompt.trim() })
+      if (r.ok && r.flow?.nodes?.length) {
+        commit(() => {
+          setFlowName(r.flow.name || 'AI 生成的流程')
+          setNodes(toRf(r.flow))
+          setEdges(toRfEdges(r.flow))
+          setCurrentFlowId(null)
+        })
+        setTrial(null)
+        setShowAi(false)
+        setMsg(`✓ AI 已生成流程（${r.flow.nodes.length} 个节点）${r.mock ? '（关键词兜底）' : ''}`)
+      } else {
+        setMsg(`✗ ${r.error || 'AI 生成失败，请补充描述'}`)
+      }
+    } catch (e) {
+      setMsg(`✗ AI 生成失败：${e.message}`)
+    } finally {
+      setAiBusy(false)
+    }
+  }
+
   const runTrial = async () => {
     if (!trialSid) return
     setTrial(null)
@@ -376,6 +457,14 @@ function Editor() {
   return (
     <div className="wf-editor">
       <div className="wf-toolbar">
+        <select className="wf-flow-select" value={currentFlowId || ''}
+                onChange={(e) => switchFlow(e.target.value ? Number(e.target.value) : null)}
+                title="切换流程">
+          <option value="">默认流程（未保存）</option>
+          {flowList.map((f) => (
+            <option key={f.id} value={f.id}>{f.name}（{f.node_count} 节点 · {f.updated_at?.slice(5, 16)}）</option>
+          ))}
+        </select>
         <input className="wf-name" value={flowName} onChange={(e) => setFlowName(e.target.value)} placeholder="流程名称" />
         <button onClick={undo} title="Ctrl+Z">↩ 撤销</button>
         <button onClick={redo} title="Ctrl+Y">↪ 重做</button>
@@ -387,7 +476,9 @@ function Editor() {
           <input type="file" accept=".json" onChange={importJson} hidden />
         </label>
         <span className="wf-sep" />
-        <button className="primary" onClick={save}>保存流程</button>
+        <button className="primary" onClick={() => save(false)}>{currentFlowId ? '保存流程' : '保存流程'}</button>
+        <button onClick={() => save(true)} title="保存为一套新流程">另存为</button>
+        <button onClick={deleteFlow} disabled={!currentFlowId}>删除当前</button>
         <button onClick={reset}>恢复默认</button>
         <span className="wf-trial">
           <select value={trialSid} onChange={(e) => setTrialSid(e.target.value)}>
@@ -399,6 +490,7 @@ function Editor() {
           <button onClick={runTrial} disabled={!trialSid}>试运行</button>
         </span>
         <button onClick={() => setShowJson(v => !v)}>{showJson ? '隐藏 JSON' : '查看 JSON'}</button>
+        <button className="ai-btn" onClick={() => setShowAi(true)} title="用自然语言生成流程">✨ AI 生成</button>
         {msg && <span className="wf-msg">{msg}</span>}
       </div>
 
@@ -455,10 +547,15 @@ function Editor() {
               <input value={sel.data.label || ''} onChange={(e) => updateSelected({ label: e.target.value })} />
               {sel.type === 'condition' && (
                 <>
-                  <label>判断字段</label>
-                  <select value={sel.data.field} onChange={(e) => updateSelected({ field: e.target.value })}>
-                    {FIELD_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-                  </select>
+                  <label>判断字段 {sel.data.custom && <span className="wf-custom-tag">自定义</span>}</label>
+                  {sel.data.custom ? (
+                    <input value={sel.data.field || ''} placeholder="任意字段名，如 member_level"
+                           onChange={(e) => updateSelected({ field: e.target.value })} />
+                  ) : (
+                    <select value={sel.data.field} onChange={(e) => updateSelected({ field: e.target.value })}>
+                      {FIELD_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                    </select>
+                  )}
                   <label>比较方式</label>
                   <select value={sel.data.op} onChange={(e) => updateSelected({ op: e.target.value })}>
                     {OP_OPTIONS.map((o) => <option key={o} value={o}>{o}</option>)}
@@ -479,10 +576,15 @@ function Editor() {
               )}
               {sel.type === 'action' && (
                 <>
-                  <label>动作类型</label>
-                  <select value={sel.data.action} onChange={(e) => updateSelected({ action: e.target.value })}>
-                    {ACTION_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-                  </select>
+                  <label>动作类型 {sel.data.custom && <span className="wf-custom-tag">自定义</span>}</label>
+                  {sel.data.custom ? (
+                    <input value={sel.data.action || ''} placeholder="任意动作标识，如 send_coupon"
+                           onChange={(e) => updateSelected({ action: e.target.value })} />
+                  ) : (
+                    <select value={sel.data.action} onChange={(e) => updateSelected({ action: e.target.value })}>
+                      {ACTION_OPTIONS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                    </select>
+                  )}
                 </>
               )}
               <div className="wf-side-btns">
@@ -527,6 +629,28 @@ function Editor() {
           )}
         </aside>
       </div>
+
+      {/* AI 生成流程弹窗 */}
+      {showAi && (
+        <div className="wf-modal-mask" onClick={() => !aiBusy && setShowAi(false)}>
+          <div className="wf-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="wf-modal-title">✨ 用自然语言生成处置流程</div>
+            <textarea
+              className="wf-modal-input" rows={5} autoFocus
+              placeholder="描述你想要的流程，例如：买家进线后先判断情绪分，低于 0.35 且提到过敏就医的，登记法规并升级主管；其它情况生成共情回复并做质检记录。"
+              value={aiPrompt} onChange={(e) => setAiPrompt(e.target.value)} />
+            <div className="wf-modal-tip">
+              可用字段：情绪分 / 场景 / 升级风险分 / 风险等级 / 风险信号；可用动作：共情回复 / 工单预填 / 法规登记 / 升级主管 / 转人工 / 质检记录。生成后可在画布上继续调整。
+            </div>
+            <div className="wf-modal-btns">
+              <button onClick={() => setShowAi(false)} disabled={aiBusy}>取消</button>
+              <button className="primary" onClick={runAiGenerate} disabled={aiBusy || !aiPrompt.trim()}>
+                {aiBusy ? '生成中…' : '生成流程'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

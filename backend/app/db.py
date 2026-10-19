@@ -26,8 +26,9 @@ def query(sql, params=()):
 def execute(sql, params=()):
     con = get_con()
     try:
-        con.execute(sql, params)
+        cur = con.execute(sql, params)
         con.commit()
+        return cur.lastrowid
     finally:
         con.close()
 

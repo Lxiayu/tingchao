@@ -308,15 +308,42 @@ def action_record_edit(body: dict = Body(...)):
 # ─── 可视化处置流程（n8n 式，看板内嵌） ──────────────────────
 
 @app.get("/api/workflow")
-def workflow_get():
-    """当前处置流程定义（无自定义时返回默认流程）。"""
-    return workflow.get_flow()
+def workflow_get(id: int | None = None, default: bool = False):
+    """流程定义（默认当前选中；可传 id 取指定流程，default=1 取内置默认流程）。"""
+    return workflow.get_flow(id, default=default)
+
+
+@app.get("/api/workflow/list")
+def workflow_list():
+    """全部流程列表（含当前选中标记）。"""
+    return {"flows": workflow.list_flows()}
 
 
 @app.post("/api/workflow")
 def workflow_save(body: dict = Body(...)):
-    """保存处置流程（校验通过才落库）。"""
-    return workflow.save_flow(body)
+    """保存流程：带 id 为更新当前流程，不带 id 为另存为新流程。"""
+    return workflow.save_flow(body, flow_id=body.get("id"))
+
+
+@app.post("/api/workflow/select")
+def workflow_select(body: dict = Body(...)):
+    """切换当前流程。"""
+    return workflow.select_flow(int(body.get("id") or 0))
+
+
+@app.post("/api/workflow/delete")
+def workflow_delete(body: dict = Body(...)):
+    """删除指定流程。"""
+    return workflow.delete_flow(int(body.get("id") or 0))
+
+
+@app.post("/api/workflow/ai-generate")
+def workflow_ai_generate(body: dict = Body(...)):
+    """自然语言 → 处置流程（LLM 生成；Mock 模式按关键词兜底）。"""
+    prompt = str(body.get("prompt") or "").strip()
+    if not prompt:
+        raise HTTPException(400, "prompt required")
+    return workflow.ai_generate(prompt)
 
 
 @app.post("/api/workflow/reset")

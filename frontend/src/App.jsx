@@ -76,7 +76,7 @@ export default function App() {
             <button className={`view-tab ${view === 'workbench' ? 'active' : ''}`}
                     onClick={() => setView('workbench')}>💬 工作台</button>
             <button className={`view-tab ${view === 'dashboard' ? 'active' : ''}`}
-                    onClick={() => setView('dashboard')}>📊 预警看板</button>
+                    onClick={() => setView('dashboard')}>📊 看板</button>
           </div>
           {health && (
             <span className={`mode-badge ${health.llm_mock ? 'mock' : 'live'}`}>

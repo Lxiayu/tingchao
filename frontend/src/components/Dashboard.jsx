@@ -79,7 +79,7 @@ export default function Dashboard({ onJumpToSession }) {
   return (
     <div className="dashboard">
       <div className="dash-header">
-        <h2>📊 风险预警看板</h2>
+        <h2>📊 看板</h2>
         <span className="dash-subtitle">主管视角 · 实时监控 · 闭环跟踪</span>
         <div className="dash-tabs">
           <button className={tab === 'overview' ? 'active' : ''} onClick={() => setTab('overview')}>📊 监控总览</button>

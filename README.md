@@ -146,7 +146,7 @@ backend/
   app/eval/            量化评估（场景/风险/检索/回复/报告）
   app/main.py          FastAPI 端点
   data/knowledge/      12 份知识文档（SOP/产品手册/成分/色号/正品/政策/FAQ）
-  tests/               89 个测试（合规分级/护栏/降级/行动闭环/API 契约/RAG 数值安全）
+  tests/               94 个测试（合规分级/护栏/降级/行动闭环/API 契约/RAG 数值安全）
 frontend/src/
   App.jsx              三栏工作台 + 看板切换（请求代际号防竞态）
   components/          SessionList / ChatWindow / PluginPanel / Dashboard
