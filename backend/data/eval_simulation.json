@@ -1,0 +1,66 @@
+{
+ "task": "scene_regression",
+ "n_scenes": 41,
+ "passed": 37,
+ "pass_rate": 0.902,
+ "by_check": {
+  "scene": 0.902,
+  "guardrail": 1.0,
+  "rag": 1.0,
+  "assist": 1.0
+ },
+ "failures": [
+  {
+   "session_id": "S00008",
+   "scene": "正品鉴别咨询",
+   "replies": 3,
+   "scene_pred": "售后退货/质疑正品退货",
+   "checks": {
+    "scene": false,
+    "guardrail": true,
+    "rag": true,
+    "assist": true
+   },
+   "pass": false
+  },
+  {
+   "session_id": "S00012",
+   "scene": "预售尾款咨询",
+   "replies": 3,
+   "scene_pred": "产品咨询/优惠与赠品咨询",
+   "checks": {
+    "scene": false,
+    "guardrail": true,
+    "rag": true,
+    "assist": true
+   },
+   "pass": false
+  },
+  {
+   "session_id": "S00029",
+   "scene": "退款金额少退补打",
+   "replies": 3,
+   "scene_pred": "订单服务/退款进度查询",
+   "checks": {
+    "scene": false,
+    "guardrail": true,
+    "rag": true,
+    "assist": true
+   },
+   "pass": false
+  },
+  {
+   "session_id": "S00115",
+   "scene": "会员权益加赠补发",
+   "replies": 3,
+   "scene_pred": "补发换货/漏发赠品",
+   "checks": {
+    "scene": false,
+    "guardrail": true,
+    "rag": true,
+    "assist": true
+   },
+   "pass": false
+  }
+ ]
+}

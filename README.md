@@ -49,7 +49,7 @@ cd frontend && npm install && npm run dev   # http://localhost:5173
 |---|---|---|---|
 | 轨迹 Agent | 跨表聚合买家订单/工单/历史会话，还原服务全轨迹 | `trajectory.py` | 0 token |
 | 情绪 Agent | 逐句情绪曲线 + 会话级情绪/趋势判定 | `sentiment.py`（领域词典+SnowNLP）→ LLM 复判 | 0 token + 1 次主调用 |
-| 场景 Agent | 10 大类 41 小类场景识别 | `scene.py`（规则基线 0 token / qwen-flash 复判） | 0 ~ 轻档 |
+| 场景 Agent | 10 大类 41 小类场景识别（**规则优先、LLM 低置信兜底**） | `scene.py` | 0 ~ 轻档 |
 | 知识 Agent | 美妆 SOP/产品/成分/政策知识检索（86 块） | `rag.py`（Qwen embedding + 余弦，磁盘缓存） | 0 LLM token |
 | 回复 Agent | 情绪自适应共情回复生成（3 风格候选） | `pipeline.py` + `prompts.py`（qwen-plus 单次 JSON） | 1 次主调用 |
 | 合规 Agent | 回复护栏（医疗宣称/绝对化承诺/虚构单号拦截改写） | `guardrail.py` | 0 token |
