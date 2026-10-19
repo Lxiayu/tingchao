@@ -1,23 +1,31 @@
 import React, { useState } from 'react'
 import { api, RISK_META, RISK_TEXT, EMOTION_META } from '../api.js'
 
-function Sparkline({ data }) {
+function Sparkline({ data, forecast }) {
   if (!data || data.length < 2) return null
   const w = 180, h = 40
-  const pts = data.map((v, i) => {
-    const x = (i / (data.length - 1)) * (w - 8) + 4
-    const y = h - 4 - Math.max(0, Math.min(1, v)) * (h - 8)
-    return `${x},${y}`
-  })
+  const all = forecast?.length ? [...data, ...forecast] : data
+  const n = Math.max(all.length - 1, 1)
+  const px = (i) => (i / n) * (w - 8) + 4
+  const py = (v) => h - 4 - Math.max(0, Math.min(1, v)) * (h - 8)
+  const pts = data.map((v, i) => `${px(i)},${py(v)}`)
+  const fpts = forecast?.length
+    ? [`${px(data.length - 1)},${py(data[data.length - 1])}`,
+       ...forecast.map((v, i) => `${px(data.length + i)},${py(v)}`)]
+    : null
   const last = data[data.length - 1]
   const color = last < 0.35 ? '#f5222d' : last < 0.55 ? '#fa8c16' : '#52c41a'
   return (
     <svg width={w} height={h} className="sparkline">
       <polyline points={pts.join(' ')} fill="none" stroke={color} strokeWidth="2" />
-      {pts.map((p, i) => {
-        const [x, y] = p.split(',')
-        return <circle key={i} cx={x} cy={y} r="2.5" fill={color} />
-      })}
+      {fpts && (
+        <polyline points={fpts.join(' ')} fill="none" stroke="#bfbfbf"
+          strokeWidth="2" strokeDasharray="4 3" />
+      )}
+      {data.map((v, i) => <circle key={i} cx={px(i)} cy={py(v)} r="2.5" fill={color} />)}
+      {forecast?.map((v, i) => (
+        <circle key={`f${i}`} cx={px(data.length + i)} cy={py(v)} r="2" fill="#bfbfbf" />
+      ))}
     </svg>
   )
 }
@@ -28,6 +36,8 @@ export default function PluginPanel({ trajectory, analysis, analyzing }) {
   const [pending, setPending] = useState('')
   const [imageResult, setImageResult] = useState(null)
   const [imageBusy, setImageBusy] = useState(false)
+  const [rehearsal, setRehearsal] = useState(null)
+  const [rehearsalBusy, setRehearsalBusy] = useState(false)
 
   if (!trajectory) {
     return (
@@ -64,6 +74,20 @@ export default function PluginPanel({ trajectory, analysis, analyzing }) {
     } finally {
       setImageBusy(false)
       e.target.value = ''
+    }
+  }
+
+  const runRehearsal = async () => {
+    const candidates = (a?.replies || []).map(r => ({ style: r.style, text: r.text }))
+    if (!candidates.length || rehearsalBusy) return
+    setRehearsalBusy(true)
+    setRehearsal(null)
+    try {
+      setRehearsal(await api.rehearse(sessionId, candidates))
+    } catch (err) {
+      setRehearsal({ error: String(err) })
+    } finally {
+      setRehearsalBusy(false)
     }
   }
 
@@ -122,9 +146,39 @@ export default function PluginPanel({ trajectory, analysis, analyzing }) {
                   {a.trend === '下降' ? '↓' : a.trend === '上升' ? '↑' : '→'} {a.trend}
                 </span>
               </div>
-              <Sparkline data={a.emotion_curve} />
+              <Sparkline data={a.emotion_curve} forecast={analysis?.forecast?.forecast} />
               {a.emotion_curve?.length > 1 && (
                 <div className="zero-token-hint">逐句曲线由本地情感层生成 · 0 LLM token</div>
+              )}
+
+              {/* 情绪时光机：升级风险分解 + 外推 + 反事实（0 token 规则估算） */}
+              {analysis?.forecast && (
+                <div className="forecast-block">
+                  <div className="fc-row">
+                    <span className="fc-label">升级风险</span>
+                    <span className={`fc-level fc-${analysis.forecast.risk.level}`}>
+                      {analysis.forecast.risk.level} · {analysis.forecast.risk.score}
+                    </span>
+                    {analysis.forecast.forecast?.length > 0 && (
+                      <span className="fc-next">
+                        预测下 {analysis.forecast.forecast.length} 轮：{analysis.forecast.forecast.join(' → ')}
+                      </span>
+                    )}
+                  </div>
+                  {analysis.forecast.risk.factors?.length > 0 && (
+                    <div className="fc-factors">
+                      {analysis.forecast.risk.factors.slice(0, 4).map((f, i) => (
+                        <span className="fc-factor" key={i} title={f.evidence}>
+                          {f.name} <b>+{f.weight}</b>
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                  {analysis.forecast.counterfactual?.applicable && (
+                    <div className="fc-cf">🔁 {analysis.forecast.counterfactual.note}</div>
+                  )}
+                  <div className="fc-note">{analysis.forecast.note}</div>
+                </div>
               )}
               {a.scene && (
                 <div className="scene-chip">
@@ -200,7 +254,14 @@ export default function PluginPanel({ trajectory, analysis, analyzing }) {
 
         {/* 回复建议 */}
         <section className="card">
-          <div className="card-title">✨ 情绪自适应回复建议</div>
+          <div className="card-title">
+            ✨ 情绪自适应回复建议
+            {a?.replies?.length > 0 && (
+              <button className="rehearsal-btn" disabled={rehearsalBusy} onClick={runRehearsal}>
+                {rehearsalBusy ? '预演中…' : '🎬 预演对比'}
+              </button>
+            )}
+          </div>
           {a?.strategy && <div className="strategy">策略：{a.strategy}</div>}
 
           {/* SOP 处理步骤 */}
@@ -241,6 +302,42 @@ export default function PluginPanel({ trajectory, analysis, analyzing }) {
               {analysis?.pending_llm
                 ? '⚡ 本地层已就绪（0 token）· AI 精修回复生成中…'
                 : '等待 AI 分析…'}
+            </div>
+          )}
+
+          {/* 彩排结果：买家 persona 预演（反事实模拟，仅候选间相对比较） */}
+          {rehearsal?.error && <div className="action-error">✗ 预演失败：{rehearsal.error}</div>}
+          {rehearsal?.items?.length > 0 && (
+            <div className="rehearsal-panel">
+              <div className="rs-head">
+                🎬 预演结果
+                <span className="tag-fusion">买家反应模拟</span>
+              </div>
+              {rehearsal.items.map((it) => (
+                <div className={`rs-item ${it.index === rehearsal.recommended_index ? 'best' : ''}`} key={it.index}>
+                  <div className="rs-title">
+                    {rehearsal.styles?.[it.index] || `第 ${it.index + 1} 版`}
+                    {it.index === rehearsal.recommended_index && <span className="rs-badge">推荐</span>}
+                  </div>
+                  {it.samples > 0 ? (
+                    <>
+                      <div className="rs-metrics">
+                        <span>预演情绪 <b>{it.emotion_after}</b></span>
+                        <span>情绪分 <b>{it.emotion_score}</b></span>
+                        <span className={it.escalation_prob >= 0.5 ? 'rs-warn' : 'rs-ok'}>
+                          升级概率 <b>{Math.round((it.escalation_prob ?? 0) * 100)}%</b>
+                        </span>
+                      </div>
+                      {it.concern && <div className="rs-concern">买家最在意：{it.concern}</div>}
+                      {it.sample_replies?.[0] && (
+                        <div className="rs-reply">买家可能的回应：「{it.sample_replies[0]}」</div>
+                      )}
+                    </>
+                  ) : <div className="rs-none">无有效预演样本</div>}
+                </div>
+              ))}
+              <div className="rs-reason">{rehearsal.recommendation_reason}</div>
+              <div className="rs-note">{rehearsal.note}</div>
             </div>
           )}
         </section>

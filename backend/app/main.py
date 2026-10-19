@@ -6,7 +6,7 @@
 from fastapi import Body, FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
-from . import actions, db, trajectory, config, vision
+from . import actions, db, trajectory, config, vision, rehearsal, scene, sentiment
 from .agent import pipeline
 from .llm import usage_stats, degraded, use_mock, avg_latency_ms
 
@@ -256,3 +256,31 @@ async def vision_analyze(file: UploadFile = File(...)):
     if len(data) > 8 * 1024 * 1024:
         raise HTTPException(400, "image too large (max 8MB)")
     return vision.analyze_image(data, file.content_type or "image/jpeg")
+
+
+# ─── 回复彩排室：候选回复发出前的买家反应预演 ────────────────
+
+@app.post("/api/sessions/{session_id}/rehearsal")
+def session_rehearsal(session_id: str, body: dict = Body(...)):
+    """对候选回复做买家 persona 预演（反事实模拟，仅候选间相对比较）。"""
+    candidates = [c for c in (body.get("candidates") or []) if isinstance(c, dict)]
+    texts = [c.get("text") for c in candidates if c.get("text")]
+    if not texts:
+        raise HTTPException(400, "candidates required")
+    if len(texts) > 5:
+        raise HTTPException(400, "max 5 candidates")
+    traj = trajectory.build_trajectory(session_id)
+    if "error" in traj:
+        raise HTTPException(404, traj["error"])
+    messages = trajectory.get_messages(session_id)
+    local = sentiment.analyze_messages(messages)
+    scene_pred = scene.classify_rule(scene.buyer_text_of(messages))
+    persona = rehearsal.build_persona(
+        messages, scene=f"{scene_pred['major']}/{scene_pred['minor']}",
+        emotion=local["emotion"], score=local["score"],
+        risk_signals=traj["risk_signals"])
+    raw = rehearsal.rehearse(texts, persona, n_samples=2)
+    out = rehearsal.summarize_rehearsal(texts, raw)
+    out["styles"] = [c.get("style") for c in candidates]
+    out["persona"] = persona
+    return out

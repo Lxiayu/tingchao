@@ -14,8 +14,8 @@ Token 优化：情绪曲线不进 LLM 输出；轨迹压缩 ~200 token；场景�
 """
 from datetime import datetime
 
-from .. import (actions, compliance, config, db, guardrail, promises, rag, scene,
-                sentiment, trajectory)
+from .. import (actions, compliance, config, db, emotion_forecast, guardrail, promises,
+                rag, scene, sentiment, trajectory)
 from ..llm import chat_json, usage_stats, use_mock
 from . import prompts
 
@@ -100,6 +100,14 @@ def _local_bundle(traj: dict, messages: list) -> dict:
         "escalation": actions.build_escalation(risk_name, traj["risk_signals"]),
         "compliance": _compliance_for(traj, messages),
         "promises": promises.build_promise_ledger(messages),
+        "forecast": emotion_forecast.build_forecast(
+            local["curve"],
+            risk_signals=traj["risk_signals"],
+            scene_minor=scene_pred["minor"],
+            has_adverse_ticket=any(
+                t.get("ticket_type") == "不良反应"
+                for t in (traj.get("current_tickets", [])
+                          + traj.get("buyer_overview", {}).get("tickets", [])))),
     }
 
 
@@ -145,6 +153,7 @@ def analyze_fast(session_id: str, upto_seq: int | None = None) -> dict:
             "scene_method": "rule(0-token)",
             "rag_sources": [],
         },
+        "forecast": b["forecast"],
         "trajectory_compact": trajectory.compact_context(traj, messages),
         "usage": dict(usage_stats),
     }
@@ -247,6 +256,7 @@ def analyze_session(session_id: str, upto_seq: int | None = None) -> dict:
             "scene_method": scene_pred["method"],
             "rag_sources": [{"source": r["source"], "score": round(r["score"], 3)} for r in rag_results],
         },
+        "forecast": b["forecast"],
         "trajectory_compact": compact,
         "usage": dict(usage_stats),
     }

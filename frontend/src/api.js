@@ -40,6 +40,8 @@ export const api = {
       return r.json()
     })
   },
+  rehearse: (sessionId, candidates) =>
+    post(`/sessions/${sessionId}/rehearsal`, { candidates }),
 }
 
 export const RISK_META = {
