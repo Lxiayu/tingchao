@@ -120,12 +120,12 @@ def analyze_messages(messages, upto_seq=None) -> dict:
     t0 = time.time()
     points = []
     for m in messages:
-        if upto_seq is not None and m["seq"] > upto_seq:
+        if upto_seq is not None and m.get("seq", 0) > upto_seq:
             break
         if m["role"] != "买家" or m.get("content_type") == "图片":
             continue
         r = score_text(m.get("text") or "")
-        points.append({"seq": m["seq"], **r})
+        points.append({"seq": m.get("seq"), **r})
 
     if not points:
         return {"curve": [], "points": [], "emotion": "中性", "score": 0.5,

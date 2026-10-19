@@ -7,7 +7,7 @@ from fastapi import Body, FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
 from . import (actions, db, trajectory, config, vision, rehearsal, scene, sentiment,
-               learning)
+               learning, handoff, emotion_forecast)
 from .agent import pipeline
 from .llm import usage_stats, degraded, use_mock, avg_latency_ms
 
@@ -282,6 +282,33 @@ async def vision_analyze(file: UploadFile = File(...)):
     if len(data) > 8 * 1024 * 1024:
         raise HTTPException(400, "image too large (max 8MB)")
     return vision.analyze_image(data, file.content_type or "image/jpeg")
+
+
+# ─── 智能客服（机器人前置）与转人工交接 ────────────────────
+
+@app.post("/api/bot/message")
+def bot_message(body: dict = Body(...)):
+    """机器人前置接待一轮：返回机器人回复 + 是否建议立即转人工。"""
+    history = [m for m in (body.get("history") or []) if isinstance(m, dict)]
+    if not history:
+        raise HTTPException(400, "history required")
+    reply = handoff.bot_reply(history)
+    last_buyer = next((m.get("text") for m in reversed(history)
+                       if m.get("role") == "买家"), "")
+    local = sentiment.analyze_messages(history)      # 0-token 情绪
+    risk = emotion_forecast.escalation_risk(local["curve"], scene_minor="")
+    return {"bot_reply": reply,
+            "handoff": handoff.detect_handoff(last_buyer, risk["score"]),
+            "emotion": local["emotion"]}
+
+
+@app.post("/api/bot/handoff")
+def bot_handoff(body: dict = Body(...)):
+    """转人工：生成交接简报（情绪轨迹/风险/场景/承诺/建议开场/合规提示）。"""
+    history = [m for m in (body.get("history") or []) if isinstance(m, dict)]
+    if not history:
+        raise HTTPException(400, "history required")
+    return handoff.build_handoff(history)
 
 
 # ─── 回复彩排室：候选回复发出前的买家反应预演 ────────────────

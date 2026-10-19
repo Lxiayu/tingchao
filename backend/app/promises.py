@@ -54,7 +54,7 @@ def extract_promises(messages) -> list[dict]:
 def build_promise_ledger(messages, tickets=None, as_of: datetime | None = None) -> dict:
     """承诺台账：抽取 + 时效判断（以服务时点为基准，避免历史数据全量"超期"）。"""
     if as_of is None:
-        as_of = _parse_time(messages[-1]["sent_at"]) if messages else None
+        as_of = _parse_time(messages[-1].get("sent_at")) if messages else None
         as_of = as_of or datetime.now()
 
     items = []
