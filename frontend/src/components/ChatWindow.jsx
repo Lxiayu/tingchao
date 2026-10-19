@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { api } from '../api.js'
 
 // 情绪色块：根据分数返回颜色
 function emotionColor(score) {
@@ -28,9 +29,11 @@ function ImageEvidenceCard({ path }) {
   )
 }
 
-export default function ChatWindow({ messages, allCount, replaySeq, setReplaySeq, onAnalyzeUpto, session, analysis }) {
+export default function ChatWindow({ messages, allCount, replaySeq, setReplaySeq, onAnalyzeUpto, session, analysis, onLearned }) {
   const scrollRef = useRef(null)
   const [draft, setDraft] = useState('')
+  const [lastAiReply, setLastAiReply] = useState('')   // 采纳/参考的 AI 建议（用于编辑对比）
+  const [learnTip, setLearnTip] = useState('')
 
   useEffect(() => {
     scrollRef.current?.scrollTo(0, scrollRef.current.scrollHeight)
@@ -38,10 +41,33 @@ export default function ChatWindow({ messages, allCount, replaySeq, setReplaySeq
 
   // 回复建议一键填入
   useEffect(() => {
-    const handler = (e) => setDraft(e.detail)
+    const handler = (e) => {
+      setDraft(e.detail)
+      setLastAiReply(e.detail)
+      setLearnTip('')
+    }
     window.addEventListener('use-reply', handler)
     return () => window.removeEventListener('use-reply', handler)
   }, [])
+
+  // 发送 = 学习信号：与 AI 建议一致=采纳，有编辑=蒸馏本店偏好规则
+  const onSend = () => {
+    const text = draft.trim()
+    if (!text || !session) return
+    api.recordEdit({
+      session_id: session.session_id,
+      scene_minor: session.scene_minor,
+      emotion: analysis?.analysis?.emotion || '',
+      ai_text: lastAiReply,
+      sent_text: text,
+      style: lastAiReply ? 'AI 建议' : '',
+    }).then(res => {
+      setLearnTip(res.rule ? `🧠 已学到新规则：${res.rule}` : '已记录（本次与 AI 建议一致）')
+      if (res.rule) onLearned?.()
+    }).catch(console.error)
+    setDraft('')
+    setLastAiReply('')
+  }
 
   if (!session) {
     return (
@@ -140,8 +166,9 @@ export default function ChatWindow({ messages, allCount, replaySeq, setReplaySeq
               💡 {analysis.analysis.strategy?.slice(0, 40)}
             </span>
           )}
-          <button className="send" onClick={() => setDraft('')}>发送</button>
+          <button className="send" onClick={onSend}>发送</button>
         </div>
+        {learnTip && <div className="learn-tip">{learnTip}</div>}
       </div>
     </main>
   )

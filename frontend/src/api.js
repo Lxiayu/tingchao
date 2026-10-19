@@ -42,6 +42,9 @@ export const api = {
   },
   rehearse: (sessionId, candidates) =>
     post(`/sessions/${sessionId}/rehearsal`, { candidates }),
+  recordEdit: (payload) => post('/actions/record-edit', payload),
+  learningRules: (sceneMinor = '', emotion = '') =>
+    get(`/learning/rules?scene_minor=${encodeURIComponent(sceneMinor)}&emotion=${encodeURIComponent(emotion)}`),
 }
 
 export const RISK_META = {

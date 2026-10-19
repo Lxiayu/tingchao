@@ -6,7 +6,8 @@
 from fastapi import Body, FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
-from . import actions, db, trajectory, config, vision, rehearsal, scene, sentiment
+from . import (actions, db, trajectory, config, vision, rehearsal, scene, sentiment,
+               learning)
 from .agent import pipeline
 from .llm import usage_stats, degraded, use_mock, avg_latency_ms
 
@@ -15,6 +16,7 @@ app.add_middleware(
     CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"],
 )
 db.init_action_tables()
+learning.init_learning_tables()
 
 
 @app.get("/api/health")
@@ -230,6 +232,30 @@ def action_escalate(body: dict = Body(...)):
         raise HTTPException(400, "session_id required")
     return actions.escalate(session_id, body.get("level") or "high",
                             body.get("target") or "客诉主管")
+
+
+@app.post("/api/actions/record-edit")
+def action_record_edit(body: dict = Body(...)):
+    """记录一次发送：与 AI 建议一致=采纳；有编辑=蒸馏一条本店偏好规则。"""
+    sent = str(body.get("sent_text") or "").strip()
+    if not sent:
+        raise HTTPException(400, "sent_text required")
+    result = learning.record_edit(
+        session_id=str(body.get("session_id") or ""),
+        scene_minor=str(body.get("scene_minor") or ""),
+        emotion=str(body.get("emotion") or ""),
+        ai_text=str(body.get("ai_text") or ""),
+        sent_text=sent,
+        style=str(body.get("style") or ""))
+    result["stats"] = learning.learning_stats()
+    return result
+
+
+@app.get("/api/learning/rules")
+def learning_rules(scene_minor: str = "", emotion: str = ""):
+    """本店偏好规则（越改越懂你）：规则列表 + 学习统计。"""
+    return {"rules": learning.get_rules(scene_minor, emotion, limit=10),
+            "stats": learning.learning_stats()}
 
 
 @app.post("/api/actions/risk-status")

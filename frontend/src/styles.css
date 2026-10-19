@@ -530,3 +530,18 @@ body {
 .fc-factor b { color: #d46b08; }
 .fc-cf { font-size: 10px; color: #531dab; margin-top: 6px; line-height: 1.5; }
 .fc-note { font-size: 9px; color: #bfbfbf; margin-top: 5px; line-height: 1.5; }
+
+/* ─── 越改越懂你（本店偏好规则） ─── */
+.learning-card { border: 1px solid #b7eb8f; background: #f9fff6; }
+.lr-item { font-size: 11px; padding: 4px 0; border-bottom: 1px dashed #f0f0f0; }
+.lr-tag {
+  font-size: 9px; background: #f6ffed; color: #389e0d; padding: 1px 5px;
+  border-radius: 3px; margin-right: 6px;
+}
+.lr-text { color: #262626; }
+.lr-stats { font-size: 10px; color: #595959; margin-top: 6px; }
+.lr-note { font-size: 9px; color: #bfbfbf; margin-top: 4px; line-height: 1.5; }
+.learn-tip {
+  font-size: 10px; color: #389e0d; background: #f6ffed;
+  border-radius: 3px; padding: 3px 8px; margin-top: 4px;
+}

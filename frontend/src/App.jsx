@@ -14,6 +14,7 @@ export default function App() {
   const [analysis, setAnalysis] = useState(null)
   const [analyzing, setAnalyzing] = useState(false)
   const [replaySeq, setReplaySeq] = useState(null)
+  const [learnVersion, setLearnVersion] = useState(0)   // 偏好规则更新信号
   const [health, setHealth] = useState(null)
 
   useEffect(() => {
@@ -98,11 +99,13 @@ export default function App() {
             onAnalyzeUpto={runAnalyze}
             session={sessions.find(s => s.session_id === current)}
             analysis={analysis}
+            onLearned={() => setLearnVersion(v => v + 1)}
           />
           {/* key 随会话/分析状态重置，避免"已提交"状态跨会话残留 */}
           <PluginPanel
             key={`${current || 'empty'}-${analysis ? 'a' : 'l'}`}
-            trajectory={trajectory} analysis={analysis} analyzing={analyzing} />
+            trajectory={trajectory} analysis={analysis} analyzing={analyzing}
+            learnVersion={learnVersion} />
         </div>
       )}
     </div>

@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { api, RISK_META, RISK_TEXT, EMOTION_META } from '../api.js'
 
 function Sparkline({ data, forecast }) {
@@ -30,7 +30,7 @@ function Sparkline({ data, forecast }) {
   )
 }
 
-export default function PluginPanel({ trajectory, analysis, analyzing }) {
+export default function PluginPanel({ trajectory, analysis, analyzing, learnVersion }) {
   const [ticketDone, setTicketDone] = useState(null)
   const [escDone, setEscDone] = useState(null)
   const [pending, setPending] = useState('')
@@ -38,6 +38,17 @@ export default function PluginPanel({ trajectory, analysis, analyzing }) {
   const [imageBusy, setImageBusy] = useState(false)
   const [rehearsal, setRehearsal] = useState(null)
   const [rehearsalBusy, setRehearsalBusy] = useState(false)
+  const [rules, setRules] = useState(null)
+
+  // 本店偏好规则（越改越懂你）：会话/学习信号变化时刷新
+  // 注意：hook 必须在提前返回之前调用，否则 hooks 数量随渲染变化会导致 React 崩溃
+  const sceneMinor = analysis?.analysis?.scene?.minor || ''
+  const emotion = analysis?.analysis?.emotion || ''
+  useEffect(() => {
+    api.learningRules(sceneMinor, emotion)
+      .then(setRules)
+      .catch(() => setRules({ rules: [], stats: null }))
+  }, [sceneMinor, emotion, learnVersion])
 
   if (!trajectory) {
     return (
@@ -557,6 +568,36 @@ export default function PluginPanel({ trajectory, analysis, analyzing }) {
             </div>
           )}
           {imageResult?.error && <div className="action-error">✗ {imageResult.error}</div>}
+        </section>
+
+        {/* 越改越懂你：本店偏好规则 */}
+        <section className="card learning-card">
+          <div className="card-title">
+            🧠 越改越懂我
+            <span className="tag-fusion">本店偏好规则</span>
+          </div>
+          {rules?.rules?.length ? (
+            <>
+              {rules.rules.map((r, i) => (
+                <div className="lr-item" key={i}>
+                  <span className="lr-tag">{r.scene_minor}·{r.emotion}</span>
+                  <span className="lr-text">{r.rule_text}</span>
+                </div>
+              ))}
+              {rules.stats && (
+                <div className="lr-stats">
+                  已发送 {rules.stats.edit_total} 次 · 编辑率 {Math.round((rules.stats.edit_rate || 0) * 100)}%
+                  · 沉淀规则 {rules.stats.rule_count} 条
+                </div>
+              )}
+              <div className="lr-note">
+                规则来自客服对 AI 建议的真实编辑（PRELUDE/CIPHER 路线，免微调），
+                仅用于本店话术适配，不画像消费者。
+              </div>
+            </>
+          ) : (
+            <div className="waiting">还没有沉淀规则——在输入框修改 AI 建议后发送，这里会长出本店偏好。</div>
+          )}
         </section>
 
         {/* RAG 知识来源 */}

@@ -42,6 +42,7 @@ ANALYZE_SYSTEM = """你是美妆电商客服工作台的 AI 辅助分析引擎�
 - 回复必须可直接发送：完整、自然、有温度，客服只需点"采纳"或微调即可发出
 - 回复中的具体事实（时效/金额/单号/用药/联系时间）只能来自轨迹数据或对话原文，不得虚构承诺；无依据时用"尽快""第一时间"等不设具体数字的表述
 - 若有不良反应/过敏，第一优先级是安全建议（停用、就医指引），其次才是售后方案
+- 若提供本店偏好规则，回复风格需遵循这些规则（它们来自客服的历史编辑）
 - sop_steps 从知识库参考中提取当前场景的标准处理步骤（3-5步），帮助客服按流程操作
 - actions 要具体：如"创建补发工单（商品XX，数量1）"而非泛泛的"创建工单"
 - 生成 2-3 条候选回复，风格分别为：共情安抚型、方案直达型、简洁高效型"""
@@ -49,12 +50,14 @@ ANALYZE_SYSTEM = """你是美妆电商客服工作台的 AI 辅助分析引擎�
 
 def build_analyze_user(compact_traj: str, dialogue: str,
                        local_summary: str = "", scene_hint: str = "",
-                       rag_context: str = "") -> str:
+                       rag_context: str = "", learning_context: str = "") -> str:
     parts = ["【买家全轨迹摘要】", compact_traj, "", "【当前会话】", dialogue]
     if local_summary:
         parts += ["", "【本地情感层结论】", local_summary]
     if scene_hint:
         parts += ["", "【场景预判】", scene_hint]
+    if learning_context:
+        parts += ["", learning_context]
     if rag_context:
         parts += ["", "【知识库参考（RAG检索）】", rag_context]
     return "\n".join(parts)

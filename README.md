@@ -57,6 +57,9 @@ cd frontend && npm install && npm run dev   # http://localhost:5173
 | 合规登记 Agent | 不良反应法定分级/倒计时/第 24 条字段采集 | `compliance.py` | 0 token |
 | 承诺追踪 Agent | 从客服话术抽取时限承诺，形成服务承诺台账（自查） | `promises.py` | 0 token |
 | 多模态 Agent | 买家图片证据解析（破损/色号/皮肤/面单 + 疑似修图提示） | `vision.py`（qwen3-vl-plus） | 1 次视觉调用 |
+| 彩排 Agent | 候选回复的买家反应预演（反事实模拟，仅相对比较） | `rehearsal.py` | 轻档 ×N 采样 |
+| 时光机 Agent | 情绪轨迹外推 + 升级风险分解 + 反事实介入估算 | `emotion_forecast.py` | 0 token |
+| 学习 Agent | 客服编辑 → 偏好规则库 → 注入后续生成 | `learning.py` | 0 token 检索 |
 
 **两段式渐进增强**：前端先取 `/analyze/fast`（本地层，实测 **8~19ms**，0 token）立即渲染
 情绪曲线、场景、风险、工单预填与合规卡；随后 `/analyze` 异步补齐共情回复与摘要（LLM 精修）。
@@ -76,6 +79,9 @@ cd frontend && npm install && npm run dev   # http://localhost:5173
 | `POST /api/actions/escalate` | 风险升级（落库 + 留痕） |
 | `POST /api/actions/risk-status` | 风险事件状态流转（待处理→处理中→已解决→已验证） |
 | `POST /api/vision/analyze` | **多模态图片证据解析**（qwen3-vl：类型/描述/风险/疑似修图） |
+| `POST /api/sessions/{id}/rehearsal` | **回复彩排室**：候选回复的买家反应预演与推荐 |
+| `POST /api/actions/record-edit` | **越改越懂你**：记录发送（采纳/编辑），编辑即蒸馏偏好规则 |
+| `GET /api/learning/rules` | 本店偏好规则与学习统计 |
 | `GET /api/dashboard/detail` | 预警看板（风险分布/事件/合规概览/工单积压/用量与延迟） |
 
 ---
@@ -132,7 +138,7 @@ backend/
   app/eval/            量化评估（场景/风险/检索/回复/报告）
   app/main.py          FastAPI 端点
   data/knowledge/      12 份知识文档（SOP/产品手册/成分/色号/正品/政策/FAQ）
-  tests/               58 个测试（合规分级/护栏/降级/行动闭环/API 契约/RAG 数值安全）
+  tests/               76 个测试（合规分级/护栏/降级/行动闭环/API 契约/RAG 数值安全）
 frontend/src/
   App.jsx              三栏工作台 + 看板切换（请求代际号防竞态）
   components/          SessionList / ChatWindow / PluginPanel / Dashboard

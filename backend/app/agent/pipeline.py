@@ -14,8 +14,8 @@ Token 优化：情绪曲线不进 LLM 输出；轨迹压缩 ~200 token；场景�
 """
 from datetime import datetime
 
-from .. import (actions, compliance, config, db, emotion_forecast, guardrail, promises,
-                rag, scene, sentiment, trajectory)
+from .. import (actions, compliance, config, db, emotion_forecast, guardrail,
+                learning, promises, rag, scene, sentiment, trajectory)
 from ..llm import chat_json, usage_stats, use_mock
 from . import prompts
 
@@ -183,9 +183,14 @@ def analyze_session(session_id: str, upto_seq: int | None = None) -> dict:
     rag_results = rag.retrieve(rag_query, top_k=3, scene_hint=scene_pred["minor"])
     rag_context = rag.format_context(rag_results, max_chars=1200)
 
+    # 本店偏好规则（来自客服历史编辑，0 token 检索）
+    learning_context = learning.build_learning_context(
+        scene_pred["minor"], local["emotion"], limit=3)
+
     llm_out = chat_json(
         prompts.ANALYZE_SYSTEM,
-        prompts.build_analyze_user(compact, dialogue, local_summary, scene_hint, rag_context),
+        prompts.build_analyze_user(compact, dialogue, local_summary, scene_hint,
+                                   rag_context, learning_context),
         tier="main",
     )
     if not isinstance(llm_out, dict):
