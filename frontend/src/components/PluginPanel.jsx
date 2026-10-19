@@ -30,7 +30,7 @@ function Sparkline({ data, forecast }) {
   )
 }
 
-export default function PluginPanel({ trajectory, analysis, analyzing, learnVersion }) {
+export default function PluginPanel({ trajectory, analysis, analyzing, learnVersion, onOpenBot }) {
   const [ticketDone, setTicketDone] = useState(null)
   const [escDone, setEscDone] = useState(null)
   const [pending, setPending] = useState('')
@@ -39,6 +39,16 @@ export default function PluginPanel({ trajectory, analysis, analyzing, learnVers
   const [rehearsal, setRehearsal] = useState(null)
   const [rehearsalBusy, setRehearsalBusy] = useState(false)
   const [rules, setRules] = useState(null)
+  const [botSummary, setBotSummary] = useState(null)
+
+  // 前置智能客服记录摘要（存在时在插件区提示人工客服）
+  const botSessionId = trajectory?.session?.session_id
+  useEffect(() => {
+    if (!botSessionId) return
+    api.botSummary(botSessionId)
+      .then(setBotSummary)
+      .catch(() => setBotSummary({ exists: false }))
+  }, [botSessionId])
 
   // 本店偏好规则（越改越懂你）：会话/学习信号变化时刷新
   // 注意：hook 必须在提前返回之前调用，否则 hooks 数量随渲染变化会导致 React 崩溃
@@ -452,6 +462,29 @@ export default function PluginPanel({ trajectory, analysis, analyzing, learnVers
                 {pending === 'esc' ? '提交中…' : '立即升级'}
               </button>
             )}
+          </section>
+        )}
+
+        {/* 前置智能客服提示（机器人接待过 → 提醒人工 + 入口） */}
+        {botSummary?.exists && (
+          <section className="card bot-hint-card">
+            <div className="card-title">
+              🤖 前置智能客服
+              <span className="tag-fusion">已交接</span>
+            </div>
+            <div className="bh-summary">
+              该买家先与智能客服沟通了 <b>{botSummary.summary.turns}</b> 轮后转人工
+              {botSummary.summary.handoff_reason && <>（{botSummary.summary.handoff_reason}）</>}
+            </div>
+            <div className="bh-summary-meta">
+              交接时情绪 <b>{botSummary.summary.emotion}</b> · 升级风险{' '}
+              <b>{botSummary.summary.risk_level} {botSummary.summary.risk_score}</b> · 场景{' '}
+              {botSummary.summary.scene?.major}/{botSummary.summary.scene?.minor}
+            </div>
+            <button className="bh-open-btn" onClick={() => onOpenBot?.(botSessionId)}>
+              查看前置记录与交接简报 →
+            </button>
+            {botSummary.summary.source === 'demo' && <div className="bh-demo-tag">演示数据</div>}
           </section>
         )}
 

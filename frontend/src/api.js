@@ -43,8 +43,9 @@ export const api = {
   rehearse: (sessionId, candidates) =>
     post(`/sessions/${sessionId}/rehearsal`, { candidates }),
   recordEdit: (payload) => post('/actions/record-edit', payload),
-  botMessage: (history) => post('/bot/message', { history }),
   botHandoff: (history) => post('/bot/handoff', { history }),
+  botRecord: (id) => get(`/sessions/${id}/bot-handoff`),
+  botSummary: (id) => get(`/sessions/${id}/bot-summary`),
   learningRules: (sceneMinor = '', emotion = '') =>
     get(`/learning/rules?scene_minor=${encodeURIComponent(sceneMinor)}&emotion=${encodeURIComponent(emotion)}`),
 }

@@ -1,9 +1,9 @@
 import React, { useEffect, useState, useCallback, useRef } from 'react'
 import SessionList from './components/SessionList.jsx'
 import ChatWindow from './components/ChatWindow.jsx'
-import BotChat from './components/BotChat.jsx'
 import PluginPanel from './components/PluginPanel.jsx'
 import Dashboard from './components/Dashboard.jsx'
+import BotHandoffView from './components/BotHandoffView.jsx'
 import { api } from './api.js'
 
 export default function App() {
@@ -16,7 +16,7 @@ export default function App() {
   const [analyzing, setAnalyzing] = useState(false)
   const [replaySeq, setReplaySeq] = useState(null)
   const [learnVersion, setLearnVersion] = useState(0)   // 偏好规则更新信号
-  const [botMode, setBotMode] = useState(false)         // 智能客服（前置）模式
+  const [botView, setBotView] = useState(null)           // 前置智能客服子页面（会话 ID）
   const [health, setHealth] = useState(null)
 
   useEffect(() => {
@@ -73,8 +73,6 @@ export default function App() {
         <div className="topbar-right">
           {/* 视图切换 */}
           <div className="view-tabs">
-            <button className={`view-tab ${botMode ? 'active' : ''}`}
-                    onClick={() => setBotMode(v => !v)}>🤖 智能客服</button>
             <button className={`view-tab ${view === 'workbench' ? 'active' : ''}`}
                     onClick={() => setView('workbench')}>💬 工作台</button>
             <button className={`view-tab ${view === 'dashboard' ? 'active' : ''}`}
@@ -94,7 +92,9 @@ export default function App() {
       ) : (
         <div className="columns">
           <SessionList sessions={sessions} current={current} onSelect={selectSession} />
-          {botMode ? <BotChat /> : <ChatWindow
+          {botView ? (
+            <BotHandoffView sessionId={botView} onClose={() => setBotView(null)} />
+          ) : <ChatWindow
             key={current || 'empty'}
             messages={visibleMessages}
             allCount={messages.length}
@@ -109,7 +109,7 @@ export default function App() {
           <PluginPanel
             key={`${current || 'empty'}-${analysis ? 'a' : 'l'}`}
             trajectory={trajectory} analysis={analysis} analyzing={analyzing}
-            learnVersion={learnVersion} />
+            learnVersion={learnVersion} onOpenBot={setBotView} />
         </div>
       )}
     </div>

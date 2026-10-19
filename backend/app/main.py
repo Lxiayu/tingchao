@@ -6,8 +6,8 @@
 from fastapi import Body, FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
-from . import (actions, db, trajectory, config, vision, rehearsal, scene, sentiment,
-               learning, handoff, emotion_forecast)
+from . import (actions, botlog, db, trajectory, config, vision, rehearsal, scene,
+               sentiment, learning, handoff, emotion_forecast)
 from .agent import pipeline
 from .llm import usage_stats, degraded, use_mock, avg_latency_ms
 
@@ -17,6 +17,7 @@ app.add_middleware(
 )
 db.init_action_tables()
 learning.init_learning_tables()
+botlog.init_bot_tables()
 
 
 @app.get("/api/health")
@@ -304,11 +305,33 @@ def bot_message(body: dict = Body(...)):
 
 @app.post("/api/bot/handoff")
 def bot_handoff(body: dict = Body(...)):
-    """转人工：生成交接简报（情绪轨迹/风险/场景/承诺/建议开场/合规提示）。"""
+    """转人工：生成交接简报（情绪轨迹/风险/场景/承诺/建议开场/合规提示）。
+
+    传入 session_id 时同时留存记录，供工作台"前置智能客服"子模块展示。
+    """
     history = [m for m in (body.get("history") or []) if isinstance(m, dict)]
     if not history:
         raise HTTPException(400, "history required")
-    return handoff.build_handoff(history)
+    brief = handoff.build_handoff(history, session_id=str(body.get("session_id") or ""))
+    if body.get("session_id"):
+        botlog.save_handoff(str(body["session_id"]), history, brief)
+    return brief
+
+
+@app.get("/api/sessions/{session_id}/bot-handoff")
+def session_bot_handoff(session_id: str):
+    """前置智能客服记录（存在时返回完整对话 + 交接简报）。"""
+    h = botlog.get_handoff(session_id)
+    if not h:
+        return {"exists": False}
+    return {"exists": True, **h}
+
+
+@app.get("/api/sessions/{session_id}/bot-summary")
+def session_bot_summary(session_id: str):
+    """前置智能客服摘要（插件面板卡片用）。"""
+    s = botlog.summary(session_id)
+    return {"exists": bool(s), "summary": s}
 
 
 # ─── 回复彩排室：候选回复发出前的买家反应预演 ────────────────

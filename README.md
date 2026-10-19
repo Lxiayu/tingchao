@@ -60,7 +60,7 @@ cd frontend && npm install && npm run dev   # http://localhost:5173
 | 彩排 Agent | 候选回复的买家反应预演（反事实模拟，仅相对比较） | `rehearsal.py` | 轻档 ×N 采样 |
 | 时光机 Agent | 情绪轨迹外推 + 升级风险分解 + 反事实介入估算 | `emotion_forecast.py` | 0 token |
 | 学习 Agent | 客服编辑 → 偏好规则库 → 注入后续生成 | `learning.py` | 0 token 检索 |
-| 前置接待 Agent | 智能客服机器人接待 + 命中风险即时转人工 + 交接简报 | `handoff.py` | 轻档/0-token |
+| 前置接待 Agent | 智能客服接待 → 转人工 → 插件面板提示 + 中栏子页面展示记录与简报 | `handoff.py`/`botlog.py` | 轻档/0-token |
 
 **两段式渐进增强**：前端先取 `/analyze/fast`（本地层，实测 **8~19ms**，0 token）立即渲染
 情绪曲线、场景、风险、工单预填与合规卡；随后 `/analyze` 异步补齐共情回复与摘要（LLM 精修）。
@@ -85,6 +85,8 @@ cd frontend && npm install && npm run dev   # http://localhost:5173
 | `GET /api/learning/rules` | 本店偏好规则与学习统计 |
 | `POST /api/bot/message` | **智能客服前置接待**一轮对话 + 即时转人工判定 |
 | `POST /api/bot/handoff` | **转人工交接简报**（情绪/风险/场景/承诺/建议开场/合规提示） |
+| `GET /api/sessions/{id}/bot-handoff` | 前置智能客服完整记录（对话 + 简报） |
+| `GET /api/sessions/{id}/bot-summary` | 前置客服摘要（插件面板提示卡用） |
 | `GET /api/dashboard/detail` | 预警看板（风险分布/事件/合规概览/工单积压/用量与延迟） |
 
 ---
