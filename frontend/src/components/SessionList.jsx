@@ -36,6 +36,9 @@ export default function SessionList({ sessions, current, onSelect }) {
               onClick={() => onSelect(s.session_id)}
             >
               <div className="row1">
+                <span className="avatar" style={{ background: `${meta.color}18`, color: meta.color }}>
+                  {(s.buyer_nick || '客').slice(0, 1)}
+                </span>
                 <span className="nick">{s.buyer_nick}</span>
                 <span className="risk-dot" style={{ background: meta.color }} title={meta.label} />
               </div>

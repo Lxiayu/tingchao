@@ -136,7 +136,11 @@ export default function ChatWindow({ messages, allCount, replaySeq, setReplaySeq
           return (
             <div key={m.seq} className={`msg ${m.role === '买家' ? 'buyer' : 'agent'} ${isCurrent ? 'current' : ''}`}>
               <div className="msg-meta">
-                {m.role === '买家' ? m.buyer_nick : '客服'} · {(m.sent_at || '').slice(11, 16)}
+                <span className={`msg-avatar ${m.role === '买家' ? 'buyer' : 'agent'}`}>
+                  {m.role === '买家' ? (m.buyer_nick || '客').slice(0, 1) : '✦'}
+                </span>
+                <span className="msg-name">{m.role === '买家' ? m.buyer_nick : '客服'}</span>
+                <span className="msg-time">{(m.sent_at || '').slice(11, 16)}</span>
                 {/* P3.2: 情绪色块标注（仅买家文本消息） */}
                 {emoClr && (
                   <span className="emo-dot" style={{ background: emoClr }} title={`情绪分 ${emoScore?.toFixed(2)}`} />

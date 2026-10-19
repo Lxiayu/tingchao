@@ -4,6 +4,7 @@ import ChatWindow from './components/ChatWindow.jsx'
 import PluginPanel from './components/PluginPanel.jsx'
 import Dashboard from './components/Dashboard.jsx'
 import BotHandoffView from './components/BotHandoffView.jsx'
+import IntroOverlay from './components/IntroOverlay.jsx'
 import { api } from './api.js'
 
 export default function App() {
@@ -18,10 +19,16 @@ export default function App() {
   const [learnVersion, setLearnVersion] = useState(0)   // 偏好规则更新信号
   const [botView, setBotView] = useState(null)           // 前置智能客服子页面（会话 ID）
   const [health, setHealth] = useState(null)
+  const [showIntro, setShowIntro] = useState(false)
 
   useEffect(() => {
     api.sessions().then(setSessions).catch(console.error)
     api.health().then(setHealth).catch(() => {})
+  }, [])
+
+  // 录屏/演示：URL 带 ?intro=1 时展示产品开场（便于录制片头），默认不打扰
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get('intro') === '1') setShowIntro(true)
   }, [])
 
   // 请求代际号：防止快速切换会话/回放步进时旧响应覆盖新状态
@@ -68,8 +75,15 @@ export default function App() {
 
   return (
     <div className="app">
+      {showIntro && <IntroOverlay onClose={() => setShowIntro(false)} />}
       <header className="topbar">
-        <div className="brand">🪞 数据共情者 · 智能客服工作台</div>
+        <div className="brand">
+          <span className="brand-mark">✦</span>
+          <span className="brand-text">
+            <span className="brand-title">数据共情者</span>
+            <span className="brand-sub">智能客服工作台 · L'Oréal Beauty Tech Hackathon</span>
+          </span>
+        </div>
         <div className="topbar-right">
           {/* 视图切换 */}
           <div className="view-tabs">
@@ -83,6 +97,7 @@ export default function App() {
               {health.llm_mock ? 'Mock 模式' : 'Qwen 已接入'}
             </span>
           )}
+          <button className="intro-trigger" onClick={() => setShowIntro(true)}>✦ 产品介绍</button>
           <span className="shop-name">测试美妆旗舰店</span>
         </div>
       </header>

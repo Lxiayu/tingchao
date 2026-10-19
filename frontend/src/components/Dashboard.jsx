@@ -112,6 +112,10 @@ export default function Dashboard({ onJumpToSession }) {
           <RiskBar label="关注" count={rd.medium} total={total} color="#faad14" />
           <RiskBar label="高风险" count={rd.high} total={total} color="#fa541c" />
           <RiskBar label="紧急" count={rd.critical} total={total} color="#f5222d" />
+          <div className="risk-summary-line">
+            <span>高风险占比 <b>{total ? (((rd.high + rd.critical) / total) * 100).toFixed(1) : 0}%</b></span>
+            <span>需关注以上 <b>{rd.medium + rd.high + rd.critical}</b> 个会话</span>
+          </div>
         </section>
 
         {/* 场景情绪概览 */}
