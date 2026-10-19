@@ -87,7 +87,10 @@ cd frontend && npm install && npm run dev   # http://localhost:5173
 | `POST /api/bot/handoff` | **转人工交接简报**（情绪/风险/场景/承诺/建议开场/合规提示） |
 | `GET /api/sessions/{id}/bot-handoff` | 前置智能客服完整记录（对话 + 简报） |
 | `GET /api/sessions/{id}/bot-summary` | 前置客服摘要（插件面板提示卡用） |
-| `GET /api/dashboard/detail` | 预警看板（风险分布/事件/合规概览/工单积压/用量与延迟） |
+| `GET /api/dashboard/detail` | 预警看板（风险分布/事件/合规时钟/情绪预警/工单积压/用量） |
+| `GET/POST /api/workflow` | **处置流程编排**（n8n 式）流程读取/保存 |
+| `POST /api/workflow/reset` | 恢复默认处置流程 |
+| `POST /api/workflow/evaluate` | 对会话试跑流程（命中路径 + 启用动作 + 逐步 trace） |
 
 ---
 
@@ -143,7 +146,7 @@ backend/
   app/eval/            量化评估（场景/风险/检索/回复/报告）
   app/main.py          FastAPI 端点
   data/knowledge/      12 份知识文档（SOP/产品手册/成分/色号/正品/政策/FAQ）
-  tests/               82 个测试（合规分级/护栏/降级/行动闭环/API 契约/RAG 数值安全）
+  tests/               89 个测试（合规分级/护栏/降级/行动闭环/API 契约/RAG 数值安全）
 frontend/src/
   App.jsx              三栏工作台 + 看板切换（请求代际号防竞态）
   components/          SessionList / ChatWindow / PluginPanel / Dashboard

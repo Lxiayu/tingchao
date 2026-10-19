@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { api, RISK_META } from '../api.js'
+import WorkflowCanvas from './WorkflowCanvas.jsx'
 
 const STATUS_META = {
   '待处理': { color: '#f5222d', bg: '#fff1f0' },
@@ -36,6 +37,7 @@ function RiskBar({ label, count, total, color }) {
 export default function Dashboard({ onJumpToSession }) {
   const [data, setData] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [tab, setTab] = useState('overview')   // overview | workflow
 
   const reload = useCallback(() => {
     api.dashboard().then(setData).catch(console.error)
@@ -55,6 +57,22 @@ export default function Dashboard({ onJumpToSession }) {
   if (loading) return <div className="dashboard loading">加载看板数据…</div>
   if (!data) return <div className="dashboard loading">数据加载失败</div>
 
+  if (tab === 'workflow') {
+    return (
+      <div className="dashboard dashboard-workflow">
+        <div className="dash-header">
+          <h2>🧩 处置流程编排</h2>
+          <span className="dash-subtitle">拖拽配置客服处置工作流 · 保存后按流程执行</span>
+          <div className="dash-tabs">
+            <button className={tab === 'overview' ? 'active' : ''} onClick={() => setTab('overview')}>📊 监控总览</button>
+            <button className={tab === 'workflow' ? 'active' : ''} onClick={() => setTab('workflow')}>🧩 流程编排</button>
+          </div>
+        </div>
+        <WorkflowCanvas />
+      </div>
+    )
+  }
+
   const rd = data.risk_distribution
   const total = data.session_total
 
@@ -63,6 +81,10 @@ export default function Dashboard({ onJumpToSession }) {
       <div className="dash-header">
         <h2>📊 风险预警看板</h2>
         <span className="dash-subtitle">主管视角 · 实时监控 · 闭环跟踪</span>
+        <div className="dash-tabs">
+          <button className={tab === 'overview' ? 'active' : ''} onClick={() => setTab('overview')}>📊 监控总览</button>
+          <button className={tab === 'workflow' ? 'active' : ''} onClick={() => setTab('workflow')}>🧩 流程编排</button>
+        </div>
       </div>
 
       {/* KPI 指标卡片 */}
@@ -72,6 +94,8 @@ export default function Dashboard({ onJumpToSession }) {
                  sub={`紧急 ${rd.critical} · 高危 ${rd.high}`} color="#f5222d" />
         <KpiCard label="关注" value={rd.medium} color="#fa8c16" />
         <KpiCard label="未结工单" value={data.open_tickets} color="#722ed1" />
+        <KpiCard label="情绪预警（风险≥45）" value={data.escalation_alert_count ?? 0}
+                 sub={`升级风险提前预警 · Top ${(data.escalation_alerts?.[0]?.score) ?? '-'}`} color="#fa541c" />
         <KpiCard label="不良反应·合规" value={data.compliance_overview?.adverse_total ?? 0}
                  sub={`未完结 ${data.compliance_overview?.open ?? 0} · 严重档 ${data.compliance_overview?.levels?.['严重'] ?? 0} · 聚集档 ${data.compliance_overview?.levels?.['较大社会影响'] ?? 0}`}
                  color="#cf1322" />
@@ -110,6 +134,46 @@ export default function Dashboard({ onJumpToSession }) {
           </div>
         </section>
 
+        {/* 合规时钟（不良反应法定报告倒计时） */}
+        <section className="dash-card">
+          <h3>⚖️ 合规时钟 <span className="dash-badge">{data.compliance_clock?.length ?? 0}</span></h3>
+          <div className="clock-list">
+            {(data.compliance_clock || []).slice(0, 6).map((c) => (
+              <div className={`clock-row ${c.days_left != null && c.days_left <= 3 ? 'urgent' : ''}`} key={c.session_id}>
+                <span className={`cd-level ${c.level === '严重' ? 'sev' : c.level === '较大社会影响' ? 'soc' : ''}`}>
+                  {c.level}档
+                </span>
+                <span className="clock-id">{c.session_id}</span>
+                <span className="clock-days">
+                  {c.days_left == null ? '计时待确认' : `剩 ${c.days_left} 天`}
+                </span>
+                <span className="clock-status">{c.status}</span>
+              </div>
+            ))}
+            {!data.compliance_clock?.length && <div className="waiting">暂无不良反应工单</div>}
+          </div>
+          <div className="clock-note">法定 30/15/3 日内报告（药监局 2022 年第 16 号公告第二十三条）</div>
+        </section>
+
+        {/* 情绪预警（升级风险提前预警） */}
+        <section className="dash-card">
+          <h3>⏰ 情绪预警 <span className="dash-badge">{data.escalation_alert_count ?? 0}</span></h3>
+          <div className="alert-list">
+            {(data.escalation_alerts || []).slice(0, 6).map((a) => (
+              <div className="alert-row" key={a.session_id}>
+                <span className="alert-score" style={{
+                  background: a.score >= 70 ? '#f5222d' : a.score >= 45 ? '#fa8c16' : '#faad14',
+                }}>{a.score}</span>
+                <span className="alert-id">{a.session_id}</span>
+                <span className="alert-scene">{a.scene}</span>
+                <button className="et-jump" onClick={() => onJumpToSession(a.session_id)}>查看</button>
+              </div>
+            ))}
+            {!data.escalation_alerts?.length && <div className="waiting">暂无预警</div>}
+          </div>
+          <div className="clock-note">升级风险分为 0-token 本地层估算（前 60% 对话即可预警，平均提前 1.2 轮）</div>
+        </section>
+
         {/* 风险事件列表（核心） */}
         <section className="dash-card wide">
           <h3>风险事件跟踪 <span className="dash-badge">{data.risk_events.length}</span></h3>
@@ -124,7 +188,12 @@ export default function Dashboard({ onJumpToSession }) {
               return (
                 <div className="et-row" key={ev.session_id}>
                   <span className="et-level" style={{ background: rm.color }}>{rm.label}</span>
-                  <span className="et-id">{ev.session_id}</span>
+                  <span className="et-id">
+                    {(data.bot_handoff_ids || []).includes(ev.session_id) && (
+                      <span className="et-bot" title="该买家先与智能客服沟通过">🤖</span>
+                    )}
+                    {ev.session_id}
+                  </span>
                   <span>{ev.buyer_nick}</span>
                   <span className="et-scene">{ev.scene}</span>
                   <span className="et-signals">{ev.risk_names.slice(0, 2).join('、')}</span>

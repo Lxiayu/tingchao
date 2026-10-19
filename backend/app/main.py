@@ -7,7 +7,7 @@ from fastapi import Body, FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
 from . import (actions, botlog, db, trajectory, config, vision, rehearsal, scene,
-               sentiment, learning, handoff, emotion_forecast)
+               sentiment, learning, handoff, emotion_forecast, workflow)
 from .agent import pipeline
 from .llm import usage_stats, degraded, use_mock, avg_latency_ms
 
@@ -18,6 +18,7 @@ app.add_middleware(
 db.init_action_tables()
 learning.init_learning_tables()
 botlog.init_bot_tables()
+workflow.init_workflow_table()
 
 
 @app.get("/api/health")
@@ -162,6 +163,43 @@ def dashboard_detail():
         "levels": levels,
     }
 
+    # 合规时钟：不良反应工单的法定报告倒计时（以服务时点计）
+    compliance_clock = []
+    for t in adv:   # adv 已由 parse_ticket 解析
+        sid = t.get("session_id")
+        if not sid:
+            continue
+        try:
+            msgs = trajectory.get_messages(sid)
+            card = comp_mod.build_compliance_card(t, batch_count=1,
+                                                  as_of=_last_sent(msgs))
+            compliance_clock.append({
+                "session_id": sid, "ticket_id": t["ticket_id"],
+                "level": card["legal"]["level"],
+                "days_left": card["legal"]["days_left"],
+                "status": t["status"]})
+        except Exception:
+            continue
+    compliance_clock.sort(key=lambda x: (x["days_left"] is None, x["days_left"] or 0))
+
+    # 情绪预警：高危会话的升级风险分（本地层，0 token）
+    escalation_alerts = []
+    for s in sessions:
+        if s["risk_level"] < 2:
+            continue
+        try:
+            fast = pipeline.analyze_fast(s["session_id"])
+            r = fast.get("forecast", {}).get("risk", {})
+            escalation_alerts.append({"session_id": s["session_id"],
+                                      "scene": f"{s['scene_major']}/{s['scene_minor']}",
+                                      "score": r.get("score"), "level": r.get("level")})
+        except Exception:
+            continue
+    escalation_alerts.sort(key=lambda x: -(x["score"] or 0))
+
+    # 前置智能客服交接过的会话
+    bot_ids = [r["session_id"] for r in db.query("SELECT session_id FROM bot_handoffs")]
+
     # 情绪概览（按场景大类的平均风险等级）
     emotion_by_scene = []
     for sd in scene_dist:
@@ -184,6 +222,10 @@ def dashboard_detail():
         "ticket_backlog": ticket_backlog,
         "open_tickets": open_tickets[0]["n"] if open_tickets else 0,
         "compliance_overview": compliance_overview,
+        "compliance_clock": compliance_clock[:12],
+        "escalation_alerts": escalation_alerts[:12],
+        "escalation_alert_count": sum(1 for a in escalation_alerts if (a["score"] or 0) >= 45),
+        "bot_handoff_ids": bot_ids,
         "llm_usage": {**dict(usage_stats), "avg_latency_ms": avg_latency_ms()},
     }
 
@@ -193,6 +235,17 @@ def _ticket_status(ticket_id):
         return None
     rows = db.query("SELECT status FROM tickets WHERE ticket_id=?", (ticket_id,))
     return rows[0]["status"] if rows else None
+
+
+def _last_sent(messages):
+    """会话最后一条消息时间（合规计时基准）。"""
+    from datetime import datetime as _dt
+    if not messages:
+        return None
+    try:
+        return _dt.fromisoformat(str(messages[-1]["sent_at"]))
+    except (ValueError, TypeError, KeyError):
+        return None
 
 
 def _event_status(session, traj):
@@ -250,6 +303,54 @@ def action_record_edit(body: dict = Body(...)):
         style=str(body.get("style") or ""))
     result["stats"] = learning.learning_stats()
     return result
+
+
+# ─── 可视化处置流程（n8n 式，看板内嵌） ──────────────────────
+
+@app.get("/api/workflow")
+def workflow_get():
+    """当前处置流程定义（无自定义时返回默认流程）。"""
+    return workflow.get_flow()
+
+
+@app.post("/api/workflow")
+def workflow_save(body: dict = Body(...)):
+    """保存处置流程（校验通过才落库）。"""
+    return workflow.save_flow(body)
+
+
+@app.post("/api/workflow/reset")
+def workflow_reset():
+    """恢复默认流程。"""
+    return workflow.reset_flow()
+
+
+@app.post("/api/workflow/evaluate")
+def workflow_evaluate(body: dict = Body(...)):
+    """对指定会话试跑流程：返回命中路径与启用动作（0 token 本地事实）。"""
+    session_id = str(body.get("session_id") or "")
+    if not session_id:
+        raise HTTPException(400, "session_id required")
+    flow = workflow.get_flow()
+    if body.get("flow"):           # 允许试跑未保存的流程
+        errs = workflow.validate_flow(body["flow"])
+        if errs:
+            raise HTTPException(400, "; ".join(errs))
+        flow = body["flow"]
+    fast = pipeline.analyze_fast(session_id)
+    if "error" in fast:
+        raise HTTPException(404, fast["error"])
+    a = fast["analysis"]
+    facts = {
+        "emotion_score": a.get("score"),
+        "scene_minor": (a.get("scene") or {}).get("minor"),
+        "risk_score": fast["forecast"]["risk"]["score"],
+        "risk_level": fast["forecast"]["risk"]["level"],
+        "risk_signals": [s["name"] for s in fast["risk"]["rule_signals"]],
+    }
+    out = workflow.evaluate(flow, facts)
+    out["facts"] = facts
+    return out
 
 
 @app.get("/api/learning/rules")

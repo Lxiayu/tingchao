@@ -45,6 +45,10 @@ export const api = {
   recordEdit: (payload) => post('/actions/record-edit', payload),
   botHandoff: (history) => post('/bot/handoff', { history }),
   botRecord: (id) => get(`/sessions/${id}/bot-handoff`),
+  workflow: () => get('/workflow'),
+  saveWorkflow: (flow) => post('/workflow', flow),
+  resetWorkflow: () => post('/workflow/reset', {}),
+  evalWorkflow: (payload) => post('/workflow/evaluate', payload),
   botSummary: (id) => get(`/sessions/${id}/bot-summary`),
   learningRules: (sceneMinor = '', emotion = '') =>
     get(`/learning/rules?scene_minor=${encodeURIComponent(sceneMinor)}&emotion=${encodeURIComponent(emotion)}`),
