@@ -10,6 +10,7 @@ import { api } from './api.js'
 export default function App() {
   const [view, setView] = useState('workbench') // 'workbench' | 'dashboard'
   const [sessions, setSessions] = useState([])
+  const [sessionsAt, setSessionsAt] = useState(0)
   const [current, setCurrent] = useState(null)
   const [messages, setMessages] = useState([])
   const [trajectory, setTrajectory] = useState(null)
@@ -38,7 +39,9 @@ export default function App() {
   }, [notify])
 
   useEffect(() => {
-    api.sessions().then(setSessions).catch(() => notify('会话列表加载失败，请检查后端是否已启动'))
+    api.sessions()
+      .then(d => { setSessions(d); setSessionsAt(Date.now()) })
+      .catch(() => notify('会话列表加载失败，请检查后端是否已启动'))
     api.health().then(setHealth).catch(() => {})
   }, [notify])
 
@@ -125,9 +128,15 @@ export default function App() {
   const visibleMessages = replaySeq == null ? messages : messages.filter(m => m.seq <= replaySeq)
 
   const refreshSessions = useCallback(() => {
-    api.sessions().then(setSessions).catch(() => {})
+    api.sessions()
+      .then(d => { setSessions(d); setSessionsAt(Date.now()) })
+      .catch(() => {})
     setSentVersion(v => v + 1)
   }, [])
+
+  const exitReplay = useCallback(() => {
+    if (current) selectSession(current)
+  }, [current, selectSession])
 
   return (
     <div className="app">
@@ -165,11 +174,12 @@ export default function App() {
         <Dashboard onJumpToSession={selectSession} />
       ) : (
         <div className="columns">
-          <SessionList sessions={sessions} current={current} onSelect={selectSession} />
+          <SessionList sessions={sessions} sessionsAt={sessionsAt}
+                       current={current} onSelect={selectSession} />
           {botView ? (
             <BotHandoffView sessionId={botView} onClose={() => setBotView(null)} />
           ) : <ChatWindow
-            key={current || 'empty'}
+            key={`chat-${current || 'empty'}`}
             messages={visibleMessages}
             allCount={messages.length}
             replaySeq={replaySeq}
@@ -180,12 +190,12 @@ export default function App() {
             onLearned={() => setLearnVersion(v => v + 1)}
             onSent={refreshSessions}
           />}
-          {/* key 随会话/分析状态重置，避免"已提交"状态跨会话残留 */}
           <PluginPanel
-            key={`${current || 'empty'}-${analysis ? 'a' : 'l'}`}
+            key={`plugin-${current || 'empty'}`}
             trajectory={trajectory} analysis={analysis} analyzing={analyzing}
             learnVersion={learnVersion} onOpenBot={setBotView}
-            sessions={sessions} onSelectSession={selectSession}
+            session={sessions.find(s => s.session_id === current)}
+            replaySeq={replaySeq} onExitReplay={exitReplay}
             sentVersion={sentVersion} />
         </div>
       )}

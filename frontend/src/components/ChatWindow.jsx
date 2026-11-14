@@ -47,6 +47,20 @@ export default function ChatWindow({ messages, allCount, replaySeq, setReplaySeq
     scrollRef.current?.scrollTo(0, scrollRef.current.scrollHeight)
   }, [messages, sent])
 
+  // 右栏点“针对某条消息” → 对话区滚动并高亮
+  useEffect(() => {
+    const handler = (e) => {
+      const seq = e.detail
+      const el = scrollRef.current?.querySelector(`[data-seq="${seq}"]`)
+      if (!el) return
+      el.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      el.classList.add('focus')
+      setTimeout(() => el.classList.remove('focus'), 1800)
+    }
+    window.addEventListener('focus-message', handler)
+    return () => window.removeEventListener('focus-message', handler)
+  }, [])
+
   // 回复建议一键填入
   useEffect(() => {
     const handler = (e) => {
@@ -162,7 +176,8 @@ export default function ChatWindow({ messages, allCount, replaySeq, setReplaySeq
           const emoScore = msgEmotionMap[m.seq]
           const emoClr = emotionColor(emoScore)
           return (
-            <div key={m.seq} className={`msg ${m.role === '买家' ? 'buyer' : 'agent'} ${isCurrent ? 'current' : ''}`}>
+            <div key={m.seq} data-seq={m.seq}
+                 className={`msg ${m.role === '买家' ? 'buyer' : 'agent'} ${isCurrent ? 'current' : ''}`}>
               <div className="msg-meta">
                 <span className={`msg-avatar ${m.role === '买家' ? 'buyer' : 'agent'}`}>
                   {m.role === '买家' ? (m.buyer_nick || '客').slice(0, 1) : '✦'}
@@ -190,7 +205,7 @@ export default function ChatWindow({ messages, allCount, replaySeq, setReplaySeq
         <textarea
           value={draft}
           onChange={e => setDraft(e.target.value)}
-          placeholder="输入回复，或点击右侧「采纳回复」一键填入…"
+          placeholder="输入回复，或点击右侧素材「插入并编辑」…"
         />
         <div className="input-actions">
           {analysis?.analysis?.emotion && (

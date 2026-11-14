@@ -77,11 +77,16 @@ def init_workbench_tables():
 
 def backfill_sessions():
     """回填所有会话的平台/SLA/最后买家与客服时间/回复状态。"""
+    from .suggestions import _is_closing_ack
+
     for row in db.query("SELECT session_id FROM sessions"):
         sid = row["session_id"]
         last_buyer = db.query(
             "SELECT MAX(sent_at) t FROM chat_messages WHERE session_id=? AND role='买家'",
             (sid,))[0]["t"]
+        last_buyer_msg = db.query(
+            "SELECT text FROM chat_messages WHERE session_id=? AND role='买家'"
+            " ORDER BY seq DESC LIMIT 1", (sid,))
         last_agent = db.query(
             "SELECT MAX(sent_at) t FROM chat_messages WHERE session_id=? AND role='客服'",
             (sid,))[0]["t"]
@@ -91,8 +96,11 @@ def backfill_sessions():
         if sent and (not last_agent or sent > last_agent):
             last_agent = sent
         platform = platform_of(sid)
-        status = ("pending" if last_buyer and (not last_agent or last_buyer > last_agent)
-                  else "responded")
+        needs_reply = bool(last_buyer and (not last_agent or last_buyer > last_agent))
+        # 买家最后一句只是“好的/谢谢/收到”：视为已收尾，不再进待回队列
+        if needs_reply and last_buyer_msg and _is_closing_ack(last_buyer_msg[0]["text"]):
+            needs_reply = False
+        status = "pending" if needs_reply else "responded"
         db.execute(
             "UPDATE sessions SET platform=?, sla_policy=?, last_buyer_at=?,"
             " last_agent_at=?, reply_status=?, conversation_version=COALESCE(conversation_version,1)"
@@ -143,6 +151,11 @@ def _demo_remaining(session_id: str, seconds: int) -> int:
     return int(deadline - time.time())
 
 
+def remaining_seconds(session_id: str, platform: str, is_first_response: bool) -> int:
+    """当前会话按平台 SLA 计算的演示剩余秒数（负数=已超时）。"""
+    return _demo_remaining(session_id, sla_seconds(platform, is_first_response))
+
+
 def queue(filter: str = "all", limit: int = 50) -> dict:
     """SLA 队列：未回复优先，剩余时间升序，风险降序。
 
@@ -166,8 +179,7 @@ def queue(filter: str = "all", limit: int = 50) -> dict:
         remaining = None
         if pending:
             is_first = not s.get("last_agent_at")
-            seconds = sla_seconds(s.get("platform") or platform_of(sid), is_first)
-            remaining = _demo_remaining(sid, seconds)
+            remaining = remaining_seconds(sid, s.get("platform") or platform_of(sid), is_first)
         item = {
             "session_id": sid,
             "buyer_nick": s.get("buyer_nick"),

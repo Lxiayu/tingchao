@@ -153,3 +153,11 @@ def test_backfill_uses_sent_time_as_last_agent(_tmp_db):
     assert sess["reply_status"] == "responded"
     assert sess["last_agent_at"] is not None
 
+
+
+def test_backfill_marks_closing_ack_responded(_tmp_db):
+    workbench.init_workbench_tables()
+    db.execute("UPDATE chat_messages SET text='好的，谢谢' WHERE session_id='S2'")
+    workbench.backfill_sessions()
+    sess = db.query("SELECT * FROM sessions WHERE session_id='S2'")[0]
+    assert sess["reply_status"] == "responded"

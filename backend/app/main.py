@@ -35,19 +35,29 @@ def health():
 
 @app.get("/api/sessions")
 def list_sessions():
-    """接待列表：全部会话 + 规则层风险等级（用于左栏风险排序）。"""
-    sessions = db.query("SELECT * FROM sessions ORDER BY start_time")
-    # 轻量风险标注（纯规则，0 token）
+    """接待列表：全部会话 + 平台/SLA/风险，按最新消息倒序（千牛式消息区）。"""
+    sessions = db.query("SELECT * FROM sessions")
     out = []
     for s in sessions:
         traj = trajectory.build_trajectory(s["session_id"])
+        pending = s.get("reply_status") != "responded"
+        platform = s.get("platform") or workbench.platform_of(s["session_id"])
+        remaining = None
+        if pending:
+            remaining = workbench.remaining_seconds(
+                s["session_id"], platform, not s.get("last_agent_at"))
         out.append({
             **s,
+            "platform": platform,
+            "reply_status": "pending" if pending else "responded",
+            "remaining_sec": remaining,
             "risk_level": traj["risk_level"],
             "risk_names": [r["name"] for r in traj["risk_signals"][:3]],
             "last_message": _last_text(s["session_id"]),
+            "last_message_at": _last_time(s["session_id"]),
         })
-    return sorted(out, key=lambda x: (-x["risk_level"], x["start_time"]))
+    return sorted(out, key=lambda x: (x.get("last_message_at") or x.get("start_time") or ""),
+                  reverse=True)
 
 
 def _last_text(session_id):
@@ -55,6 +65,13 @@ def _last_text(session_id):
         "SELECT text FROM chat_messages WHERE session_id=? ORDER BY seq DESC LIMIT 1",
         (session_id,))
     return (m[0]["text"] or "")[:30] if m else ""
+
+
+def _last_time(session_id):
+    m = db.query(
+        "SELECT sent_at FROM chat_messages WHERE session_id=? ORDER BY seq DESC LIMIT 1",
+        (session_id,))
+    return m[0]["sent_at"] if m else None
 
 
 @app.get("/api/sessions/{session_id}/messages")

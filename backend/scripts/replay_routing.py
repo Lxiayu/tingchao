@@ -40,25 +40,31 @@ def main():
                 sendable += 1
         detail.append({
             "session_id": r["session_id"], "seq": r["seq"],
-            "route": out["route"], "items": len(items),
+            "status": out.get("status"), "route": out["route"],
+            "items": len(items),
             "top_scene": items[0].get("scene_minor") if items else None,
             "top_match": items[0].get("match") if items else None,
             "latency_ms": out["latency_ms"],
         })
 
     n = len(detail)
-    total_routes = sum(routes.values()) or 1
+    handled = routes.get("handled", 0)
+    actionable = n - handled
+    denom = actionable or 1
     lat_sorted = sorted(latencies)
     p50 = statistics.median(lat_sorted) if lat_sorted else 0
     p95 = lat_sorted[int(len(lat_sorted) * 0.95) - 1] if lat_sorted else 0
     metrics = {
         "n_messages": n,
+        "handled_messages": handled,
+        "actionable_messages": actionable,
         "routes": dict(routes),
-        "cloud_ratio": round(routes.get("cloud", 0) / total_routes, 3),
-        "local_ratio": round(routes.get("local", 0) / total_routes, 3),
-        "clarify_ratio": round(routes.get("clarify", 0) / total_routes, 3),
-        "with_items_rate": round(with_items / n, 3) if n else 0,
-        "sendable_rate": round(sendable / n, 3) if n else 0,
+        "handled_ratio": round(handled / n, 3) if n else 0,
+        "cloud_ratio": round(routes.get("cloud", 0) / denom, 3),
+        "local_ratio": round(routes.get("local", 0) / denom, 3),
+        "clarify_ratio": round(routes.get("clarify", 0) / denom, 3),
+        "with_items_rate": round(with_items / denom, 3) if denom else 0,
+        "sendable_rate": round(sendable / denom, 3) if denom else 0,
         "top1_scene_consistency": round(scene_ok / with_items, 3) if with_items else 0,
         "top1_stage_consistency": round(stage_ok / with_items, 3) if with_items else 0,
         "p50_latency_ms": round(p50, 2),

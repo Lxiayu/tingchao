@@ -88,7 +88,7 @@ def test_suggest_local_with_slots(tmp_path, monkeypatch, _fake_context):
     monkeypatch.setattr(suggestions, "HISTORY_FILE", p)
     monkeypatch.setattr(suggestions, "CURATED_FILE", tmp_path / "none.json")
     suggestions.reload_templates()
-    out = suggestions.suggest("S1")
+    out = suggestions.suggest("S1", 1)
     assert out["items"], out
     top = out["items"][0]
     assert "YT999" in top["text"] and "圆通" in top["text"] and "测试面霜50ml" in top["text"]
@@ -103,7 +103,7 @@ def test_missing_required_slot_routes_clarify(tmp_path, monkeypatch, _fake_conte
     monkeypatch.setattr(suggestions, "HISTORY_FILE", p)
     monkeypatch.setattr(suggestions, "CURATED_FILE", tmp_path / "none.json")
     suggestions.reload_templates()
-    out = suggestions.suggest("S1")
+    out = suggestions.suggest("S1", 1)
     assert out["items"] and out["items"][0]["missing"]
     assert out["items"][0]["sendable"] is False
     assert out["route"] == "clarify"
@@ -116,7 +116,7 @@ def test_high_risk_routes_cloud(tmp_path, monkeypatch, _fake_context):
     monkeypatch.setattr(suggestions, "HISTORY_FILE", p)
     monkeypatch.setattr(suggestions, "CURATED_FILE", tmp_path / "none.json")
     suggestions.reload_templates()
-    out = suggestions.suggest("S1")
+    out = suggestions.suggest("S1", 1)
     assert out["route"] == "cloud"
 
 
@@ -124,7 +124,7 @@ def test_no_templates_routes_clarify(tmp_path, monkeypatch, _fake_context):
     monkeypatch.setattr(suggestions, "HISTORY_FILE", tmp_path / "none.json")
     monkeypatch.setattr(suggestions, "CURATED_FILE", tmp_path / "none2.json")
     suggestions.reload_templates()
-    out = suggestions.suggest("S1")
+    out = suggestions.suggest("S1", 1)
     assert out["items"] == []
     assert out["route"] == "clarify"
 
@@ -138,7 +138,7 @@ def test_stage_of_closing_ack():
     assert suggestions.stage_of(msgs) == "收尾"
 
 
-def test_closing_stage_only_uses_closing_templates(tmp_path, monkeypatch, _fake_context):
+def test_closing_ack_returns_handled(tmp_path, monkeypatch, _fake_context):
     from app import trajectory
     p = _write_templates(tmp_path, [
         _base_template(id="T1", stage="核实"),
@@ -155,7 +155,9 @@ def test_closing_stage_only_uses_closing_templates(tmp_path, monkeypatch, _fake_
     ])
     suggestions.reload_templates()
     out = suggestions.suggest("S1")
-    assert out["items"] and all(i["stage"] == "收尾" for i in out["items"])
+    assert out["status"] == "handled"
+    assert out["items"] == []
+    assert "收尾" in out["reason"]
 
 
 def test_irony_routes_cloud(tmp_path, monkeypatch, _fake_context):
@@ -184,7 +186,7 @@ def test_high_risk_excludes_closing_templates(tmp_path, monkeypatch, _fake_conte
     monkeypatch.setattr(suggestions, "HISTORY_FILE", p)
     monkeypatch.setattr(suggestions, "CURATED_FILE", tmp_path / "none.json")
     suggestions.reload_templates()
-    out = suggestions.suggest("S1")
+    out = suggestions.suggest("S1", 1)
     assert all(i["stage"] != "收尾" for i in out["items"])
     assert out["route"] == "cloud"
 
@@ -199,7 +201,7 @@ def test_anger_routes_cloud(tmp_path, monkeypatch, _fake_context):
                             "emotion": "愤怒", "score": 0.1, "curve": [],
                             "points": [], "trend": "下降"})
     suggestions.reload_templates()
-    out = suggestions.suggest("S1")
+    out = suggestions.suggest("S1", 1)
     assert out["route"] == "cloud"
     assert "情绪" in out["reason"]
 
@@ -211,7 +213,7 @@ def test_risk_reason_is_explicit(tmp_path, monkeypatch, _fake_context):
     monkeypatch.setattr(suggestions, "HISTORY_FILE", p)
     monkeypatch.setattr(suggestions, "CURATED_FILE", tmp_path / "none.json")
     suggestions.reload_templates()
-    out = suggestions.suggest("S1")
+    out = suggestions.suggest("S1", 1)
     assert out["route"] == "cloud"
     assert "风险" in out["reason"]
 
@@ -253,7 +255,7 @@ def test_top3_limit_and_sorted(tmp_path, monkeypatch, _fake_context):
     monkeypatch.setattr(suggestions, "HISTORY_FILE", p)
     monkeypatch.setattr(suggestions, "CURATED_FILE", tmp_path / "none.json")
     suggestions.reload_templates()
-    out = suggestions.suggest("S1")
+    out = suggestions.suggest("S1", 1)
     assert len(out["items"]) == 3
     scores = [i["match"] for i in out["items"]]
     assert scores == sorted(scores, reverse=True)
@@ -266,7 +268,7 @@ def test_guardrail_filters_absolute_claim(tmp_path, monkeypatch, _fake_context):
     monkeypatch.setattr(suggestions, "HISTORY_FILE", p)
     monkeypatch.setattr(suggestions, "CURATED_FILE", tmp_path / "none.json")
     suggestions.reload_templates()
-    out = suggestions.suggest("S1")
+    out = suggestions.suggest("S1", 1)
     assert out["items"] == []
     assert out["route"] == "clarify"
 
@@ -282,7 +284,7 @@ def test_grounding_filters_unverified_slot_value(tmp_path, monkeypatch, _fake_co
     monkeypatch.setattr(trajectory, "grounding_facts",
                         lambda t, m=None: "圆通 YT999 测试面霜50ml")
     suggestions.reload_templates()
-    out = suggestions.suggest("S1")
+    out = suggestions.suggest("S1", 1)
     assert out["items"] == []
 
 
@@ -295,7 +297,7 @@ def test_curated_scene_outranks_mismatched_history(tmp_path, monkeypatch, _fake_
     monkeypatch.setattr(suggestions, "HISTORY_FILE", p)
     monkeypatch.setattr(suggestions, "CURATED_FILE", tmp_path / "none.json")
     suggestions.reload_templates()
-    out = suggestions.suggest("S1")
+    out = suggestions.suggest("S1", 1)
     assert out["items"][0]["template_id"] == "HIT"
 
 
@@ -320,7 +322,85 @@ def test_routing_metrics_counts_one_call(tmp_path, monkeypatch, _fake_context):
     monkeypatch.setattr(suggestions, "HISTORY_FILE", p)
     monkeypatch.setattr(suggestions, "CURATED_FILE", tmp_path / "none.json")
     suggestions.reload_templates()
-    suggestions.suggest("S1")
+    suggestions.suggest("S1", 1)
     after = suggestions.routing_metrics()
     assert after["total"] == before + 1
 
+
+
+def test_live_returns_handled_when_agent_replied(_fake_context):
+    out = suggestions.suggest("S1")  # fixture: buyer seq1 -> agent seq2
+    assert out["status"] == "handled"
+    assert out["route"] == "handled"
+    assert out["items"] == []
+    assert out["target"]["seq"] == 1
+    assert out["last_agent"]["seq"] == 2
+
+
+def test_live_targets_last_unanswered_buyer(tmp_path, monkeypatch, _fake_context):
+    from app import trajectory
+    p = _write_templates(tmp_path, [_base_template()])
+    monkeypatch.setattr(suggestions, "HISTORY_FILE", p)
+    monkeypatch.setattr(suggestions, "CURATED_FILE", tmp_path / "none.json")
+    monkeypatch.setattr(trajectory, "get_messages", lambda sid: [
+        {"seq": 1, "role": "买家", "text": "在吗"},
+        {"seq": 2, "role": "客服", "text": "在的"},
+        {"seq": 3, "role": "买家", "text": "快递显示签收但我没收到"},
+    ])
+    suggestions.reload_templates()
+    out = suggestions.suggest("S1")
+    assert out["status"] == "pending"
+    assert out["target"]["seq"] == 3
+    assert out["last_agent"]["seq"] == 2
+    assert out["items"]
+
+
+def test_item_carries_judgement_fields(tmp_path, monkeypatch, _fake_context):
+    p = _write_templates(tmp_path, [_base_template()])
+    monkeypatch.setattr(suggestions, "HISTORY_FILE", p)
+    monkeypatch.setattr(suggestions, "CURATED_FILE", tmp_path / "none.json")
+    suggestions.reload_templates()
+    out = suggestions.suggest("S1", 1)
+    top = out["items"][0]
+    assert top["why"]
+    assert top["matched"]["scene"] is True
+    assert "物流单号" in top["matched"]["slots"]
+    assert top["source_detail"]["kind"] == "curated"
+
+
+def test_generic_template_filtered_in_verification_stage(tmp_path, monkeypatch, _fake_context):
+    from app import trajectory
+    p = _write_templates(tmp_path, [{
+        "id": "G1", "text": "好的亲，马上为您查询，请稍等1-2分钟哦~",
+        "scene_major": "物流异常", "scene_minor": "显示签收未收到",
+        "intent": "物流", "stage": "核实",
+        "required_slots": [], "optional_slots": [],
+        "source": "history", "source_count": 20,
+    }])
+    monkeypatch.setattr(suggestions, "HISTORY_FILE", p)
+    monkeypatch.setattr(suggestions, "CURATED_FILE", tmp_path / "none.json")
+    monkeypatch.setattr(trajectory, "get_messages", lambda sid: [
+        {"seq": 1, "role": "买家", "text": "显示签收但我没收到"},
+        {"seq": 2, "role": "客服", "text": "麻烦拍张照片核实一下"},
+        {"seq": 3, "role": "买家", "text": "照片发了"},
+    ])
+    suggestions.reload_templates()
+    out = suggestions.suggest("S1")
+    assert out["items"] == []
+
+
+@pytest.mark.parametrize("text,expected", [
+    ("好的，谢谢", True),
+    ("刚看到银行短信了，到了到了，谢谢哈", True),
+    ("不错，谢谢", True),
+    ("拍好发你了，你们仓库也太不细心了", False),
+    ("包装破了", False),
+    ("在吗", False),
+    ("随便你们，反正我钱要定了", False),
+    ("好的，但退款什么时候到？", False),
+    ("可以，帮我退", False),
+    ("那个，必须给我个说法", False),
+    ("我收到货了", False),
+])
+def test_closing_ack_heuristic(text, expected):
+    assert suggestions._is_closing_ack(text) is expected

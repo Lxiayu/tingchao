@@ -41,6 +41,8 @@ def test_sessions_list_has_risk_annotation():
     data = r.json()
     assert len(data) == 138
     assert all("risk_level" in s and "risk_names" in s for s in data)
+    assert all("platform" in s and "reply_status" in s for s in data)
+    assert all("remaining_sec" in s and "last_message_at" in s for s in data)
 
 
 def test_messages_404_for_unknown_session():
@@ -149,3 +151,27 @@ def test_escalate_records_action(tmp_actions_db):
     r = client.post("/api/actions/escalate",
                     json={"session_id": "S00015", "level": "critical", "target": "客诉主管"})
     assert r.status_code == 200 and r.json()["ok"] is True
+
+
+def test_suggestions_handled_for_closing_ack():
+    r = client.get("/api/sessions/S00033/suggestions")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["status"] == "handled"
+    assert body["items"] == []
+
+
+def test_suggestions_replay_targets_buyer_message():
+    r = client.get("/api/sessions/S00033/suggestions?upto_seq=4")
+    assert r.status_code == 200
+    body = r.json()
+    assert body["status"] == "replay"
+    assert body["target"]["seq"] == 4
+    assert body["items"] and body["items"][0]["why"]
+
+
+def test_send_reply_validates_input():
+    assert client.post("/api/actions/send-reply",
+                       json={"session_id": "S00033", "text": ""}).status_code == 400
+    assert client.post("/api/actions/send-reply",
+                       json={"session_id": "S99999", "text": "hi"}).status_code == 404

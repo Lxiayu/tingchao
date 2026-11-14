@@ -18,6 +18,20 @@ CURATED_FILE = DATA_DIR / "curated_templates.json"
 
 OPTIONAL_SLOTS = {"快递公司", "物流节点", "预计时效", "日期"}
 PLACEHOLDER = re.compile(r"\{([^}]+)\}")
+GENERIC_PATTERN = re.compile(
+    r"^(好的|好嘞|收到|亲亲|感谢您的理解|祝您|后续有任何问题|还有其他可以帮您|稍等|马上为您查询)"
+)
+
+
+def _is_generic(t: dict) -> bool:
+    """低信息量寒暄/收尾模板：没有槽位、很短、以套话开头。"""
+    if t.get("required_slots"):
+        return False
+    text = t.get("text") or ""
+    if len(text) > 42:
+        return False
+    return bool(GENERIC_PATTERN.search(text)) or text.count("亲") >= 2
+
 
 _metrics = {"local": 0, "cloud": 0, "clarify": 0}
 _templates_cache = {"ts": 0.0, "items": []}
@@ -109,6 +123,40 @@ def extract_slots(traj: dict) -> dict:
     return slots
 
 
+CLOSING_PREFIX = re.compile(
+    r"^(好的|好嘞|好滴|好|嗯嗯|嗯|哦|噢|行|可以|没问题|收到|谢谢|感谢|"
+    r"太好了|到了|刚看到|哈哈|emmm|那个|效率|好捏)"
+)
+CLOSING_PHRASES = (
+    "谢谢", "感谢", "太好了", "挺快", "辛苦", "麻烦", "帮大忙",
+    "我看看", "试试", "知道了", "明白", "ok", "OK", "到了", "好的", "行吧",
+)
+NON_CLOSING = (
+    "退款", "退货", "退钱", "退差", "退运费", "申请退", "帮我退", "能退",
+    "退吧", "退掉", "赔", "投诉", "举报", "12315", "差评", "太差", "太低",
+    "垃圾", "恶心", "无语", "必须", "说法", "什么时候", "多久", "为什么",
+    "怎么", "哪", "吗", "尽快", "加急", "催", "没收到", "没到", "未收到",
+    "没发货", "少一", "少发", "少件", "漏发", "错发", "错", "破", "坏",
+    "过敏", "红", "肿", "痛", "痒", "痘", "不行", "不要", "取消", "改地址",
+    "补发", "补差", "补偿", "发票", "价保", "在吗", "随便", "反正", "要定",
+    "瞧", "？", "?",
+)
+
+
+def _is_closing_ack(text: str) -> bool:
+    """买家已经在收尾/确认，不需要再推回复素材。"""
+    t = (text or "").strip()
+    if not t or len(t) > 32:
+        return False
+    # “不错/差不多”里的“错/多”不是售后诉求
+    probe = t.replace("不错", "").replace("差不多", "")
+    if any(w in probe for w in NON_CLOSING):
+        return False
+    if CLOSING_PREFIX.match(probe):
+        return True
+    return any(w in probe for w in CLOSING_PHRASES)
+
+
 def stage_of(messages: list[dict]) -> str:
     agent = [m for m in messages if m.get("role") == "客服" and m.get("text")]
     buyer = [m for m in messages if m.get("role") == "买家" and m.get("text")]
@@ -116,8 +164,7 @@ def stage_of(messages: list[dict]) -> str:
         return "首响"
     last_agent = agent[-1]["text"]
     last_buyer = buyer[-1]["text"] if buyer else ""
-    if last_buyer and re.match(r"^(好的|好|嗯嗯|嗯|收到|谢谢|行|可以|没问题)", last_buyer) \
-            and not re.search(r"[?？]", last_buyer):
+    if _is_closing_ack(last_buyer):
         return "收尾"
     if re.search(r"拍|图|照片|底标|核实|提供|确认一下", last_agent + last_buyer):
         return "核实"
@@ -136,10 +183,10 @@ def _query_text(messages: list[dict], scene_major: str, scene_minor: str) -> str
 
 
 def _score(t: dict, q_vec: Counter, scene_major: str, scene_minor: str, stage: str,
-           slots: dict, known_ids: set) -> float:
+           slots: dict, known_ids: set, generic: bool = False) -> float:
     s = _cosine(q_vec, t["_vec"])
     if scene_minor and t.get("scene_minor") == scene_minor:
-        s += 0.35
+        s += 0.45  # 精确小类优先于只匹配大类
     elif scene_major and t.get("scene_major") == scene_major:
         s += 0.15
     elif t.get("source") != "curated":
@@ -149,9 +196,15 @@ def _score(t: dict, q_vec: Counter, scene_major: str, scene_minor: str, stage: s
     required = t.get("required_slots") or []
     if required:
         got = sum(1 for r in required if r in slots)
-        s += 0.12 * (got / len(required))
+        s += 0.18 * (got / len(required))
+        s += 0.02 * got  # 能落到具体订单/物流的素材优先
     if t.get("source") == "curated":
-        s += 0.05
+        s += 0.06
+    if generic:
+        # 收尾/首响阶段寒暄是合理的；有实质诉求的阶段已在 suggest() 中过滤
+        s -= 0.02 if stage in ("首响", "收尾") else 0.18
+    else:
+        s += min(float(t.get("source_count") or 0), 10) * 0.003
     s += min(float(t.get("adoption") or 0), 5) * 0.01
     return s
 
@@ -216,23 +269,94 @@ def _route(items: list[dict], risk_level: int, emotion: str,
     return "local", "本地可发"
 
 
+def _msg_ref(m: dict | None) -> dict | None:
+    if not m:
+        return None
+    return {"seq": m.get("seq"), "text": m.get("text") or "",
+            "sent_at": m.get("sent_at") or ""}
+
+
+def _source_label(t: dict) -> str:
+    return "本店话术库" if t.get("source") == "curated" else "本店历史回复"
+
+
+def _why_label(t: dict, matched: dict, stage: str) -> str:
+    parts = []
+    if matched.get("scene"):
+        parts.append("场景匹配")
+    if matched.get("stage"):
+        parts.append(f"阶段匹配（{stage}）")
+    if matched.get("slots"):
+        parts.append("已填 " + "、".join(matched["slots"]))
+    if t.get("source") == "curated":
+        parts.append("人工精修")
+    elif t.get("source_count"):
+        parts.append(f"本店用过 {t['source_count']} 次")
+    return " · ".join(parts) or "文本相似"
+
+
 def suggest(session_id: str, upto_seq: int | None = None) -> dict:
-    """本地候选：Top-3 + 槽位 + 路由。0 token。"""
+    """本地候选：只针对“当前待回复的买家消息”，Top-3 + 槽位 + 路由。0 token。
+
+    关键区别：
+    - 实时（upto_seq=None）：找最后一条客服消息之后的买家消息；没有则 handled。
+    - 回放（upto_seq=N）：找 N 之前最后一条买家消息，还原当时可见上下文。
+    """
     t0 = time.perf_counter()
     traj = trajectory.build_trajectory(session_id)
     if "error" in traj:
-        return {"error": traj["error"], "items": [], "route": "clarify"}
-    messages = trajectory.get_messages(session_id)
-    # 默认针对"最后一条买家消息"给建议（即使会话已回复，也能看当时该怎么回）
-    if upto_seq is None:
-        buyers = [m for m in messages if m.get("role") == "买家" and m.get("text")]
-        if buyers:
-            upto_seq = buyers[-1]["seq"]
-    if upto_seq is not None:
-        messages = [m for m in messages if m["seq"] <= upto_seq]
-    local = sentiment.analyze_messages(messages)
+        return {"error": traj["error"], "items": [], "route": "handled",
+                "status": "empty", "reason": "会话不存在"}
+    messages_all = trajectory.get_messages(session_id)
     scene_major = traj["session"].get("scene_major") or ""
     scene_minor = traj["session"].get("scene_minor") or ""
+    last_agent_all = next(
+        (m for m in reversed(messages_all)
+         if m.get("role") == "客服" and m.get("text")), None)
+
+    if upto_seq is not None:
+        scoped = [m for m in messages_all if m["seq"] <= upto_seq]
+        buyers = [m for m in scoped if m.get("role") == "买家" and m.get("text")]
+        target = buyers[-1] if buyers else None
+        if target is None:
+            return {"session_id": session_id, "status": "empty", "route": "handled",
+                    "items": [], "reason": "回放点尚无买家消息",
+                    "scene": {"major": scene_major, "minor": scene_minor},
+                    "stage": stage_of(scoped), "target": None,
+                    "last_agent": _msg_ref(last_agent_all),
+                    "latency_ms": round((time.perf_counter() - t0) * 1000, 2)}
+        status = "replay"
+    else:
+        last_agent_seq = last_agent_all["seq"] if last_agent_all else None
+        buyers = [m for m in messages_all if m.get("role") == "买家" and m.get("text")
+                  and (last_agent_seq is None or m["seq"] > last_agent_seq)]
+        target = buyers[-1] if buyers else None
+        if target is None:
+            last_buyer = next(
+                (m for m in reversed(messages_all)
+                 if m.get("role") == "买家" and m.get("text")), None)
+            return {"session_id": session_id, "status": "handled", "route": "handled",
+                    "items": [], "reason": "会话已回复，无待处理买家消息",
+                    "scene": {"major": scene_major, "minor": scene_minor},
+                    "stage": stage_of(messages_all), "target": _msg_ref(last_buyer),
+                    "last_agent": _msg_ref(last_agent_all),
+                    "latency_ms": round((time.perf_counter() - t0) * 1000, 2)}
+        status = "pending"
+
+    messages = [m for m in messages_all if m["seq"] <= target["seq"]]
+    last_agent = next(
+        (m for m in reversed(messages)
+         if m.get("role") == "客服" and m.get("text")), None)
+    # 买家最后一句已是“好的/谢谢/收到”这类收尾确认：不再硬凑素材
+    if last_agent and _is_closing_ack(target.get("text")):
+        return {"session_id": session_id, "status": "handled", "route": "handled",
+                "mode": "replay" if upto_seq is not None else "live",
+                "items": [], "reason": "买家已确认收尾，无待回复消息",
+                "scene": {"major": scene_major, "minor": scene_minor},
+                "stage": "收尾", "target": _msg_ref(target),
+                "last_agent": _msg_ref(last_agent),
+                "latency_ms": round((time.perf_counter() - t0) * 1000, 2)}
+    local = sentiment.analyze_messages(messages)
     risk_level = traj.get("risk_level", 0)
     stage = stage_of(messages)
     slots = extract_slots(traj)
@@ -245,7 +369,10 @@ def suggest(session_id: str, upto_seq: int | None = None) -> dict:
             continue  # 买家已在收尾，不再推"方案/核实"类素材
         if risk_level >= 2 and t.get("stage") == "收尾":
             continue  # 高风险会话不推寒暄收尾，优先核实/方案或云端
-        s = _score(t, q_vec, scene_major, scene_minor, stage, slots, known)
+        generic = _is_generic(t)
+        if generic and stage in ("核实", "方案", "承诺"):
+            continue  # 有实质诉求时，不拿"好的亲/稍等"占位
+        s = _score(t, q_vec, scene_major, scene_minor, stage, slots, known, generic)
         if s < 0.05:
             continue
         text, missing = _fill(t, slots)
@@ -255,11 +382,27 @@ def suggest(session_id: str, upto_seq: int | None = None) -> dict:
         facts = trajectory.grounding_facts(traj, messages)
         if not guardrail.check_grounding(text, [t["text"], facts])["passed"]:
             continue
+        filled_slots = [k for k in slots if "{" + k + "}" in t["text"]]
+        matched = {
+            "scene": bool(scene_minor and t.get("scene_minor") == scene_minor)
+                     or bool(scene_major and t.get("scene_major") == scene_major),
+            "stage": bool(stage and t.get("stage") == stage),
+            "slots": filled_slots,
+            "text_sim": round(_cosine(q_vec, t["_vec"]), 3),
+        }
         scored.append({
             "template_id": t.get("id"),
             "text": text,
-            "source": "本店历史回复" if t.get("source") != "curated" else "本店话术库",
+            "source": _source_label(t),
+            "source_detail": {
+                "kind": t.get("source") or "history",
+                "count": int(t.get("source_count") or 0),
+                "examples": (t.get("example_sessions") or [])[:2],
+            },
             "match": round(s, 3),
+            "matched": matched,
+            "why": _why_label(t, matched, stage),
+            "generic": generic,
             "missing": missing,
             "stage": t.get("stage"),
             "scene_major": t.get("scene_major"),
@@ -277,6 +420,10 @@ def suggest(session_id: str, upto_seq: int | None = None) -> dict:
 
     return {
         "session_id": session_id,
+        "status": status,
+        "mode": "replay" if upto_seq is not None else "live",
+        "target": _msg_ref(target),
+        "last_agent": _msg_ref(last_agent),
         "items": items,
         "route": route,
         "reason": reason,

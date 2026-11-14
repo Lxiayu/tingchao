@@ -190,5 +190,53 @@
   "example_sessions": [],
   "last_verified": "2026-11-15",
   "adoption": 0
+ },
+ {
+  "id": "C013",
+  "text": "您反馈的少件问题我已登记，麻烦拍一下外箱面单和内件全貌照片，我马上为您核实补发；确认漏发后今天安排补发，不需要您退回~",
+  "scene_major": "物流异常",
+  "scene_minor": "包裹少件",
+  "intent": "物流",
+  "stage": "核实",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "curated",
+  "source_count": 1,
+  "example_sessions": [],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "C014",
+  "text": "您反馈的少退金额我已记录，先帮您核对订单实付与退款流水；确认差额后走线下补打，预计1-3个工作日到账~",
+  "scene_major": "退款打款",
+  "scene_minor": "退款金额少退补打",
+  "intent": "退款",
+  "stage": "方案",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "curated",
+  "source_count": 1,
+  "example_sessions": [],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "C015",
+  "text": "收到您的改址需求，我先帮您联系快递尝试拦截；拦截成功会转寄新地址，若已派送则协助您联系派件员，运费差额以快递实际为准~",
+  "scene_major": "物流服务",
+  "scene_minor": "拦截改址",
+  "intent": "物流",
+  "stage": "方案",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "curated",
+  "source_count": 1,
+  "example_sessions": [],
+  "last_verified": "2026-11-15",
+  "adoption": 0
  }
 ]
