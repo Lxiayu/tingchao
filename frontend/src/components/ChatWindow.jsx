@@ -29,15 +29,23 @@ function ImageEvidenceCard({ path }) {
   )
 }
 
-export default function ChatWindow({ messages, allCount, replaySeq, setReplaySeq, onAnalyzeUpto, session, analysis, onLearned }) {
+export default function ChatWindow({ messages, allCount, replaySeq, setReplaySeq, onAnalyzeUpto, session, analysis, onLearned, onSent }) {
   const scrollRef = useRef(null)
   const [draft, setDraft] = useState('')
   const [lastAiReply, setLastAiReply] = useState('')   // 采纳/参考的 AI 建议（用于编辑对比）
   const [learnTip, setLearnTip] = useState('')
+  const [sent, setSent] = useState([])
+
+  useEffect(() => {
+    if (!session) { setSent([]); return }
+    api.sentMessages(session.session_id)
+      .then(d => setSent(d.items || []))
+      .catch(() => setSent([]))
+  }, [session?.session_id])
 
   useEffect(() => {
     scrollRef.current?.scrollTo(0, scrollRef.current.scrollHeight)
-  }, [messages])
+  }, [messages, sent])
 
   // 回复建议一键填入
   useEffect(() => {
@@ -50,23 +58,37 @@ export default function ChatWindow({ messages, allCount, replaySeq, setReplaySeq
     return () => window.removeEventListener('use-reply', handler)
   }, [])
 
-  // 发送 = 学习信号：与 AI 建议一致=采纳，有编辑=蒸馏本店偏好规则
-  const onSend = () => {
+  // 发送 = 落库 + 学习信号；消息立即进入对话，倒计时停止
+  const onSend = async () => {
     const text = draft.trim()
     if (!text || !session) return
+    const aiText = lastAiReply
+    try {
+      const res = await api.sendReply({
+        session_id: session.session_id,
+        text,
+        source: aiText ? 'ai_suggestion' : 'manual',
+        ai_text: aiText,
+        edited: !!aiText && aiText.trim() !== text,
+      })
+      setSent(prev => [...prev, { ...res.message, role: '客服', text }])
+      setDraft('')
+      setLastAiReply('')
+      onSent?.()
+    } catch {
+      return
+    }
     api.recordEdit({
       session_id: session.session_id,
       scene_minor: session.scene_minor,
       emotion: analysis?.analysis?.emotion || '',
-      ai_text: lastAiReply,
+      ai_text: aiText,
       sent_text: text,
-      style: lastAiReply ? 'AI 建议' : '',
+      style: aiText ? 'AI 建议' : '',
     }).then(res => {
       setLearnTip(res.rule ? `🧠 已学到新规则：${res.rule}` : '已记录（本次与 AI 建议一致）')
       if (res.rule) onLearned?.()
-    }).catch(console.error)
-    setDraft('')
-    setLastAiReply('')
+    }).catch(() => {})
   }
 
   if (!session) {
@@ -84,6 +106,12 @@ export default function ChatWindow({ messages, allCount, replaySeq, setReplaySeq
   const inReplay = replaySeq != null
   const maxSeq = allCount
   const curve = analysis?.analysis?.emotion_curve || []
+  const shownMessages = inReplay
+    ? messages
+    : [...messages, ...sent.map(s => ({
+        seq: `s${s.id}`, role: '客服', text: s.text,
+        sent_at: s.created_at, content_type: '文本', isSent: true,
+      }))]
 
   // 构建买家消息 → 情绪分的映射（curve 按买家文本消息顺序排列）
   // 相邻降幅 >0.25 标记为情绪急降点（emotion shift，0-token 规则检测）
@@ -129,7 +157,7 @@ export default function ChatWindow({ messages, allCount, replaySeq, setReplaySeq
         </div>
       </div>
       <div className="chat-scroll" ref={scrollRef}>
-        {messages.map(m => {
+        {shownMessages.map(m => {
           const isCurrent = inReplay && m.seq === replaySeq
           const emoScore = msgEmotionMap[m.seq]
           const emoClr = emotionColor(emoScore)
@@ -140,7 +168,7 @@ export default function ChatWindow({ messages, allCount, replaySeq, setReplaySeq
                   {m.role === '买家' ? (m.buyer_nick || '客').slice(0, 1) : '✦'}
                 </span>
                 <span className="msg-name">{m.role === '买家' ? m.buyer_nick : '客服'}</span>
-                <span className="msg-time">{(m.sent_at || '').slice(11, 16)}</span>
+                <span className="msg-time">{m.isSent ? '刚刚' : (m.sent_at || '').slice(11, 16)}</span>
                 {/* P3.2: 情绪色块标注（仅买家文本消息） */}
                 {emoClr && (
                   <span className="emo-dot" style={{ background: emoClr }} title={`情绪分 ${emoScore?.toFixed(2)}`} />

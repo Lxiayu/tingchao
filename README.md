@@ -69,9 +69,17 @@ cd frontend && npm install && npm run dev   # http://localhost:5173
 | 学习 Agent | 客服编辑 → 偏好规则库 → 注入后续生成 | `learning.py` | 0 token 检索 |
 | 记忆 Agent | 已验证处置经验 → 案例记忆 → 检索注入 + 复盘合并（长期记忆 v1） | `memory.py` | 0 token 检索 |
 | 前置接待 Agent | 智能客服接待 → 转人工 → 插件面板提示 + 中栏子页面展示记录与简报 | `handoff.py`/`botlog.py` | 轻档/0-token |
+| 队列 Agent | 平台映射 + SLA 倒计时 + 待回/超时/高风险排序（演示时钟） | `workbench.py` | 0 token |
+| 候选 Agent | 432 对真实回复 → 111 簇模板 + 槽位填充 + 特征排序 + 本地/云端/澄清路由 | `suggestions.py` + `scripts/mine_templates.py` | 0 token |
 
 **两段式渐进增强**：前端先取 `/analyze/fast`（本地层，30 会话实测 **4~10ms** 端到端，0 token）立即渲染
 情绪曲线、场景、风险、工单预填与合规卡；随后 `/analyze` 异步补齐共情回复与摘要（LLM 精修）。
+
+**P0 工作台闭环（本地优先）**：左栏之外增加**接待雷达**（平台 + SLA 剩余时间 + 待回/超时/高风险），
+右栏首屏固定四块——雷达 / 情绪与判断（含迷你曲线）/ 本店素材 / 折叠 tabs。客服点会话即得
+**0 token 候选**（本店历史回复、话术库，Top-3，P50 8.3ms），槽位自动填充；**高置信本地直接可发，
+高风险/情绪激烈/反讽自动转云端增强**，不阻塞首响。发送走后端落库（`sent_messages`），
+对话内立即出现气泡、倒计时停止、状态变"已回复"，并回流为学习信号。
 
 ---
 
@@ -80,6 +88,11 @@ cd frontend && npm install && npm run dev   # http://localhost:5173
 | 接口 | 说明 |
 |---|---|
 | `GET /api/sessions` | 接待列表（138 会话 + 规则风险排序） |
+| `GET /api/queue` | **接待雷达**：平台/SLA 剩余时间/待回/超时/高风险排序（演示时钟） |
+| `GET /api/sessions/{id}/suggestions` | **本地候选素材**（0 token，Top-3 + 槽位 + 路由，含 P50 计时） |
+| `POST /api/actions/send-reply` | **发送闭环**：落库 `sent_messages`、停表、状态转已回复 |
+| `GET /api/sessions/{id}/sent-messages` | 已发送记录（前端与历史消息合并显示） |
+| `GET /api/metrics/routing` | 本地/云端/澄清路由计数与上云比例 |
 | `GET /api/sessions/{id}/messages` | 会话消息 |
 | `GET /api/sessions/{id}/trajectory` | 买家全轨迹卡片（多源融合） |
 | `GET /api/sessions/{id}/analyze/fast` | **本地层分析（0 token，毫秒级）** |
@@ -121,7 +134,9 @@ cd frontend && npm install && npm run dev   # http://localhost:5173
 | 评测集划分 | dev 93 / holdout 45 | 分层抽样固定种子，官方标签不进 prompt（无泄漏） | `python -m app.eval.split` |
 | RAG A/B（回复质量） | 配对总均分 | 4.213（有 RAG）vs 4.275（无 RAG），Δ 在裁判噪声内 → **不宣称 RAG 提升回复质量** | `python -m app.eval.run_reply_ab` |
 | RAG A/B（SOP 覆盖） | 覆盖度 / 正确性 Δ | **+0.416 / +0.083**（n=12 配对）→ RAG 的价值在让处置步骤贴合本店 SOP | `python -m app.eval.run_sop_ab` |
-| 报告汇总 | — | `reports/P1_量化评估报告.md` | `python -m app.eval.report` |
+| 候选模板挖掘（P0） | 对数 / 去重 / 簇 | 432 对 → 268 条 → **111 簇**（cos≥0.75）；Top-1 原句精确 16.2%、Top-3 41.7%、场景一致 97% | `python scripts/mine_templates.py` |
+| 本地候选 + 路由回放（P0） | 覆盖率 / 时延 | n=487：本地 50.5% / 云端 43.3% / 澄清 6.2%；有素材 92.4%、可直发 90.1%；Top-1 场景 90.0%、阶段 90.9%；**P50 ≈8.4ms / P95 ≈11.8ms** | `python scripts/replay_routing.py` |
+| 报告汇总 | — | `reports/P1_量化评估报告.md` · P0 见 `reports/P0_replay_metrics.json` | `python -m app.eval.report` |
 
 > 评测脚本内置**熔断保护**：LLM 不可用（降级）时中止并保留既有结果，不产出无意义数据。
 
@@ -130,6 +145,8 @@ cd frontend && npm install && npm run dev   # http://localhost:5173
 ## 五、Token 成本设计（官方考察方向④）
 
 - **0-token 层**：逐句情绪曲线、规则场景、风险信号、轨迹压缩、RAG 检索、工单预填/升级路径、合规分级、回复护栏
+- **本地优先路由**：候选引擎回放 50.5% 会话本地直出（0 token）；仅高风险/情绪激烈/反讽/缺槽转云端，
+  简单会话不调用 `/analyze`（回放实测上云 43.3%、需澄清 6.2%）
 - **分级路由**：轻任务 qwen-flash（场景/裁判）→ 主任务 qwen-plus（会话综合单次 JSON）→ qwen-max 仅预留仲裁
 - **上下文压缩**：全轨迹压至 ~200 token 结构化摘要；情绪曲线不进 LLM 输出
 - **成本对照**：四档对比（基线/分级路由/轨迹压缩/缓存）与业界参照系见 `reports/P2_成本对比与评测补全.md`
@@ -163,6 +180,8 @@ backend/
   app/sentiment.py     情绪 0-token 层（领域词典 + SnowNLP）
   app/scene.py         41 小类场景识别（官方体系 +1 扩展类；规则/qwen-flash）
   app/memory.py        案例记忆（已验证处置经验 → 检索注入 → 复盘合并）
+  app/workbench.py     接待雷达（平台映射 / SLA / 队列排序 / 发送落库 / 状态回填）
+  app/suggestions.py   本地候选（模板加载 / 槽位填充 / 特征排序 / 本地-云端-澄清路由）
   app/phrases.py       快捷话术库（30 条，0 token 检索）
   app/rag.py           知识检索（86 块，embedding 缓存）
   app/compliance.py    不良反应法规合规（分级/倒计时/字段清单/上报包）
@@ -171,8 +190,11 @@ backend/
   app/agent/pipeline.py 两段式分析管线（fast / full）
   app/eval/            量化评估（场景/风险/检索/回复/报告）
   app/main.py          FastAPI 端点
+  scripts/             模板挖掘（432 对→111 簇）/ 路由回放指标
   data/knowledge/      12 份知识文档（SOP/产品手册/成分/色号/正品/政策/FAQ）
-  tests/               157 个测试（合规分级/护栏/接地/降级/行动闭环/API 契约/RAG 数值安全/ETL 防呆/话术库/案例记忆/承诺台账）
+  data/reply_templates.json    111 条历史回复模板（从真实语料挖掘）
+  data/curated_templates.json  12 条人工精修槽位模板（物流/色号/退款/价保等）
+  tests/               193 个测试（合规分级/护栏/接地/降级/行动闭环/API 契约/RAG 数值安全/ETL 防呆/话术库/案例记忆/承诺台账/接待雷达/候选路由/发送闭环）
 frontend/src/
   App.jsx              三栏工作台 + 看板切换（请求代际号防竞态）
   components/          SessionList / ChatWindow / PluginPanel / Dashboard
@@ -190,3 +212,7 @@ docs/                  深度调研与差异化战略 / 程序升级方案 / 五
 3. **响应时延**：完整分析依赖 LLM，约 8~20s；本地层 8ms 已先行渲染（渐进增强），非阻塞
 4. **风险识别**：仅凭文本的漏报均来自"运营侧信号"（工单加急等文本不可见因素），已由规则层跨表补齐
 5. **数据规模**：官方 138 会话用于评测；生产化需接入实时流与更大知识库
+6. **平台与 SLA（P0 演示口径）**：官方数据无平台字段，按 `session_id` 确定性映射淘宝/京东/抖音并标注
+   "演示映射"；SLA 倒计时以服务启动为锚点（演示时钟），回放评测用消息时间，二者不混用；生产接入时替换为真实平台事件
+7. **本地候选边界**：P0 仅覆盖文本场景（物流/退款/色号/价保/不良反应等高频类），
+   疑似反讽、缺关键槽位、高风险会路由云端或澄清；模板来自本店真实回复，仍需客服编辑后发送

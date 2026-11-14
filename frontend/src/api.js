@@ -41,6 +41,13 @@ async function post(path, body) {
 export const api = {
   health: () => get('/health'),
   sessions: () => get('/sessions'),
+  queue: (filter = 'all', limit = 50) =>
+    get(`/queue?filter=${encodeURIComponent(filter)}&limit=${limit}`),
+  sentMessages: (id) => get(`/sessions/${id}/sent-messages`),
+  suggestions: (id, uptoSeq) =>
+    get(`/sessions/${id}/suggestions${uptoSeq ? `?upto_seq=${uptoSeq}` : ''}`),
+  sendReply: (payload) => post('/actions/send-reply', payload),
+  routingMetrics: () => get('/metrics/routing'),
   messages: (id) => get(`/sessions/${id}/messages`),
   trajectory: (id) => get(`/sessions/${id}/trajectory`),
   analyze: (id, uptoSeq) =>

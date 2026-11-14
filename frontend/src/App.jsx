@@ -21,6 +21,7 @@ export default function App() {
   const [health, setHealth] = useState(null)
   const [showIntro, setShowIntro] = useState(false)
   const [toasts, setToasts] = useState([])
+  const [sentVersion, setSentVersion] = useState(0)   // 发送后刷新队列/状态
 
   const notify = useCallback((text, type = 'error') => {
     const id = Date.now() + Math.random()
@@ -62,9 +63,12 @@ export default function App() {
     setAnalysis(null)
     setReplaySeq(null)
     setView('workbench') // 从看板跳转时自动切回工作台
-    let msgs, traj
+    let msgs, traj, sug
     try {
-      [msgs, traj] = await Promise.all([api.messages(id), api.trajectory(id)])
+      [msgs, traj, sug] = await Promise.all([
+        api.messages(id), api.trajectory(id),
+        api.suggestions(id).catch(() => null),
+      ])
     } catch {
       notify('会话加载失败，请稍后重试')
       return
@@ -77,39 +81,53 @@ export default function App() {
     api.analyzeFast(id)
       .then(d => { if (gen === reqGen.current) setAnalysis(d) })
       .catch(() => {})
-    // LLM 精修层：异步补齐共情回复与摘要
-    api.analyze(id)
-      .then(d => { if (gen === reqGen.current) setAnalysis(d) })
-      .catch(() => { if (gen === reqGen.current) notify('AI 精修分析失败（本地层结果仍可用）') })
-      .finally(() => { if (gen === reqGen.current) setAnalyzing(false) })
+    // 只有路由判定为云端增强的会话才调用 LLM；本地可发/需澄清不浪费云调用
+    if (!sug || sug.route === 'cloud') {
+      api.analyze(id)
+        .then(d => { if (gen === reqGen.current) setAnalysis(d) })
+        .catch(() => { if (gen === reqGen.current) notify('AI 精修分析失败（本地层结果仍可用）') })
+        .finally(() => { if (gen === reqGen.current) setAnalyzing(false) })
+    } else {
+      setAnalyzing(false)
+    }
   }, [notify])
 
   const runAnalyze = useCallback((uptoSeq) => {
     if (!current) return
     const gen = ++reqGen.current
     setAnalyzing(true)
-    if (uptoSeq != null) {
-      // 回放：本地层立即出（毫秒级），LLM 精修防抖 500ms——
-      // 连续步进只发一次，避免每步都打一次 LLM 造成卡顿与 token 浪费
-      api.analyzeFast(current, uptoSeq)
-        .then(d => { if (gen === reqGen.current) setAnalysis(d) })
-        .catch(() => {})
-      clearTimeout(fullTimer.current)
-      fullTimer.current = setTimeout(() => {
-        api.analyze(current, uptoSeq)
+    const proceed = (sug) => {
+      const needCloud = !sug || sug.route === 'cloud'
+      if (uptoSeq != null) {
+        // 回放：本地层立即出（毫秒级），仅云端路由才防抖调用 LLM
+        api.analyzeFast(current, uptoSeq)
           .then(d => { if (gen === reqGen.current) setAnalysis(d) })
           .catch(() => {})
-          .finally(() => { if (gen === reqGen.current) setAnalyzing(false) })
-      }, 500)
-      return
+        if (!needCloud) { setAnalyzing(false); return }
+        clearTimeout(fullTimer.current)
+        fullTimer.current = setTimeout(() => {
+          api.analyze(current, uptoSeq)
+            .then(d => { if (gen === reqGen.current) setAnalysis(d) })
+            .catch(() => {})
+            .finally(() => { if (gen === reqGen.current) setAnalyzing(false) })
+        }, 500)
+        return
+      }
+      if (!needCloud) { setAnalyzing(false); return }
+      api.analyze(current, uptoSeq)
+        .then(d => { if (gen === reqGen.current) setAnalysis(d) })
+        .catch(() => notify('AI 分析失败，请稍后重试'))
+        .finally(() => { if (gen === reqGen.current) setAnalyzing(false) })
     }
-    api.analyze(current, uptoSeq)
-      .then(d => { if (gen === reqGen.current) setAnalysis(d) })
-      .catch(() => notify('AI 分析失败，请稍后重试'))
-      .finally(() => { if (gen === reqGen.current) setAnalyzing(false) })
+    api.suggestions(current, uptoSeq).then(proceed).catch(() => proceed(null))
   }, [current, notify])
 
   const visibleMessages = replaySeq == null ? messages : messages.filter(m => m.seq <= replaySeq)
+
+  const refreshSessions = useCallback(() => {
+    api.sessions().then(setSessions).catch(() => {})
+    setSentVersion(v => v + 1)
+  }, [])
 
   return (
     <div className="app">
@@ -160,12 +178,15 @@ export default function App() {
             session={sessions.find(s => s.session_id === current)}
             analysis={analysis}
             onLearned={() => setLearnVersion(v => v + 1)}
+            onSent={refreshSessions}
           />}
           {/* key 随会话/分析状态重置，避免"已提交"状态跨会话残留 */}
           <PluginPanel
             key={`${current || 'empty'}-${analysis ? 'a' : 'l'}`}
             trajectory={trajectory} analysis={analysis} analyzing={analyzing}
-            learnVersion={learnVersion} onOpenBot={setBotView} />
+            learnVersion={learnVersion} onOpenBot={setBotView}
+            sessions={sessions} onSelectSession={selectSession}
+            sentVersion={sentVersion} />
         </div>
       )}
     </div>

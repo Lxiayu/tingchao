@@ -9,7 +9,7 @@ from pathlib import Path
 
 from . import (actions, botlog, db, trajectory, config, vision, rehearsal, scene,
                sentiment, learning, handoff, emotion_forecast, workflow, phrases,
-               memory, promises)
+               memory, promises, workbench, suggestions)
 from .agent import pipeline
 from .llm import usage_stats, degraded, use_mock, avg_latency_ms
 
@@ -24,6 +24,7 @@ workflow.init_workflow_table()
 memory.init_memory_tables()
 phrases.init_phrase_tables()
 promises.init_commitment_table()
+workbench.init_workbench_tables()
 
 
 @app.get("/api/health")
@@ -455,6 +456,52 @@ def commitment_close(cid: int):
 @app.post("/api/commitments/{cid}/reopen")
 def commitment_reopen(cid: int):
     return promises.reopen_commitment(cid)
+
+
+# ─── 工作台：SLA 队列 / 本地候选 / 发送闭环 ─────────────────
+
+@app.get("/api/queue")
+def queue_list(filter: str = "all", limit: int = 50):
+    """SLA 接待队列：未回复优先，剩余时间升序，风险降序。"""
+    return workbench.queue(filter, limit)
+
+
+@app.get("/api/sessions/{session_id}/suggestions")
+def session_suggestions(session_id: str, upto_seq: int | None = None):
+    """本地候选素材（0 token）：Top-3 + 槽位 + 路由。"""
+    return suggestions.suggest(session_id, upto_seq)
+
+
+@app.get("/api/sessions/{session_id}/sent-messages")
+def session_sent_messages(session_id: str):
+    return {"items": workbench.list_sent(session_id)}
+
+
+@app.post("/api/actions/send-reply")
+def action_send_reply(body: dict = Body(...)):
+    """客服确认发送：写入 sent_messages、更新会话状态（不真实外发）。"""
+    session_id = str(body.get("session_id") or "")
+    text = str(body.get("text") or "").strip()
+    if not session_id or not text:
+        raise HTTPException(400, "session_id and text required")
+    if not db.query("SELECT 1 FROM sessions WHERE session_id=?", (session_id,)):
+        raise HTTPException(404, "session not found")
+    msg = workbench.record_sent(
+        session_id, text,
+        source=str(body.get("source") or ""),
+        template_id=str(body.get("template_id") or ""),
+        match_score=float(body.get("match_score") or 0),
+        latency_ms=float(body.get("latency_ms") or 0),
+        slots=body.get("slots") if isinstance(body.get("slots"), dict) else {},
+        ai_text=str(body.get("ai_text") or ""),
+        edited=bool(body.get("edited")),
+    )
+    return {"ok": True, "message": msg, "reply_status": "responded"}
+
+
+@app.get("/api/metrics/routing")
+def routing_metrics():
+    return suggestions.routing_metrics()
 
 
 # ─── 案例记忆（长期记忆）：已验证处置经验 ────────────────────

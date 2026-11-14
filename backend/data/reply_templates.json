@@ -1,0 +1,2333 @@
+[
+ {
+  "id": "T001",
+  "text": "后续有任何问题随时找测试客服哦，祝您使用愉快~",
+  "example_reply": "后续有任何问题随时找测试客服哦，祝您使用愉快~",
+  "scene_major": "产品咨询",
+  "scene_minor": "套装搭配推荐",
+  "intent": "咨询",
+  "stage": "收尾",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 26,
+  "example_sessions": [
+   "S00002",
+   "S00022",
+   "S00009"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T002",
+  "text": "感谢您的理解与支持，祝您生活愉快，么么哒~",
+  "example_reply": "感谢您的理解与支持，祝您生活愉快，么么哒~",
+  "scene_major": "物流异常",
+  "scene_minor": "显示签收未收到",
+  "intent": "其他",
+  "stage": "收尾",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 21,
+  "example_sessions": [
+   "S00012",
+   "S00019",
+   "S00051"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T003",
+  "text": "好的亲，马上为您查询，请稍等1-2分钟哦~",
+  "example_reply": "好的亲，马上为您查询，请稍等1-2分钟哦~",
+  "scene_major": "补发换货",
+  "scene_minor": "漏发赠品",
+  "intent": "其他",
+  "stage": "通用",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 20,
+  "example_sessions": [
+   "S00006",
+   "S00007",
+   "S00033"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T004",
+  "text": "好的亲，还有其他可以帮您的吗？祝您生活愉快~",
+  "example_reply": "好的亲，还有其他可以帮您的吗？祝您生活愉快~",
+  "scene_major": "订单服务",
+  "scene_minor": "预售尾款咨询",
+  "intent": "查询",
+  "stage": "收尾",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 20,
+  "example_sessions": [
+   "S00017",
+   "S00018",
+   "S00020"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T005",
+  "text": "您好，我是测试客服，请问有什么可以帮您？",
+  "example_reply": "您好，我是测试客服，请问有什么可以帮您？",
+  "scene_major": "产品咨询",
+  "scene_minor": "色号选择",
+  "intent": "咨询",
+  "stage": "通用",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 17,
+  "example_sessions": [
+   "S00002",
+   "S00019",
+   "S00022"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T006",
+  "text": "亲稍等哦，正在为您查询中~",
+  "example_reply": "亲稍等哦，正在为您查询中~",
+  "scene_major": "订单服务",
+  "scene_minor": "退款进度查询",
+  "intent": "查询",
+  "stage": "通用",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 15,
+  "example_sessions": [
+   "S00014",
+   "S00045",
+   "S00046"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T007",
+  "text": "收到，这边立刻为您核实，稍等一下下~",
+  "example_reply": "收到，这边立刻为您核实，稍等一下下~",
+  "scene_major": "订单服务",
+  "scene_minor": "保价申请被拒",
+  "intent": "查询",
+  "stage": "核实",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 11,
+  "example_sessions": [
+   "S00003",
+   "S00005",
+   "S00023"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T008",
+  "text": "亲您好，欢迎光临测试官方旗舰店，我是客服测试客服，很高兴为您服务~",
+  "example_reply": "亲您好，欢迎光临测试官方旗舰店，我是客服测试客服，很高兴为您服务~",
+  "scene_major": "产品咨询",
+  "scene_minor": "优惠与赠品咨询",
+  "intent": "咨询",
+  "stage": "通用",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 10,
+  "example_sessions": [
+   "S00025",
+   "S00099",
+   "S00062"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T009",
+  "text": "已为您创建补发工单，48小时内发出，发货后单号同步给您，这次仓库会重点核对的，请您放心~",
+  "example_reply": "已为您创建补发工单，48小时内发出，发货后单号同步给您，这次仓库会重点核对的，请您放心~",
+  "scene_major": "补发换货",
+  "scene_minor": "漏发赠品",
+  "intent": "补发换货",
+  "stage": "方案",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [
+   "48小时"
+  ],
+  "source": "history",
+  "source_count": 7,
+  "example_sessions": [
+   "S00007",
+   "S00020",
+   "S00090"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T010",
+  "text": "亲亲您好呀~这里是测试官方旗舰店，有什么可以帮到您呢？",
+  "example_reply": "亲亲您好呀~这里是测试官方旗舰店，有什么可以帮到您呢？",
+  "scene_major": "订单服务",
+  "scene_minor": "预售尾款咨询",
+  "intent": "查询",
+  "stage": "通用",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 7,
+  "example_sessions": [
+   "S00012",
+   "S00226",
+   "S00303"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T011",
+  "text": "非常抱歉亲！麻烦您拍一下收到商品的底标色号照片，测试客服马上为您核实处理~",
+  "example_reply": "非常抱歉亲！麻烦您拍一下收到商品的底标色号照片，测试客服马上为您核实处理~",
+  "scene_major": "补发换货",
+  "scene_minor": "错发色号",
+  "intent": "其他",
+  "stage": "核实",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 5,
+  "example_sessions": [
+   "S00004",
+   "S00018",
+   "S00039"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T012",
+  "text": "确认是仓库发错色号了，实在抱歉！给您两个方案：①直接换货，先给您发{色号}枫叶红，收到后把错发的寄回（运费我们承担）；②如果您愿意留下{色号}赤茶红，补偿您30元。您选哪个？",
+  "example_reply": "确认是仓库发错色号了，实在抱歉！给您两个方案：①直接换货，先给您发#05枫叶红，收到后把错发的寄回（运费我们承担）；②如果您愿意留下#01赤茶红，补偿您30元。您选哪个？",
+  "scene_major": "补发换货",
+  "scene_minor": "错发色号",
+  "intent": "补发换货",
+  "stage": "方案",
+  "required_slots": [
+   "色号"
+  ],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 5,
+  "example_sessions": [
+   "S00004",
+   "S00039",
+   "S00018"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T013",
+  "text": "好的亲，换货工单已创建，今天为您发出{色号}赤茶红，包裹里附退货面单，您把{色号}枫叶红原样放进去交给快递员就行，全程不用您花一分钱~",
+  "example_reply": "好的亲，换货工单已创建，今天为您发出#01赤茶红，包裹里附退货面单，您把#05枫叶红原样放进去交给快递员就行，全程不用您花一分钱~",
+  "scene_major": "补发换货",
+  "scene_minor": "错发色号",
+  "intent": "补发换货",
+  "stage": "方案",
+  "required_slots": [
+   "色号"
+  ],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 5,
+  "example_sessions": [
+   "S00004",
+   "S00039",
+   "S00018"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T014",
+  "text": "亲先别慌，测试客服帮您登记核实。请先立即停用产品，用清水洁面，暂时不要叠加其他护肤品哦。方便说下您用后多久出现不适的吗？",
+  "example_reply": "亲先别慌，测试客服帮您登记核实。请先立即停用产品，用清水洁面，暂时不要叠加其他护肤品哦。方便说下您用后多久出现不适的吗？",
+  "scene_major": "不良反应",
+  "scene_minor": "泛红刺痒",
+  "intent": "不良反应",
+  "stage": "核实",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 4,
+  "example_sessions": [
+   "S00010",
+   "S00058",
+   "S00079"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T015",
+  "text": "了解~再确认几个信息哈：您的年龄和肤质？使用前皮肤状态如何？最近一周有没有用新的其他产品或做医美项目？",
+  "example_reply": "了解~再确认几个信息哈：您的年龄和肤质？使用前皮肤状态如何？最近一周有没有用新的其他产品或做医美项目？",
+  "scene_major": "不良反应",
+  "scene_minor": "泛红刺痒",
+  "intent": "不良反应",
+  "stage": "通用",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 4,
+  "example_sessions": [
+   "S00010",
+   "S00058",
+   "S00079"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T016",
+  "text": "收到亲。目前建议：停用+温和清洁+做好保湿，一般轻度敏感2-3天可自行缓解；若持续加重或范围扩大请及时就医。这边已为您登记不良反应记录单，专员会在24小时内回访跟进~",
+  "example_reply": "收到亲。目前建议：停用+温和清洁+做好保湿，一般轻度敏感2-3天可自行缓解；若持续加重或范围扩大请及时就医。这边已为您登记不良反应记录单，专员会在24小时内回访跟进~",
+  "scene_major": "不良反应",
+  "scene_minor": "泛红刺痒",
+  "intent": "不良反应",
+  "stage": "承诺",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 4,
+  "example_sessions": [
+   "S00010",
+   "S00058",
+   "S00079"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T017",
+  "text": "建议皮肤完全恢复后先做耳后测试，若仍不适就不要继续使用了~商品可以走\"使用不适\"退货退款，运费我们承担，稍后专员回访时一并为您办理",
+  "example_reply": "建议皮肤完全恢复后先做耳后测试，若仍不适就不要继续使用了~商品可以走\"使用不适\"退货退款，运费我们承担，稍后专员回访时一并为您办理",
+  "scene_major": "不良反应",
+  "scene_minor": "泛红刺痒",
+  "intent": "退款",
+  "stage": "方案",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 4,
+  "example_sessions": [
+   "S00010",
+   "S00058",
+   "S00079"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T018",
+  "text": "嗯嗯，祝您皮肤快快恢复，有任何变化随时联系测试客服~",
+  "example_reply": "嗯嗯，祝您皮肤快快恢复，有任何变化随时联系测试客服~",
+  "scene_major": "不良反应",
+  "scene_minor": "泛红刺痒",
+  "intent": "不良反应",
+  "stage": "收尾",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 4,
+  "example_sessions": [
+   "S00010",
+   "S00058",
+   "S00079"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T019",
+  "text": "亲您先别急，查到您的订单在15天价保期内，且本次为店铺自主降价，符合价保条件！可以给您补差的~",
+  "example_reply": "亲您先别急，查到您的订单在15天价保期内，且本次为店铺自主降价，符合价保条件！可以给您补差的~",
+  "scene_major": "退款打款",
+  "scene_minor": "大促价保补差",
+  "intent": "其他",
+  "stage": "通用",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [
+   "15天",
+   "价保"
+  ],
+  "source": "history",
+  "source_count": 4,
+  "example_sessions": [
+   "S00053",
+   "S00055",
+   "S00071"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T020",
+  "text": "因订单已确认收货，系统无法原路退差价，这边走线下支付宝打款40元给您，麻烦提供支付宝实名和账号~",
+  "example_reply": "因订单已确认收货，系统无法原路退差价，这边走线下支付宝打款40元给您，麻烦提供支付宝实名和账号~",
+  "scene_major": "退款打款",
+  "scene_minor": "大促价保补差",
+  "intent": "其他",
+  "stage": "核实",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 4,
+  "example_sessions": [
+   "S00053",
+   "S00055",
+   "S00071"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T021",
+  "text": "收到，打款申请已提交审核，1-3个工作日到账，请留意支付宝到账通知哦~",
+  "example_reply": "收到，打款申请已提交审核，1-3个工作日到账，请留意支付宝到账通知哦~",
+  "scene_major": "退款打款",
+  "scene_minor": "大促价保补差",
+  "intent": "退款",
+  "stage": "方案",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 4,
+  "example_sessions": [
+   "S00053",
+   "S00055",
+   "S00071"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T022",
+  "text": "亲亲抱歉！麻烦拍下破损部位的照片发给测试客服，为您核实换货哈~",
+  "example_reply": "亲亲抱歉！麻烦拍下破损部位的照片发给测试客服，为您核实换货哈~",
+  "scene_major": "补发换货",
+  "scene_minor": "破损换货",
+  "intent": "补发换货",
+  "stage": "核实",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00001",
+   "S00137",
+   "S00203"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T023",
+  "text": "收到亲，确认属包装破损，为您登记换货：先给您发全新的，收到后用包裹里的面单把坏的寄回就好，运费我们出~",
+  "example_reply": "收到亲，确认属包装破损，为您登记换货：先给您发全新的，收到后用包裹里的面单把坏的寄回就好，运费我们出~",
+  "scene_major": "补发换货",
+  "scene_minor": "破损换货",
+  "intent": "补发换货",
+  "stage": "方案",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00001",
+   "S00137",
+   "S00203"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T024",
+  "text": "换货单已创建，48小时内发出，给您带来不便啦~",
+  "example_reply": "换货单已创建，48小时内发出，给您带来不便啦~",
+  "scene_major": "补发换货",
+  "scene_minor": "破损换货",
+  "intent": "补发换货",
+  "stage": "方案",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [
+   "48小时"
+  ],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00001",
+   "S00137",
+   "S00203"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T025",
+  "text": "套装随赠测试丝绒唇釉小样1.2g哦~支持七天无理由，不合适可整套退回；也有入门体验组，价格更友好，我发链接您看看~",
+  "example_reply": "套装随赠测试丝绒唇釉小样1.2g哦~支持七天无理由，不合适可整套退回；也有入门体验组，价格更友好，我发链接您看看~",
+  "scene_major": "产品咨询",
+  "scene_minor": "套装搭配推荐",
+  "intent": "咨询",
+  "stage": "通用",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [
+   "无理由"
+  ],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00002",
+   "S00036",
+   "S00080"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T026",
+  "text": "非常理解您的心情亲，规则是平台统一的，欣欣也没有权限突破呢。这边给您申请一张50元无门槛券作为补偿，您看可以吗？",
+  "example_reply": "非常理解您的心情亲，规则是平台统一的，欣欣也没有权限突破呢。这边给您申请一张50元无门槛券作为补偿，您看可以吗？",
+  "scene_major": "订单服务",
+  "scene_minor": "保价申请被拒",
+  "intent": "查询",
+  "stage": "通用",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00003",
+   "S00042",
+   "S00060"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T027",
+  "text": "券已发放到您的账户~真的非常抱歉，感谢您的理解，后续大促前可以先来问欣欣，帮您把握最优价~",
+  "example_reply": "券已发放到您的账户~真的非常抱歉，感谢您的理解，后续大促前可以先来问欣欣，帮您把握最优价~",
+  "scene_major": "订单服务",
+  "scene_minor": "保价申请被拒",
+  "intent": "查询",
+  "stage": "收尾",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00003",
+   "S00042",
+   "S00060"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T028",
+  "text": "收到亲~已提交财务核实，若3个工作日内仍未到账，我们走线下打款直接补给您，绝不让您钱货两空呀~",
+  "example_reply": "收到亲~已提交财务核实，若3个工作日内仍未到账，我们走线下打款直接补给您，绝不让您钱货两空呀~",
+  "scene_major": "订单服务",
+  "scene_minor": "退款迟迟不到账",
+  "intent": "退款",
+  "stage": "核实",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00005",
+   "S00032",
+   "S00048"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T029",
+  "text": "收到亲，已登记少件工单，仓库正在复核出库录像，24小时内给您结果；若确认漏发，立即补发缺少商品~",
+  "example_reply": "收到亲，已登记少件工单，仓库正在复核出库录像，24小时内给您结果；若确认漏发，立即补发缺少商品~",
+  "scene_major": "物流异常",
+  "scene_minor": "包裹少件",
+  "intent": "补发换货",
+  "stage": "方案",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00006",
+   "S00023",
+   "S00033"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T030",
+  "text": "亲亲，仓库已核实为分拣遗漏，非常抱歉！缺少的洗发水今天加急补发，顺丰到付…不对，是顺丰包邮直发您家哦~",
+  "example_reply": "亲亲，仓库已核实为分拣遗漏，非常抱歉！缺少的洗发水今天加急补发，顺丰到付…不对，是顺丰包邮直发您家哦~",
+  "scene_major": "物流异常",
+  "scene_minor": "包裹少件",
+  "intent": "补发换货",
+  "stage": "核实",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00006",
+   "S00023",
+   "S00033"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T031",
+  "text": "亲您先别着急，测试客服马上为您核实签收信息，请稍等哈哈~",
+  "example_reply": "亲您先别着急，测试客服马上为您核实签收信息，请稍等哈哈~",
+  "scene_major": "物流异常",
+  "scene_minor": "显示签收未收到",
+  "intent": "物流",
+  "stage": "核实",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00009",
+   "S00051",
+   "S00075"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T032",
+  "text": "查到派件员登记的是放在厦门市的丰巢柜，这边已联系{快递公司}网点调取派送记录和监控，同时为您登记了丢件工单。您放心，若确认丢失，我们全额补发或退款，绝不让您承担损失~",
+  "example_reply": "查到派件员登记的是放在厦门市的丰巢柜，这边已联系申通快递网点调取派送记录和监控，同时为您登记了丢件工单。您放心，若确认丢失，我们全额补发或退款，绝不让您承担损失~",
+  "scene_major": "物流异常",
+  "scene_minor": "显示签收未收到",
+  "intent": "退款",
+  "stage": "方案",
+  "required_slots": [],
+  "optional_slots": [
+   "快递公司"
+  ],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00009",
+   "S00051",
+   "S00075"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T033",
+  "text": "理解您的心情亲，实在抱歉给您添堵了。网点2小时内会给回复，无论找没找到，今天下班前一定给您明确方案~",
+  "example_reply": "理解您的心情亲，实在抱歉给您添堵了。网点2小时内会给回复，无论找没找到，今天下班前一定给您明确方案~",
+  "scene_major": "物流异常",
+  "scene_minor": "显示签收未收到",
+  "intent": "其他",
+  "stage": "承诺",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00009",
+   "S00051",
+   "S00075"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T034",
+  "text": "亲，网点刚回复：包裹被误放到隔壁单元快递架了，已安排派件员重新送到您手上，预计1小时内送达，实在抱歉！补偿您一张20元无门槛券哦亲~",
+  "example_reply": "亲，网点刚回复：包裹被误放到隔壁单元快递架了，已安排派件员重新送到您手上，预计1小时内送达，实在抱歉！补偿您一张20元无门槛券哦亲~",
+  "scene_major": "物流异常",
+  "scene_minor": "显示签收未收到",
+  "intent": "物流",
+  "stage": "承诺",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00009",
+   "S00051",
+   "S00075"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T035",
+  "text": "亲亲实在抱歉！让您受惊了，碎瓶请千万小心不要划伤手！麻烦您拍几张商品和外箱的照片发给欣欣，马上为您处理哈~",
+  "example_reply": "亲亲实在抱歉！让您受惊了，碎瓶请千万小心不要划伤手！麻烦您拍几张商品和外箱的照片发给欣欣，马上为您处理哈~",
+  "scene_major": "物流异常",
+  "scene_minor": "包裹破损",
+  "intent": "其他",
+  "stage": "核实",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00011",
+   "S00050",
+   "S00108"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T036",
+  "text": "收到照片了亲，确认是运输破损，实在抱歉！这边直接给您原地址补发一件全新的面霜，破损的不用寄回，您处理掉就好，注意安全哈~",
+  "example_reply": "收到照片了亲，确认是运输破损，实在抱歉！这边直接给您原地址补发一件全新的面霜，破损的不用寄回，您处理掉就好，注意安全哈~",
+  "scene_major": "物流异常",
+  "scene_minor": "包裹破损",
+  "intent": "补发换货",
+  "stage": "核实",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00011",
+   "S00050",
+   "S00108"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T037",
+  "text": "今天就给您用顺丰发出哦，预计后天送达，单号出来第一时间发您~再送您一份测试舒缓面霜中样15ml压压惊~",
+  "example_reply": "今天就给您用顺丰发出哦，预计后天送达，单号出来第一时间发您~再送您一份测试舒缓面霜中样15ml压压惊~",
+  "scene_major": "物流异常",
+  "scene_minor": "包裹破损",
+  "intent": "其他",
+  "stage": "承诺",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00011",
+   "S00050",
+   "S00108"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T038",
+  "text": "亲，预售定金支付后不支持单独退哦，若确实不需要，可以付完尾款后申请整单退款，届时定金+尾款一起退给您哦~",
+  "example_reply": "亲，预售定金支付后不支持单独退哦，若确实不需要，可以付完尾款后申请整单退款，届时定金+尾款一起退给您哦~",
+  "scene_major": "订单服务",
+  "scene_minor": "预售尾款咨询",
+  "intent": "退款",
+  "stage": "方案",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00012",
+   "S00017",
+   "S00066"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T039",
+  "text": "亲亲，非常抱歉！您的情况我们高度重视，请先遵医嘱治疗。方便的话请把门诊病历和医生诊断拍照发给岚岚，马上为您上报专项处理",
+  "example_reply": "亲亲，非常抱歉！您的情况我们高度重视，请先遵医嘱治疗。方便的话请把门诊病历和医生诊断拍照发给岚岚，马上为您上报专项处理",
+  "scene_major": "不良反应",
+  "scene_minor": "过敏就医",
+  "intent": "不良反应",
+  "stage": "核实",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00015",
+   "S00154",
+   "S00268"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T040",
+  "text": "收到资料，已为您建立不良反应专项工单并升级处理。方案：①商品全额退款；②凭医疗票据报销本次门诊费用；③专员24小时内电话回访跟进恢复情况。您看可以吗？",
+  "example_reply": "收到资料，已为您建立不良反应专项工单并升级处理。方案：①商品全额退款；②凭医疗票据报销本次门诊费用；③专员24小时内电话回访跟进恢复情况。您看可以吗？",
+  "scene_major": "不良反应",
+  "scene_minor": "过敏就医",
+  "intent": "退款",
+  "stage": "方案",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00015",
+   "S00154",
+   "S00268"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T041",
+  "text": "好的亲，请提供支付宝账号用于医疗费打款，退款走原路退回。也麻烦告知医生开的用药，方便回访时跟进~",
+  "example_reply": "好的亲，请提供支付宝账号用于医疗费打款，退款走原路退回。也麻烦告知医生开的用药，方便回访时跟进~",
+  "scene_major": "不良反应",
+  "scene_minor": "过敏就医",
+  "intent": "退款",
+  "stage": "核实",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00015",
+   "S00154",
+   "S00268"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T042",
+  "text": "都登记好了亲，打款1-3个工作日内到账。祝您早日康复，专员明天上午会致电回访，请留意接听~",
+  "example_reply": "都登记好了亲，打款1-3个工作日内到账。祝您早日康复，专员明天上午会致电回访，请留意接听~",
+  "scene_major": "不良反应",
+  "scene_minor": "过敏就医",
+  "intent": "退款",
+  "stage": "方案",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00015",
+   "S00154",
+   "S00268"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T043",
+  "text": "亲，换季泛红属于敏感状态，咱家洁面泡沫主打舒缓修护，很适合您这种情况哦~建议先在耳后试用观察24小时更安心呢",
+  "example_reply": "亲，换季泛红属于敏感状态，咱家洁面泡沫主打舒缓修护，很适合您这种情况哦~建议先在耳后试用观察24小时更安心呢",
+  "scene_major": "产品咨询",
+  "scene_minor": "成分与肤质适配",
+  "intent": "咨询",
+  "stage": "承诺",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00022",
+   "S00073",
+   "S00083"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T044",
+  "text": "亲亲您先别急，这边非常重视~麻烦您先别丢弃外箱和快递面单，拍一下外箱六面、面单和内件的照片给薇薇核实好吗？",
+  "example_reply": "亲亲您先别急，这边非常重视~麻烦您先别丢弃外箱和快递面单，拍一下外箱六面、面单和内件的照片给薇薇核实好吗？",
+  "scene_major": "售后退货",
+  "scene_minor": "仅退款疑似异常",
+  "intent": "物流",
+  "stage": "核实",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00024",
+   "S00040",
+   "S00059"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T045",
+  "text": "理解您的心情亲~按流程空包裹需要核实出库称重记录和物流揽收重量，这边已提交核实工单，有结果第一时间联系您，请您配合提供下照片哦~",
+  "example_reply": "理解您的心情亲~按流程空包裹需要核实出库称重记录和物流揽收重量，这边已提交核实工单，有结果第一时间联系您，请您配合提供下照片哦~",
+  "scene_major": "售后退货",
+  "scene_minor": "仅退款疑似异常",
+  "intent": "物流",
+  "stage": "核实",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00024",
+   "S00040",
+   "S00059"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T046",
+  "text": "亲平台申请我们也会如实举证的哦~若核实确为漏发，一定第一时间给您补发或退款，绝不让您吃亏；若记录显示正常出库，也请您理解我们需按规处理~",
+  "example_reply": "亲平台申请我们也会如实举证的哦~若核实确为漏发，一定第一时间给您补发或退款，绝不让您吃亏；若记录显示正常出库，也请您理解我们需按规处理~",
+  "scene_major": "售后退货",
+  "scene_minor": "仅退款疑似异常",
+  "intent": "退款",
+  "stage": "核实",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00024",
+   "S00040",
+   "S00059"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T047",
+  "text": "可以的亲，未拆封支持七天无理由退货哦~您在订单页申请退货退款，选\"不想要了\"，系统通过后把退货单号填进去就行~",
+  "example_reply": "可以的亲，未拆封支持七天无理由退货哦~您在订单页申请退货退款，选\"不想要了\"，系统通过后把退货单号填进去就行~",
+  "scene_major": "售后退货",
+  "scene_minor": "七天无理由退货",
+  "intent": "退款",
+  "stage": "方案",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [
+   "无理由"
+  ],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00026",
+   "S00162",
+   "S00161"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T048",
+  "text": "七天无理由的情况运费是买家承担哦亲，如果您有运费险，平台会自动理赔大部分运费的~",
+  "example_reply": "七天无理由的情况运费是买家承担哦亲，如果您有运费险，平台会自动理赔大部分运费的~",
+  "scene_major": "售后退货",
+  "scene_minor": "七天无理由退货",
+  "intent": "其他",
+  "stage": "通用",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [
+   "无理由"
+  ],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00026",
+   "S00161",
+   "S00162"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T049",
+  "text": "是的亲，寄到系统展示的退货地址就好，仓库签收验收无误后1-3天退款到账~",
+  "example_reply": "是的亲，寄到系统展示的退货地址就好，仓库签收验收无误后1-3天退款到账~",
+  "scene_major": "售后退货",
+  "scene_minor": "七天无理由退货",
+  "intent": "退款",
+  "stage": "方案",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00026",
+   "S00161",
+   "S00162"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T050",
+  "text": "亲亲别急，先把正确的收货地址发给测试客服，这边马上联系{快递公司}申请拦截改址~",
+  "example_reply": "亲亲别急，先把正确的收货地址发给测试客服，这边马上联系申通快递申请拦截改址~",
+  "scene_major": "物流异常",
+  "scene_minor": "拦截改址",
+  "intent": "物流",
+  "stage": "通用",
+  "required_slots": [],
+  "optional_slots": [
+   "快递公司"
+  ],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00028",
+   "S00088",
+   "S00107"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T051",
+  "text": "收到亲，已提交拦截改址申请，{快递公司}一般2-4小时反馈结果，改址成功会短信通知您，请留意~",
+  "example_reply": "收到亲，已提交拦截改址申请，申通快递一般2-4小时反馈结果，改址成功会短信通知您，请留意~",
+  "scene_major": "物流异常",
+  "scene_minor": "拦截改址",
+  "intent": "物流",
+  "stage": "承诺",
+  "required_slots": [],
+  "optional_slots": [
+   "快递公司"
+  ],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00028",
+   "S00088",
+   "S00107"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T052",
+  "text": "亲亲，快递公司已反馈拦截成功，包裹将转寄新地址，预计晚1-2天送达，请您留意物流更新哦~",
+  "example_reply": "亲亲，快递公司已反馈拦截成功，包裹将转寄新地址，预计晚1-2天送达，请您留意物流更新哦~",
+  "scene_major": "物流异常",
+  "scene_minor": "拦截改址",
+  "intent": "物流",
+  "stage": "通用",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00028",
+   "S00107",
+   "S00088"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T053",
+  "text": "给您添麻烦了~提供下支付宝实名和账号，登记后1-3个工作日到账~",
+  "example_reply": "给您添麻烦了~提供下支付宝实名和账号，登记后1-3个工作日到账~",
+  "scene_major": "退款打款",
+  "scene_minor": "退款金额少退补打",
+  "intent": "退款",
+  "stage": "核实",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00029",
+   "S00336",
+   "S00200"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T054",
+  "text": "已登记提交，到账请留意支付宝通知，这边也会跟进到账情况的~",
+  "example_reply": "已登记提交，到账请留意支付宝通知，这边也会跟进到账情况的~",
+  "scene_major": "退款打款",
+  "scene_minor": "退款金额少退补打",
+  "intent": "退款",
+  "stage": "通用",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00029",
+   "S00200",
+   "S00336"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T055",
+  "text": "亲亲收到您的截图啦~核实到昨晚直播确有该福利，是发货时赠品未关联上，实在抱歉！这边给您登记补发测试舒缓面霜中样15ml，48小时内发出哦哈~",
+  "example_reply": "亲亲收到您的截图啦~核实到昨晚直播确有该福利，是发货时赠品未关联上，实在抱歉！这边给您登记补发测试舒缓面霜中样15ml，48小时内发出哦哈~",
+  "scene_major": "订单服务",
+  "scene_minor": "直播间承诺纠纷",
+  "intent": "补发换货",
+  "stage": "核实",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [
+   "48小时"
+  ],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00034",
+   "S00097",
+   "S00103"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T056",
+  "text": "已为您加急登记补发工单，单号出来同步给您~给您带来不便非常抱歉，感谢理解~",
+  "example_reply": "已为您加急登记补发工单，单号出来同步给您~给您带来不便非常抱歉，感谢理解~",
+  "scene_major": "订单服务",
+  "scene_minor": "直播间承诺纠纷",
+  "intent": "补发换货",
+  "stage": "方案",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00034",
+   "S00097",
+   "S00103"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T057",
+  "text": "已登记提交打款申请，预计1-3个工作日到账，到账会有支付宝通知，请您留意~",
+  "example_reply": "已登记提交打款申请，预计1-3个工作日到账，到账会有支付宝通知，请您留意~",
+  "scene_major": "退款打款",
+  "scene_minor": "退货运费报销",
+  "intent": "退款",
+  "stage": "方案",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00038",
+   "S00046",
+   "S00072"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T058",
+  "text": "刚看到财务已批，今天就会打款哦亲~抱歉让您久等了，感谢理解~",
+  "example_reply": "刚看到财务已批，今天就会打款哦亲~抱歉让您久等了，感谢理解~",
+  "scene_major": "退款打款",
+  "scene_minor": "退货运费报销",
+  "intent": "其他",
+  "stage": "方案",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00038",
+   "S00046",
+   "S00072"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T059",
+  "text": "收到亲，已为您加急标记，感谢您的耐心等待，发出后物流单号会同步给您哦哦亲~",
+  "example_reply": "收到亲，已为您加急标记，感谢您的耐心等待，发出后物流单号会同步给您哦哦亲~",
+  "scene_major": "物流服务",
+  "scene_minor": "催发货",
+  "intent": "物流",
+  "stage": "通用",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00043",
+   "S00062",
+   "S00099"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T060",
+  "text": "非常抱歉亲，已为您登记加急工单并同步快递公司排查，若48小时内无走件更新，我们直接给您安排原地址补发，不让您白等~",
+  "example_reply": "非常抱歉亲，已为您登记加急工单并同步快递公司排查，若48小时内无走件更新，我们直接给您安排原地址补发，不让您白等~",
+  "scene_major": "物流异常",
+  "scene_minor": "物流停滞疑似丢件",
+  "intent": "补发换货",
+  "stage": "方案",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [
+   "48小时"
+  ],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00044",
+   "S00093",
+   "S00063"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T061",
+  "text": "放心亲，工单已加急，有结果第一时间联系您；若补发会用顺丰给您发出，2天内就能到~",
+  "example_reply": "放心亲，工单已加急，有结果第一时间联系您；若补发会用顺丰给您发出，2天内就能到~",
+  "scene_major": "物流异常",
+  "scene_minor": "物流停滞疑似丢件",
+  "intent": "补发换货",
+  "stage": "方案",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00044",
+   "S00063",
+   "S00093"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T062",
+  "text": "亲实在抱歉！您先消消气，麻烦拍一下外箱面单、内件和填充物的照片，薇薇立刻联系仓库核查出库记录~",
+  "example_reply": "亲实在抱歉！您先消消气，麻烦拍一下外箱面单、内件和填充物的照片，薇薇立刻联系仓库核查出库记录~",
+  "scene_major": "补发换货",
+  "scene_minor": "少发正装",
+  "intent": "其他",
+  "stage": "核实",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00064",
+   "S00065",
+   "S00087"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T063",
+  "text": "收到亲，已为您登记加急工单。仓库复核出库视频确认面霜漏装，真的非常抱歉！马上为您补发，今天顺丰发出，并附赠测试发膜体验装30ml一份向您赔罪~",
+  "example_reply": "收到亲，已为您登记加急工单。仓库复核出库视频确认面霜漏装，真的非常抱歉！马上为您补发，今天顺丰发出，并附赠测试发膜体验装30ml一份向您赔罪~",
+  "scene_major": "补发换货",
+  "scene_minor": "少发正装",
+  "intent": "补发换货",
+  "stage": "方案",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00064",
+   "S00065",
+   "S00087"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T064",
+  "text": "一定一定，仓库那边我们也会内部追责改进的。补发单号稍后发您，请留意查收，实在抱歉给您带来不好的体验~",
+  "example_reply": "一定一定，仓库那边我们也会内部追责改进的。补发单号稍后发您，请留意查收，实在抱歉给您带来不好的体验~",
+  "scene_major": "补发换货",
+  "scene_minor": "少发正装",
+  "intent": "补发换货",
+  "stage": "方案",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00064",
+   "S00065",
+   "S00087"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T065",
+  "text": "亲亲，先关心下您的皮肤状况：现在还有不适感吗？建议先停用观察哦~",
+  "example_reply": "亲亲，先关心下您的皮肤状况：现在还有不适感吗？建议先停用观察哦~",
+  "scene_major": "售后退货",
+  "scene_minor": "使用不适退货",
+  "intent": "其他",
+  "stage": "通用",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00068",
+   "S00232",
+   "S00285"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T066",
+  "text": "好的亲，虽然商品已开封，考虑到是使用不适，咱家支持退货的~您申请退货退款选\"与商品描述不符-使用后不适\"，剩余商品寄回即可，运费我们承担~",
+  "example_reply": "好的亲，虽然商品已开封，考虑到是使用不适，咱家支持退货的~您申请退货退款选\"与商品描述不符-使用后不适\"，剩余商品寄回即可，运费我们承担~",
+  "scene_major": "售后退货",
+  "scene_minor": "使用不适退货",
+  "intent": "退款",
+  "stage": "方案",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00068",
+   "S00232",
+   "S00285"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T067",
+  "text": "已为您秒审通过~仓库收到验收后1-3个工作日退款，感谢理解，也欢迎以后再来试试其他款哈~",
+  "example_reply": "已为您秒审通过~仓库收到验收后1-3个工作日退款，感谢理解，也欢迎以后再来试试其他款哈~",
+  "scene_major": "售后退货",
+  "scene_minor": "使用不适退货",
+  "intent": "退款",
+  "stage": "方案",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00068",
+   "S00232",
+   "S00285"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T068",
+  "text": "亲亲抱歉给您带来困扰~每个人肤质耐受不同，部分肤质对封闭性成分会有闷痘反应。请先停用观察，这边给您登记反馈单核实~",
+  "example_reply": "亲亲抱歉给您带来困扰~每个人肤质耐受不同，部分肤质对封闭性成分会有闷痘反应。请先停用观察，这边给您登记反馈单核实~",
+  "scene_major": "不良反应",
+  "scene_minor": "闷痘爆痘",
+  "intent": "不良反应",
+  "stage": "核实",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00070",
+   "S00089",
+   "S00098"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T069",
+  "text": "理解亲的心情~麻烦确认：您的肤质类型？痘痘出现前用了多久？目前停用后有好转吗？",
+  "example_reply": "理解亲的心情~麻烦确认：您的肤质类型？痘痘出现前用了多久？目前停用后有好转吗？",
+  "scene_major": "不良反应",
+  "scene_minor": "闷痘爆痘",
+  "intent": "不良反应",
+  "stage": "通用",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00070",
+   "S00089",
+   "S00098"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T070",
+  "text": "收到，已登记不良反应记录。停用后无新增说明大概率是产品不适配您的肤质~剩余商品支持退货退款，这就为您发起，运费我们承担~",
+  "example_reply": "收到，已登记不良反应记录。停用后无新增说明大概率是产品不适配您的肤质~剩余商品支持退货退款，这就为您发起，运费我们承担~",
+  "scene_major": "不良反应",
+  "scene_minor": "闷痘爆痘",
+  "intent": "退款",
+  "stage": "方案",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00070",
+   "S00089",
+   "S00098"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T071",
+  "text": "已为您提交，仓库签收后当天退款。给您带来不好的体验真的很抱歉，赠您一张体验装兑换券，下次可以先试小样再入正装~",
+  "example_reply": "已为您提交，仓库签收后当天退款。给您带来不好的体验真的很抱歉，赠您一张体验装兑换券，下次可以先试小样再入正装~",
+  "scene_major": "不良反应",
+  "scene_minor": "闷痘爆痘",
+  "intent": "退款",
+  "stage": "方案",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00070",
+   "S00089",
+   "S00098"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T072",
+  "text": "亲请放心，官方旗舰店所有商品与专柜同源，绝无假货。不同批次间原料存在合理差异~您可以刮开防伪码验证，也可以把批次号发我帮您查~",
+  "example_reply": "亲请放心，官方旗舰店所有商品与专柜同源，绝无假货。不同批次间原料存在合理差异~您可以刮开防伪码验证，也可以把批次号发我帮您查~",
+  "scene_major": "售后退货",
+  "scene_minor": "质疑正品退货",
+  "intent": "投诉维权",
+  "stage": "通用",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00076",
+   "S00078",
+   "S00146"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T073",
+  "text": "查到批次26A27为今年3月正常生产批次，质检报告可以发您。当然，如果您仍不放心，完全支持退货退款，运费我们承担，绝不让您勉强使用哈~",
+  "example_reply": "查到批次26A27为今年3月正常生产批次，质检报告可以发您。当然，如果您仍不放心，完全支持退货退款，运费我们承担，绝不让您勉强使用哈~",
+  "scene_major": "售后退货",
+  "scene_minor": "质疑正品退货",
+  "intent": "退款",
+  "stage": "方案",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00076",
+   "S00078",
+   "S00146"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T074",
+  "text": "好的亲，退货申请这边直接给您通过，质检报告已发送。仓库签收后当天退款~",
+  "example_reply": "好的亲，退货申请这边直接给您通过，质检报告已发送。仓库签收后当天退款~",
+  "scene_major": "售后退货",
+  "scene_minor": "质疑正品退货",
+  "intent": "退款",
+  "stage": "方案",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00076",
+   "S00078",
+   "S00146"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T075",
+  "text": "可以的亲~轻微试色支持退换哦。建议直接申请退货退款，寄回后重新拍{色号}枫叶红，这样最快；运费这边给您报销~",
+  "example_reply": "可以的亲~轻微试色支持退换哦。建议直接申请退货退款，寄回后重新拍#05枫叶红，这样最快；运费这边给您报销~",
+  "scene_major": "售后退货",
+  "scene_minor": "色号不合适退货",
+  "intent": "退款",
+  "stage": "核实",
+  "required_slots": [
+   "色号"
+  ],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00102",
+   "S00158",
+   "S00132"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T076",
+  "text": "寄回后把快递底单拍给测试客服，运费以红包形式给您，10元内实报实销哦哦亲~",
+  "example_reply": "寄回后把快递底单拍给测试客服，运费以红包形式给您，10元内实报实销哦哦亲~",
+  "scene_major": "售后退货",
+  "scene_minor": "色号不合适退货",
+  "intent": "物流",
+  "stage": "核实",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00102",
+   "S00132",
+   "S00158"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T077",
+  "text": "收到亲，新订单已备注加急，今天就发~",
+  "example_reply": "收到亲，新订单已备注加急，今天就发~",
+  "scene_major": "售后退货",
+  "scene_minor": "色号不合适退货",
+  "intent": "其他",
+  "stage": "承诺",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00102",
+   "S00132",
+   "S00158"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T078",
+  "text": "48小时内发出哦，另外再送您一张会员生日月8折券，感谢您的支持与理解~",
+  "example_reply": "48小时内发出哦，另外再送您一张会员生日月8折券，感谢您的支持与理解~",
+  "scene_major": "补发换货",
+  "scene_minor": "会员权益加赠补发",
+  "intent": "其他",
+  "stage": "承诺",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [
+   "48小时"
+  ],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00115",
+   "S00153",
+   "S00159"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T079",
+  "text": "收到亲，信息已登记，电子发票开具后会发送至您订单预留的联系方式，请注意查收哦亲~",
+  "example_reply": "收到亲，信息已登记，电子发票开具后会发送至您订单预留的联系方式，请注意查收哦亲~",
+  "scene_major": "订单服务",
+  "scene_minor": "发票申请",
+  "intent": "查询",
+  "stage": "通用",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00117",
+   "S00141",
+   "S00226"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T080",
+  "text": "亲亲别担心哦，这款护发精油不含维A酸、水杨酸、二苯酮类等孕期慎用成分，配方温和~不过每位准妈妈体质不同，建议您把成分表给产检医生看一下，医生确认后使用更安心呢",
+  "example_reply": "亲亲别担心哦，这款护发精油不含维A酸、水杨酸、二苯酮类等孕期慎用成分，配方温和~不过每位准妈妈体质不同，建议您把成分表给产检医生看一下，医生确认后使用更安心呢",
+  "scene_major": "产品咨询",
+  "scene_minor": "孕妇可用咨询",
+  "intent": "咨询",
+  "stage": "通用",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00134",
+   "S00303",
+   "S00474"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T081",
+  "text": "亲做得对！被拆封的包裹拒收是最稳妥的~这边登记拒收退回工单，包裹回仓验收后为您处理退款或补发呢~",
+  "example_reply": "亲做得对！被拆封的包裹拒收是最稳妥的~这边登记拒收退回工单，包裹回仓验收后为您处理退款或补发呢~",
+  "scene_major": "售后退货",
+  "scene_minor": "拆封少件拒收",
+  "intent": "退款",
+  "stage": "方案",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00156",
+   "S00223",
+   "S00277"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T082",
+  "text": "好的亲，那这边按\"拒收退回+原单补发\"处理：包裹回仓核实少件情况后，重新给您发一份完整的，预计3-5天，您看可以吗？",
+  "example_reply": "好的亲，那这边按\"拒收退回+原单补发\"处理：包裹回仓核实少件情况后，重新给您发一份完整的，预计3-5天，您看可以吗？",
+  "scene_major": "售后退货",
+  "scene_minor": "拆封少件拒收",
+  "intent": "补发换货",
+  "stage": "核实",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00156",
+   "S00223",
+   "S00277"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T083",
+  "text": "理解亲的心情，回仓流程需要一点时间，这边给您标记加急，有进展随时同步~",
+  "example_reply": "理解亲的心情，回仓流程需要一点时间，这边给您标记加急，有进展随时同步~",
+  "scene_major": "售后退货",
+  "scene_minor": "拆封少件拒收",
+  "intent": "其他",
+  "stage": "通用",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00156",
+   "S00223",
+   "S00277"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T084",
+  "text": "提供下您的支付宝实名和账号就行，退款8.8元，审核通过后1-3个工作日到账~",
+  "example_reply": "提供下您的支付宝实名和账号就行，退款8.8元，审核通过后1-3个工作日到账~",
+  "scene_major": "退款打款",
+  "scene_minor": "售后期关闭过敏退款",
+  "intent": "退款",
+  "stage": "核实",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00183",
+   "S00362",
+   "S00381"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T085",
+  "text": "已提交打款申请，请您留意支付宝到账通知，到账后麻烦回来跟岚岚说一声哦~",
+  "example_reply": "已提交打款申请，请您留意支付宝到账通知，到账后麻烦回来跟岚岚说一声哦~",
+  "scene_major": "退款打款",
+  "scene_minor": "售后期关闭过敏退款",
+  "intent": "退款",
+  "stage": "方案",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 3,
+  "example_sessions": [
+   "S00183",
+   "S00362",
+   "S00381"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T086",
+  "text": "您好，官方旗舰店货源与专柜一致，均可扫码验真的呢，请您放心~",
+  "example_reply": "您好，官方旗舰店货源与专柜一致，均可扫码验真的呢，请您放心~",
+  "scene_major": "产品咨询",
+  "scene_minor": "正品鉴别咨询",
+  "intent": "咨询",
+  "stage": "通用",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 2,
+  "example_sessions": [
+   "S00008",
+   "S00109"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T087",
+  "text": "您可以刮开外盒防伪涂层，微信扫码即可查询真伪~另外不同批次原料气味会有细微差异，属正常现象哦",
+  "example_reply": "您可以刮开外盒防伪涂层，微信扫码即可查询真伪~另外不同批次原料气味会有细微差异，属正常现象哦",
+  "scene_major": "产品咨询",
+  "scene_minor": "正品鉴别咨询",
+  "intent": "咨询",
+  "stage": "通用",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 2,
+  "example_sessions": [
+   "S00008",
+   "S00109"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T088",
+  "text": "您好，现在下单测试轻透粉底液30ml {色号}自然白就送测试发膜体验装30ml呢，618当天还有限量加赠，看您着不着急用哈~",
+  "example_reply": "您好，现在下单测试轻透粉底液30ml #01自然白就送测试发膜体验装30ml呢，618当天还有限量加赠，看您着不着急用哈~",
+  "scene_major": "产品咨询",
+  "scene_minor": "优惠与赠品咨询",
+  "intent": "咨询",
+  "stage": "通用",
+  "required_slots": [
+   "色号"
+  ],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 2,
+  "example_sessions": [
+   "S00013",
+   "S00091"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T089",
+  "text": "可以的呢，加购唇釉正好满足满减门槛，到手价更划算哦哈~",
+  "example_reply": "可以的呢，加购唇釉正好满足满减门槛，到手价更划算哦哈~",
+  "scene_major": "产品咨询",
+  "scene_minor": "优惠与赠品咨询",
+  "intent": "咨询",
+  "stage": "通用",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 2,
+  "example_sessions": [
+   "S00013",
+   "S00025"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T090",
+  "text": "您好~暖黄皮更建议{色号}枫叶红哦，上唇是很显气色的赤茶调，日常通勤都能hold住",
+  "example_reply": "您好~暖黄皮更建议#05枫叶红哦，上唇是很显气色的赤茶调，日常通勤都能hold住",
+  "scene_major": "产品咨询",
+  "scene_minor": "色号选择",
+  "intent": "咨询",
+  "stage": "通用",
+  "required_slots": [
+   "色号"
+  ],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 2,
+  "example_sessions": [
+   "S00019",
+   "S00069"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T091",
+  "text": "雾面质地成膜后基本不沾杯哒，喝水吃饭注意补涂就好~",
+  "example_reply": "雾面质地成膜后基本不沾杯哒，喝水吃饭注意补涂就好~",
+  "scene_major": "产品咨询",
+  "scene_minor": "色号选择",
+  "intent": "咨询",
+  "stage": "通用",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 2,
+  "example_sessions": [
+   "S00019",
+   "S00067"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T092",
+  "text": "亲，咱家洁面泡沫是专为敏感肌研发的哦，不含酒精、香精、色素，配方温和，敏感肌可以放心使用的呢~",
+  "example_reply": "亲，咱家洁面泡沫是专为敏感肌研发的哦，不含酒精、香精、色素，配方温和，敏感肌可以放心使用的呢~",
+  "scene_major": "产品咨询",
+  "scene_minor": "成分与肤质适配",
+  "intent": "咨询",
+  "stage": "通用",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 2,
+  "example_sessions": [
+   "S00022",
+   "S00073"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T093",
+  "text": "亲亲混干皮推荐咱家「舒缓修护面霜+修护精华液」这组哦，补水又养护，搭配比单买划算~送人的话礼盒装更有面子呢~",
+  "example_reply": "亲亲混干皮推荐咱家「舒缓修护面霜+修护精华液」这组哦，补水又养护，搭配比单买划算~送人的话礼盒装更有面子呢~",
+  "scene_major": "产品咨询",
+  "scene_minor": "套装搭配推荐",
+  "intent": "咨询",
+  "stage": "通用",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 2,
+  "example_sessions": [
+   "S00036",
+   "S00080"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T094",
+  "text": "现在下单有满减+赠测试舒缓面霜中样15ml哦，到手价很划算~不合适随时找薇薇退换，无忧的呢~",
+  "example_reply": "现在下单有满减+赠测试舒缓面霜中样15ml哦，到手价很划算~不合适随时找薇薇退换，无忧的呢~",
+  "scene_major": "产品咨询",
+  "scene_minor": "比价与决策",
+  "intent": "咨询",
+  "stage": "通用",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 2,
+  "example_sessions": [
+   "S00041",
+   "S00140"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T095",
+  "text": "实在不好意思亲，618订单爆仓啦，已为您标记加急催发，预计1-2天内发出，请您再耐心等等哦",
+  "example_reply": "实在不好意思亲，618订单爆仓啦，已为您标记加急催发，预计1-2天内发出，请您再耐心等等哦",
+  "scene_major": "物流服务",
+  "scene_minor": "催发货",
+  "intent": "其他",
+  "stage": "通用",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 2,
+  "example_sessions": [
+   "S00043",
+   "S00062"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T096",
+  "text": "是的亲，赠品随正装一起发出哦，发货清单里都能看到的~",
+  "example_reply": "是的亲，赠品随正装一起发出哦，发货清单里都能看到的~",
+  "scene_major": "产品咨询",
+  "scene_minor": "优惠与赠品咨询",
+  "intent": "物流",
+  "stage": "通用",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 2,
+  "example_sessions": [
+   "S00086",
+   "S00091"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T097",
+  "text": "常温阴凉处保存就可以啦，不用放冰箱哦，开封后建议6个月内用完呢~",
+  "example_reply": "常温阴凉处保存就可以啦，不用放冰箱哦，开封后建议6个月内用完呢~",
+  "scene_major": "产品咨询",
+  "scene_minor": "使用方法",
+  "intent": "咨询",
+  "stage": "通用",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 2,
+  "example_sessions": [
+   "S00092",
+   "S00113"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T098",
+  "text": "嘿嘿谢谢亲亲的喜欢~您的支持就是我们最大的动力，回购老客还有专属福利哦~",
+  "example_reply": "嘿嘿谢谢亲亲的喜欢~您的支持就是我们最大的动力，回购老客还有专属福利哦~",
+  "scene_major": "其他服务",
+  "scene_minor": "好评回访",
+  "intent": "其他",
+  "stage": "收尾",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 2,
+  "example_sessions": [
+   "S00106",
+   "S00130"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T099",
+  "text": "您好~这套是店铺回购率最高的组合哦，套装比单拍能省几十块，还多送两个小样",
+  "example_reply": "您好~这套是店铺回购率最高的组合哦，套装比单拍能省几十块，还多送两个小样",
+  "scene_major": "产品咨询",
+  "scene_minor": "套装搭配推荐",
+  "intent": "咨询",
+  "stage": "核实",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 1,
+  "example_sessions": [
+   "S00002"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T100",
+  "text": "嗯嗯亲可以放心使用哒~",
+  "example_reply": "嗯嗯亲可以放心使用哒~",
+  "scene_major": "产品咨询",
+  "scene_minor": "正品鉴别咨询",
+  "intent": "咨询",
+  "stage": "通用",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 1,
+  "example_sessions": [
+   "S00008"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T101",
+  "text": "亲亲，618大促期间店铺满300减40，前1小时下单还额外赠测试丝绒唇釉小样1.2g哦",
+  "example_reply": "亲亲，618大促期间店铺满300减40，前1小时下单还额外赠测试丝绒唇釉小样1.2g哦",
+  "scene_major": "产品咨询",
+  "scene_minor": "优惠与赠品咨询",
+  "intent": "咨询",
+  "stage": "承诺",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 1,
+  "example_sessions": [
+   "S00025"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T102",
+  "text": "哇谢谢亲的认可！欣欣这就把您的夸夸转达给产品团队，比心~",
+  "example_reply": "哇谢谢亲的认可！欣欣这就把您的夸夸转达给产品团队，比心~",
+  "scene_major": "其他服务",
+  "scene_minor": "好评回访",
+  "intent": "其他",
+  "stage": "收尾",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 1,
+  "example_sessions": [
+   "S00030"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T103",
+  "text": "亲请放心，咱家是测试品牌官方旗舰店，所有商品均为正品，支持防伪验证哦哦~",
+  "example_reply": "亲请放心，咱家是测试品牌官方旗舰店，所有商品均为正品，支持防伪验证哦哦~",
+  "scene_major": "产品咨询",
+  "scene_minor": "正品鉴别咨询",
+  "intent": "咨询",
+  "stage": "通用",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 1,
+  "example_sessions": [
+   "S00047"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T104",
+  "text": "包装盒底部有防伪码，刮开涂层扫码验证即可~批次不同质地气味略有差异是正常的，配方是一致的呢",
+  "example_reply": "包装盒底部有防伪码，刮开涂层扫码验证即可~批次不同质地气味略有差异是正常的，配方是一致的呢",
+  "scene_major": "产品咨询",
+  "scene_minor": "正品鉴别咨询",
+  "intent": "咨询",
+  "stage": "通用",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 1,
+  "example_sessions": [
+   "S00047"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T105",
+  "text": "亲，黄皮姐妹闭眼入{色号}赤茶红哦，带一点点暖调超显白，素颜涂也不挑皮的~{色号}枫叶红偏冷调，适合白皮妹子呢",
+  "example_reply": "亲，黄皮姐妹闭眼入#01赤茶红哦，带一点点暖调超显白，素颜涂也不挑皮的~#05枫叶红偏冷调，适合白皮妹子呢",
+  "scene_major": "产品咨询",
+  "scene_minor": "色号选择",
+  "intent": "咨询",
+  "stage": "通用",
+  "required_slots": [
+   "色号"
+  ],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 1,
+  "example_sessions": [
+   "S00067"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T106",
+  "text": "咱家是丝绒雾面质地但添加了保湿精油，不拔干不卡纹的亲~涂之前做好唇部打底效果更佳哦",
+  "example_reply": "咱家是丝绒雾面质地但添加了保湿精油，不拔干不卡纹的亲~涂之前做好唇部打底效果更佳哦",
+  "scene_major": "产品咨询",
+  "scene_minor": "色号选择",
+  "intent": "咨询",
+  "stage": "通用",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 1,
+  "example_sessions": [
+   "S00069"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T107",
+  "text": "您好，这款卸妆水成分精简，无酒精无香精，通过了敏感肌人群适用测试，屏障受损期也可以用哒~",
+  "example_reply": "您好，这款卸妆水成分精简，无酒精无香精，通过了敏感肌人群适用测试，屏障受损期也可以用哒~",
+  "scene_major": "产品咨询",
+  "scene_minor": "成分与肤质适配",
+  "intent": "咨询",
+  "stage": "通用",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 1,
+  "example_sessions": [
+   "S00083"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T108",
+  "text": "亲亲，618大促期间店铺满300减40，前1小时下单还额外赠测试卸妆棉便携装20片哦~",
+  "example_reply": "亲亲，618大促期间店铺满300减40，前1小时下单还额外赠测试卸妆棉便携装20片哦~",
+  "scene_major": "产品咨询",
+  "scene_minor": "优惠与赠品咨询",
+  "intent": "咨询",
+  "stage": "承诺",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 1,
+  "example_sessions": [
+   "S00086"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T109",
+  "text": "亲亲非常抱歉让您久等了，大促期间订单量激增，仓库正在加急处理中，您的订单预计48小时内发出，发货后第一时间短信通知您~",
+  "example_reply": "亲亲非常抱歉让您久等了，大促期间订单量激增，仓库正在加急处理中，您的订单预计48小时内发出，发货后第一时间短信通知您~",
+  "scene_major": "物流服务",
+  "scene_minor": "催发货",
+  "intent": "物流",
+  "stage": "承诺",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [
+   "48小时"
+  ],
+  "source": "history",
+  "source_count": 1,
+  "example_sessions": [
+   "S00099"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T110",
+  "text": "白天出门建议都要做好防晒哦亲~跟咱家发膜不冲突的",
+  "example_reply": "白天出门建议都要做好防晒哦亲~跟咱家发膜不冲突的",
+  "scene_major": "产品咨询",
+  "scene_minor": "使用方法",
+  "intent": "咨询",
+  "stage": "通用",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 1,
+  "example_sessions": [
+   "S00151"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ },
+ {
+  "id": "T111",
+  "text": "现在下单有满减+赠测试修护精华小样5ml哦，到手价很划算~不合适随时找岚岚退换，无忧的~",
+  "example_reply": "现在下单有满减+赠测试修护精华小样5ml哦，到手价很划算~不合适随时找岚岚退换，无忧的~",
+  "scene_major": "产品咨询",
+  "scene_minor": "比价与决策",
+  "intent": "咨询",
+  "stage": "通用",
+  "required_slots": [],
+  "optional_slots": [],
+  "policy_refs": [],
+  "source": "history",
+  "source_count": 1,
+  "example_sessions": [
+   "S00169"
+  ],
+  "last_verified": "2026-11-15",
+  "adoption": 0
+ }
+]

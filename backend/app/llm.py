@@ -171,8 +171,8 @@ def _mock_reply(system: str, user: str, json_mode: bool) -> str:
             "summary": "[MOCK] 买家咨询售后问题，情绪待真实模型分析",
             "strategy": "先共情安抚，再核实订单信息，给出明确解决时限",
             "replies": [
-                {"style": "共情安抚", "text": "非常抱歉给您带来不好的体验！我马上为您核实处理，请您稍等，一定给您一个满意的解决方案。"},
-                {"style": "方案直达", "text": "已经看到您的订单信息了，我这边直接为您登记补发/退款，预计24小时内处理完成，您看可以吗？"},
+                {"style": "共情安抚", "text": "非常抱歉给您带来不好的体验，我先为您核实订单与物流情况，请稍等。"},
+                {"style": "方案直达", "text": "已收到您的反馈，我先为您登记核实，有结果第一时间同步给您。"},
             ],
             "actions": [{"tool": "create_ticket", "label": "创建售后工单"}],
         }, ensure_ascii=False)

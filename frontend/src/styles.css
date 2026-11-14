@@ -1498,3 +1498,61 @@ body.col-resizing * { cursor: col-resize !important; user-select: none !importan
 
 /* 承诺行右侧：状态+关闭竖排，给左侧留出更完整的承诺上下文 */
 .cm-right { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex-shrink: 0; }
+
+/* 接待雷达 */
+.queue-radar { padding: 8px 12px 7px; border-bottom: 1px solid #eee; background: #fff; }
+.qr-stats { display: flex; gap: 12px; font-size: 11.5px; color: #6b7280; margin-bottom: 6px; }
+.qr-stats b { color: #262626; }
+.qr-stats .warn b { color: #f5222d; }
+.qr-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+.qr-chip {
+  flex-shrink: 0; display: flex; align-items: center; gap: 5px;
+  border: 1px solid #e5e7eb; background: #fff; border-radius: 999px;
+  padding: 3px 9px; font-size: 11px; cursor: pointer; color: #374151;
+}
+.qr-chip em { font-style: normal; color: #7c3aed; font-weight: 600; }
+.qr-chip b { font-variant-numeric: tabular-nums; }
+.qr-chip.soon { border-color: #f59e0b; background: #fffbeb; }
+.qr-chip.overdue { border-color: #ef4444; background: #fef2f2; color: #b91c1c; }
+.qr-chip.active { box-shadow: 0 0 0 2px #ddd6fe inset; }
+
+/* 本会话素材 */
+.sg-route { margin-left: auto; font-size: 10.5px; border-radius: 999px; padding: 1px 8px; }
+.sg-route.local { color: #047857; background: #ecfdf5; }
+.sg-route.cloud { color: #b45309; background: #fffbeb; }
+.sg-route.clarify { color: #6b7280; background: #f3f4f6; }
+.sg-text {
+  font-size: 13px; line-height: 1.6; color: #262626; background: #fafafa;
+  border: 1px solid #f0f0f0; border-radius: 8px; padding: 8px 10px;
+}
+.sg-meta { font-size: 11px; color: #9ca3af; margin-top: 5px; }
+.sg-actions { display: flex; gap: 8px; margin-top: 8px; }
+.sg-actions button {
+  border: 1px solid #e5e7eb; background: #fff; color: #374151;
+  border-radius: 6px; padding: 4px 10px; font-size: 11.5px; cursor: pointer;
+}
+.sg-actions .sg-insert { background: #7c3aed; border-color: #7c3aed; color: #fff; }
+.sg-actions button:disabled { opacity: .45; cursor: default; }
+.sg-why {
+  margin-top: 6px; font-size: 11px; color: #6b7280; background: #f9fafb;
+  border-radius: 6px; padding: 5px 8px;
+}
+
+/* 更多能力折叠 */
+.more-panel { margin-top: 8px; }
+.more-panel > summary {
+  cursor: pointer; font-size: 12px; color: #6b7280;
+  padding: 6px 2px; list-style: none;
+}
+.more-panel > summary::-webkit-details-marker { display: none; }
+.more-panel > summary:before { content: '▸ '; color: #7c3aed; }
+.more-panel[open] > summary:before { content: '▾ '; }
+
+/* 情绪卡内折叠（时光机/解释性内容不进首屏） */
+.inline-more { margin-top: 6px; }
+.inline-more > summary {
+  cursor: pointer; font-size: 11px; color: #8c8c8c; list-style: none;
+}
+.inline-more > summary::-webkit-details-marker { display: none; }
+.inline-more > summary:before { content: '▸ '; color: #7c3aed; }
+.inline-more[open] > summary:before { content: '▾ '; }

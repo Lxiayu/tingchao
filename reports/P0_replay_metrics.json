@@ -1,0 +1,1819 @@
+{
+ "n_messages": 487,
+ "routes": {
+  "local": 246,
+  "cloud": 211,
+  "clarify": 30
+ },
+ "cloud_ratio": 0.433,
+ "local_ratio": 0.505,
+ "clarify_ratio": 0.062,
+ "with_items_rate": 0.924,
+ "sendable_rate": 0.901,
+ "top1_scene_consistency": 0.9,
+ "top1_stage_consistency": 0.909,
+ "p50_latency_ms": 8.36,
+ "p95_latency_ms": 11.82,
+ "detail": [
+  {
+   "session_id": "S00001",
+   "seq": 1,
+   "route": "local",
+   "items": 3,
+   "top_scene": "破损换货",
+   "top_match": 0.514,
+   "latency_ms": 10.19
+  },
+  {
+   "session_id": "S00001",
+   "seq": 3,
+   "route": "local",
+   "items": 3,
+   "top_scene": "破损换货",
+   "top_match": 0.599,
+   "latency_ms": 8.81
+  },
+  {
+   "session_id": "S00001",
+   "seq": 5,
+   "route": "local",
+   "items": 3,
+   "top_scene": "好评回访",
+   "top_match": 0.2,
+   "latency_ms": 5.86
+  },
+  {
+   "session_id": "S00002",
+   "seq": 1,
+   "route": "local",
+   "items": 3,
+   "top_scene": "套装搭配推荐",
+   "top_match": 0.431,
+   "latency_ms": 5.82
+  },
+  {
+   "session_id": "S00002",
+   "seq": 3,
+   "route": "local",
+   "items": 3,
+   "top_scene": "套装搭配推荐",
+   "top_match": 0.601,
+   "latency_ms": 7.08
+  },
+  {
+   "session_id": "S00002",
+   "seq": 5,
+   "route": "local",
+   "items": 3,
+   "top_scene": "套装搭配推荐",
+   "top_match": 0.582,
+   "latency_ms": 7.35
+  },
+  {
+   "session_id": "S00002",
+   "seq": 7,
+   "route": "local",
+   "items": 3,
+   "top_scene": "套装搭配推荐",
+   "top_match": 0.603,
+   "latency_ms": 7.57
+  },
+  {
+   "session_id": "S00003",
+   "seq": 1,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "保价申请被拒",
+   "top_match": 0.376,
+   "latency_ms": 7.18
+  },
+  {
+   "session_id": "S00003",
+   "seq": 4,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "保价申请被拒",
+   "top_match": 0.519,
+   "latency_ms": 10.17
+  },
+  {
+   "session_id": "S00003",
+   "seq": 6,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "保价申请被拒",
+   "top_match": 0.515,
+   "latency_ms": 10.88
+  },
+  {
+   "session_id": "S00004",
+   "seq": 1,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "错发色号",
+   "top_match": 0.617,
+   "latency_ms": 7.44
+  },
+  {
+   "session_id": "S00004",
+   "seq": 3,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "错发色号",
+   "top_match": 0.61,
+   "latency_ms": 9.09
+  },
+  {
+   "session_id": "S00004",
+   "seq": 5,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "错发色号",
+   "top_match": 0.751,
+   "latency_ms": 9.72
+  },
+  {
+   "session_id": "S00004",
+   "seq": 7,
+   "route": "cloud",
+   "items": 0,
+   "top_scene": null,
+   "top_match": null,
+   "latency_ms": 8.3
+  },
+  {
+   "session_id": "S00005",
+   "seq": 1,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "退款迟迟不到账",
+   "top_match": 0.694,
+   "latency_ms": 7.3
+  },
+  {
+   "session_id": "S00005",
+   "seq": 4,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "退款迟迟不到账",
+   "top_match": 0.672,
+   "latency_ms": 8.56
+  },
+  {
+   "session_id": "S00005",
+   "seq": 6,
+   "route": "cloud",
+   "items": 0,
+   "top_scene": null,
+   "top_match": null,
+   "latency_ms": 6.34
+  },
+  {
+   "session_id": "S00006",
+   "seq": 1,
+   "route": "local",
+   "items": 3,
+   "top_scene": "包裹少件",
+   "top_match": 0.404,
+   "latency_ms": 7.36
+  },
+  {
+   "session_id": "S00006",
+   "seq": 4,
+   "route": "local",
+   "items": 3,
+   "top_scene": "包裹少件",
+   "top_match": 0.544,
+   "latency_ms": 8.15
+  },
+  {
+   "session_id": "S00006",
+   "seq": 6,
+   "route": "local",
+   "items": 3,
+   "top_scene": "包裹少件",
+   "top_match": 0.39,
+   "latency_ms": 8.84
+  },
+  {
+   "session_id": "S00006",
+   "seq": 8,
+   "route": "local",
+   "items": 3,
+   "top_scene": "显示签收未收到",
+   "top_match": 0.3,
+   "latency_ms": 6.56
+  },
+  {
+   "session_id": "S00007",
+   "seq": 1,
+   "route": "local",
+   "items": 3,
+   "top_scene": "漏发赠品",
+   "top_match": 0.591,
+   "latency_ms": 7.8
+  },
+  {
+   "session_id": "S00007",
+   "seq": 4,
+   "route": "clarify",
+   "items": 3,
+   "top_scene": "漏发赠品",
+   "top_match": 0.73,
+   "latency_ms": 9.62
+  },
+  {
+   "session_id": "S00007",
+   "seq": 6,
+   "route": "local",
+   "items": 3,
+   "top_scene": "好评回访",
+   "top_match": 0.2,
+   "latency_ms": 7.13
+  },
+  {
+   "session_id": "S00008",
+   "seq": 1,
+   "route": "local",
+   "items": 3,
+   "top_scene": "正品鉴别咨询",
+   "top_match": 0.447,
+   "latency_ms": 7.99
+  },
+  {
+   "session_id": "S00008",
+   "seq": 3,
+   "route": "local",
+   "items": 3,
+   "top_scene": "正品鉴别咨询",
+   "top_match": 0.527,
+   "latency_ms": 9.01
+  },
+  {
+   "session_id": "S00008",
+   "seq": 5,
+   "route": "local",
+   "items": 3,
+   "top_scene": "套装搭配推荐",
+   "top_match": 0.327,
+   "latency_ms": 7.78
+  },
+  {
+   "session_id": "S00009",
+   "seq": 1,
+   "route": "local",
+   "items": 3,
+   "top_scene": "显示签收未收到",
+   "top_match": 0.657,
+   "latency_ms": 6.93
+  },
+  {
+   "session_id": "S00009",
+   "seq": 3,
+   "route": "local",
+   "items": 3,
+   "top_scene": "显示签收未收到",
+   "top_match": 0.787,
+   "latency_ms": 9.6
+  },
+  {
+   "session_id": "S00009",
+   "seq": 5,
+   "route": "local",
+   "items": 3,
+   "top_scene": "显示签收未收到",
+   "top_match": 0.648,
+   "latency_ms": 10.85
+  },
+  {
+   "session_id": "S00009",
+   "seq": 7,
+   "route": "local",
+   "items": 3,
+   "top_scene": "显示签收未收到",
+   "top_match": 0.5,
+   "latency_ms": 8.45
+  },
+  {
+   "session_id": "S00009",
+   "seq": 9,
+   "route": "local",
+   "items": 3,
+   "top_scene": "显示签收未收到",
+   "top_match": 0.5,
+   "latency_ms": 9.2
+  },
+  {
+   "session_id": "S00010",
+   "seq": 1,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "泛红刺痒",
+   "top_match": 0.467,
+   "latency_ms": 7.53
+  },
+  {
+   "session_id": "S00010",
+   "seq": 3,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "泛红刺痒",
+   "top_match": 0.607,
+   "latency_ms": 8.87
+  },
+  {
+   "session_id": "S00010",
+   "seq": 5,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "泛红刺痒",
+   "top_match": 0.5,
+   "latency_ms": 10.31
+  },
+  {
+   "session_id": "S00010",
+   "seq": 7,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "泛红刺痒",
+   "top_match": 0.567,
+   "latency_ms": 9.8
+  },
+  {
+   "session_id": "S00010",
+   "seq": 9,
+   "route": "cloud",
+   "items": 0,
+   "top_scene": null,
+   "top_match": null,
+   "latency_ms": 8.22
+  },
+  {
+   "session_id": "S00011",
+   "seq": 1,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "包裹破损",
+   "top_match": 0.436,
+   "latency_ms": 8.72
+  },
+  {
+   "session_id": "S00011",
+   "seq": 3,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "包裹破损",
+   "top_match": 0.594,
+   "latency_ms": 8.36
+  },
+  {
+   "session_id": "S00011",
+   "seq": 5,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "包裹破损",
+   "top_match": 0.587,
+   "latency_ms": 9.83
+  },
+  {
+   "session_id": "S00011",
+   "seq": 7,
+   "route": "local",
+   "items": 3,
+   "top_scene": "显示签收未收到",
+   "top_match": 0.3,
+   "latency_ms": 7.24
+  },
+  {
+   "session_id": "S00012",
+   "seq": 1,
+   "route": "local",
+   "items": 3,
+   "top_scene": "预售尾款咨询",
+   "top_match": 0.477,
+   "latency_ms": 7.17
+  },
+  {
+   "session_id": "S00012",
+   "seq": 4,
+   "route": "local",
+   "items": 3,
+   "top_scene": "预售尾款咨询",
+   "top_match": 0.499,
+   "latency_ms": 7.44
+  },
+  {
+   "session_id": "S00012",
+   "seq": 6,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "预售尾款咨询",
+   "top_match": 0.5,
+   "latency_ms": 6.79
+  },
+  {
+   "session_id": "S00013",
+   "seq": 1,
+   "route": "clarify",
+   "items": 3,
+   "top_scene": "优惠与赠品咨询",
+   "top_match": 0.399,
+   "latency_ms": 5.15
+  },
+  {
+   "session_id": "S00013",
+   "seq": 3,
+   "route": "clarify",
+   "items": 3,
+   "top_scene": "优惠与赠品咨询",
+   "top_match": 0.533,
+   "latency_ms": 6.46
+  },
+  {
+   "session_id": "S00013",
+   "seq": 5,
+   "route": "local",
+   "items": 3,
+   "top_scene": "优惠与赠品咨询",
+   "top_match": 0.611,
+   "latency_ms": 8.28
+  },
+  {
+   "session_id": "S00013",
+   "seq": 7,
+   "route": "local",
+   "items": 3,
+   "top_scene": "优惠与赠品咨询",
+   "top_match": 0.61,
+   "latency_ms": 7.82
+  },
+  {
+   "session_id": "S00014",
+   "seq": 2,
+   "route": "local",
+   "items": 3,
+   "top_scene": "催发货",
+   "top_match": 0.41,
+   "latency_ms": 6.35
+  },
+  {
+   "session_id": "S00014",
+   "seq": 5,
+   "route": "local",
+   "items": 3,
+   "top_scene": "好评回访",
+   "top_match": 0.2,
+   "latency_ms": 5.37
+  },
+  {
+   "session_id": "S00015",
+   "seq": 1,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "过敏就医",
+   "top_match": 0.411,
+   "latency_ms": 8.21
+  },
+  {
+   "session_id": "S00015",
+   "seq": 3,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "过敏就医",
+   "top_match": 0.5,
+   "latency_ms": 9.88
+  },
+  {
+   "session_id": "S00015",
+   "seq": 5,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "过敏就医",
+   "top_match": 0.42,
+   "latency_ms": 10.28
+  },
+  {
+   "session_id": "S00015",
+   "seq": 7,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "过敏就医",
+   "top_match": 0.575,
+   "latency_ms": 12.08
+  },
+  {
+   "session_id": "S00015",
+   "seq": 9,
+   "route": "cloud",
+   "items": 0,
+   "top_scene": null,
+   "top_match": null,
+   "latency_ms": 9.89
+  },
+  {
+   "session_id": "S00016",
+   "seq": 1,
+   "route": "local",
+   "items": 3,
+   "top_scene": "退款迟迟不到账",
+   "top_match": 0.451,
+   "latency_ms": 6.96
+  },
+  {
+   "session_id": "S00016",
+   "seq": 4,
+   "route": "local",
+   "items": 3,
+   "top_scene": "退款迟迟不到账",
+   "top_match": 0.431,
+   "latency_ms": 8.11
+  },
+  {
+   "session_id": "S00017",
+   "seq": 1,
+   "route": "local",
+   "items": 3,
+   "top_scene": "预售尾款咨询",
+   "top_match": 0.476,
+   "latency_ms": 7.15
+  },
+  {
+   "session_id": "S00017",
+   "seq": 4,
+   "route": "local",
+   "items": 3,
+   "top_scene": "预售尾款咨询",
+   "top_match": 0.528,
+   "latency_ms": 6.79
+  },
+  {
+   "session_id": "S00017",
+   "seq": 6,
+   "route": "local",
+   "items": 3,
+   "top_scene": "预售尾款咨询",
+   "top_match": 0.61,
+   "latency_ms": 8.8
+  },
+  {
+   "session_id": "S00018",
+   "seq": 1,
+   "route": "local",
+   "items": 3,
+   "top_scene": "错发色号",
+   "top_match": 0.619,
+   "latency_ms": 7.74
+  },
+  {
+   "session_id": "S00018",
+   "seq": 3,
+   "route": "local",
+   "items": 3,
+   "top_scene": "错发色号",
+   "top_match": 0.629,
+   "latency_ms": 7.89
+  },
+  {
+   "session_id": "S00018",
+   "seq": 5,
+   "route": "local",
+   "items": 3,
+   "top_scene": "错发色号",
+   "top_match": 0.777,
+   "latency_ms": 8.66
+  },
+  {
+   "session_id": "S00018",
+   "seq": 7,
+   "route": "local",
+   "items": 3,
+   "top_scene": "好评回访",
+   "top_match": 0.2,
+   "latency_ms": 6.98
+  },
+  {
+   "session_id": "S00019",
+   "seq": 1,
+   "route": "clarify",
+   "items": 3,
+   "top_scene": "色号选择",
+   "top_match": 0.44,
+   "latency_ms": 5.66
+  },
+  {
+   "session_id": "S00019",
+   "seq": 3,
+   "route": "clarify",
+   "items": 3,
+   "top_scene": "色号选择",
+   "top_match": 0.66,
+   "latency_ms": 7.11
+  },
+  {
+   "session_id": "S00019",
+   "seq": 5,
+   "route": "clarify",
+   "items": 3,
+   "top_scene": "色号选择",
+   "top_match": 0.632,
+   "latency_ms": 8.2
+  },
+  {
+   "session_id": "S00019",
+   "seq": 7,
+   "route": "local",
+   "items": 3,
+   "top_scene": "套装搭配推荐",
+   "top_match": 0.3,
+   "latency_ms": 7.07
+  },
+  {
+   "session_id": "S00020",
+   "seq": 1,
+   "route": "local",
+   "items": 3,
+   "top_scene": "漏发赠品",
+   "top_match": 0.591,
+   "latency_ms": 7.68
+  },
+  {
+   "session_id": "S00020",
+   "seq": 4,
+   "route": "clarify",
+   "items": 3,
+   "top_scene": "漏发赠品",
+   "top_match": 0.73,
+   "latency_ms": 9.72
+  },
+  {
+   "session_id": "S00020",
+   "seq": 6,
+   "route": "local",
+   "items": 3,
+   "top_scene": "好评回访",
+   "top_match": 0.2,
+   "latency_ms": 6.77
+  },
+  {
+   "session_id": "S00021",
+   "seq": 1,
+   "route": "local",
+   "items": 3,
+   "top_scene": "退款迟迟不到账",
+   "top_match": 0.452,
+   "latency_ms": 6.4
+  },
+  {
+   "session_id": "S00021",
+   "seq": 4,
+   "route": "local",
+   "items": 3,
+   "top_scene": "退款迟迟不到账",
+   "top_match": 0.434,
+   "latency_ms": 6.93
+  },
+  {
+   "session_id": "S00022",
+   "seq": 1,
+   "route": "local",
+   "items": 3,
+   "top_scene": "使用方法",
+   "top_match": 0.401,
+   "latency_ms": 5.12
+  },
+  {
+   "session_id": "S00022",
+   "seq": 3,
+   "route": "local",
+   "items": 3,
+   "top_scene": "成分与肤质适配",
+   "top_match": 0.732,
+   "latency_ms": 11.05
+  },
+  {
+   "session_id": "S00022",
+   "seq": 5,
+   "route": "local",
+   "items": 3,
+   "top_scene": "成分与肤质适配",
+   "top_match": 0.702,
+   "latency_ms": 13.17
+  },
+  {
+   "session_id": "S00022",
+   "seq": 7,
+   "route": "local",
+   "items": 3,
+   "top_scene": "成分与肤质适配",
+   "top_match": 0.537,
+   "latency_ms": 14.96
+  },
+  {
+   "session_id": "S00023",
+   "seq": 1,
+   "route": "local",
+   "items": 3,
+   "top_scene": "包裹少件",
+   "top_match": 0.378,
+   "latency_ms": 13.35
+  },
+  {
+   "session_id": "S00023",
+   "seq": 4,
+   "route": "local",
+   "items": 3,
+   "top_scene": "物流停滞疑似丢件",
+   "top_match": 0.505,
+   "latency_ms": 8.92
+  },
+  {
+   "session_id": "S00023",
+   "seq": 6,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "显示签收未收到",
+   "top_match": 0.3,
+   "latency_ms": 6.94
+  },
+  {
+   "session_id": "S00023",
+   "seq": 8,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "物流停滞疑似丢件",
+   "top_match": 0.504,
+   "latency_ms": 9.37
+  },
+  {
+   "session_id": "S00024",
+   "seq": 1,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "仅退款疑似异常",
+   "top_match": 0.386,
+   "latency_ms": 8.42
+  },
+  {
+   "session_id": "S00024",
+   "seq": 3,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "仅退款疑似异常",
+   "top_match": 0.529,
+   "latency_ms": 10.11
+  },
+  {
+   "session_id": "S00024",
+   "seq": 5,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "仅退款疑似异常",
+   "top_match": 0.574,
+   "latency_ms": 11.48
+  },
+  {
+   "session_id": "S00024",
+   "seq": 7,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "仅退款疑似异常",
+   "top_match": 0.575,
+   "latency_ms": 12.12
+  },
+  {
+   "session_id": "S00025",
+   "seq": 1,
+   "route": "clarify",
+   "items": 3,
+   "top_scene": "优惠与赠品咨询",
+   "top_match": 0.403,
+   "latency_ms": 6.6
+  },
+  {
+   "session_id": "S00025",
+   "seq": 3,
+   "route": "clarify",
+   "items": 3,
+   "top_scene": "优惠与赠品咨询",
+   "top_match": 0.561,
+   "latency_ms": 8.36
+  },
+  {
+   "session_id": "S00025",
+   "seq": 5,
+   "route": "local",
+   "items": 3,
+   "top_scene": "优惠与赠品咨询",
+   "top_match": 0.563,
+   "latency_ms": 8.67
+  },
+  {
+   "session_id": "S00025",
+   "seq": 7,
+   "route": "clarify",
+   "items": 3,
+   "top_scene": "优惠与赠品咨询",
+   "top_match": 0.661,
+   "latency_ms": 9.29
+  },
+  {
+   "session_id": "S00026",
+   "seq": 1,
+   "route": "local",
+   "items": 3,
+   "top_scene": "七天无理由退货",
+   "top_match": 0.693,
+   "latency_ms": 7.21
+  },
+  {
+   "session_id": "S00026",
+   "seq": 3,
+   "route": "local",
+   "items": 3,
+   "top_scene": "七天无理由退货",
+   "top_match": 0.821,
+   "latency_ms": 8.88
+  },
+  {
+   "session_id": "S00026",
+   "seq": 5,
+   "route": "local",
+   "items": 3,
+   "top_scene": "好评回访",
+   "top_match": 0.2,
+   "latency_ms": 7.14
+  },
+  {
+   "session_id": "S00026",
+   "seq": 7,
+   "route": "local",
+   "items": 3,
+   "top_scene": "七天无理由退货",
+   "top_match": 0.79,
+   "latency_ms": 9.3
+  },
+  {
+   "session_id": "S00027",
+   "seq": 1,
+   "route": "local",
+   "items": 3,
+   "top_scene": "漏发赠品",
+   "top_match": 0.591,
+   "latency_ms": 7.55
+  },
+  {
+   "session_id": "S00027",
+   "seq": 4,
+   "route": "local",
+   "items": 3,
+   "top_scene": "漏发赠品",
+   "top_match": 0.73,
+   "latency_ms": 9.65
+  },
+  {
+   "session_id": "S00027",
+   "seq": 6,
+   "route": "local",
+   "items": 3,
+   "top_scene": "好评回访",
+   "top_match": 0.2,
+   "latency_ms": 7.08
+  },
+  {
+   "session_id": "S00028",
+   "seq": 2,
+   "route": "local",
+   "items": 3,
+   "top_scene": "拦截改址",
+   "top_match": 0.447,
+   "latency_ms": 7.34
+  },
+  {
+   "session_id": "S00028",
+   "seq": 4,
+   "route": "local",
+   "items": 3,
+   "top_scene": "拦截改址",
+   "top_match": 0.596,
+   "latency_ms": 10.1
+  },
+  {
+   "session_id": "S00028",
+   "seq": 6,
+   "route": "local",
+   "items": 3,
+   "top_scene": "显示签收未收到",
+   "top_match": 0.3,
+   "latency_ms": 7.89
+  },
+  {
+   "session_id": "S00028",
+   "seq": 8,
+   "route": "local",
+   "items": 3,
+   "top_scene": "拦截改址",
+   "top_match": 0.615,
+   "latency_ms": 10.27
+  },
+  {
+   "session_id": "S00029",
+   "seq": 1,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "退款金额少退补打",
+   "top_match": 0.401,
+   "latency_ms": 8.41
+  },
+  {
+   "session_id": "S00029",
+   "seq": 4,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "退款迟迟不到账",
+   "top_match": 0.417,
+   "latency_ms": 9.66
+  },
+  {
+   "session_id": "S00029",
+   "seq": 6,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "退款金额少退补打",
+   "top_match": 0.521,
+   "latency_ms": 10.49
+  },
+  {
+   "session_id": "S00029",
+   "seq": 8,
+   "route": "cloud",
+   "items": 0,
+   "top_scene": null,
+   "top_match": null,
+   "latency_ms": 7.08
+  },
+  {
+   "session_id": "S00030",
+   "seq": 1,
+   "route": "local",
+   "items": 3,
+   "top_scene": "好评回访",
+   "top_match": 0.4,
+   "latency_ms": 6.97
+  },
+  {
+   "session_id": "S00030",
+   "seq": 3,
+   "route": "local",
+   "items": 3,
+   "top_scene": "好评回访",
+   "top_match": 0.55,
+   "latency_ms": 5.98
+  },
+  {
+   "session_id": "S00031",
+   "seq": 1,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "错发色号",
+   "top_match": 0.617,
+   "latency_ms": 7.61
+  },
+  {
+   "session_id": "S00031",
+   "seq": 3,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "错发色号",
+   "top_match": 0.61,
+   "latency_ms": 8.25
+  },
+  {
+   "session_id": "S00031",
+   "seq": 5,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "错发色号",
+   "top_match": 0.754,
+   "latency_ms": 10.05
+  },
+  {
+   "session_id": "S00031",
+   "seq": 7,
+   "route": "cloud",
+   "items": 0,
+   "top_scene": null,
+   "top_match": null,
+   "latency_ms": 7.41
+  },
+  {
+   "session_id": "S00032",
+   "seq": 1,
+   "route": "local",
+   "items": 3,
+   "top_scene": "退款迟迟不到账",
+   "top_match": 0.596,
+   "latency_ms": 6.66
+  },
+  {
+   "session_id": "S00032",
+   "seq": 4,
+   "route": "local",
+   "items": 3,
+   "top_scene": "退款迟迟不到账",
+   "top_match": 0.588,
+   "latency_ms": 7.85
+  },
+  {
+   "session_id": "S00032",
+   "seq": 6,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "预售尾款咨询",
+   "top_match": 0.3,
+   "latency_ms": 6.03
+  },
+  {
+   "session_id": "S00033",
+   "seq": 1,
+   "route": "local",
+   "items": 3,
+   "top_scene": "包裹少件",
+   "top_match": 0.396,
+   "latency_ms": 7.33
+  },
+  {
+   "session_id": "S00033",
+   "seq": 4,
+   "route": "local",
+   "items": 3,
+   "top_scene": "包裹少件",
+   "top_match": 0.519,
+   "latency_ms": 8.1
+  },
+  {
+   "session_id": "S00033",
+   "seq": 6,
+   "route": "local",
+   "items": 3,
+   "top_scene": "显示签收未收到",
+   "top_match": 0.3,
+   "latency_ms": 6.87
+  },
+  {
+   "session_id": "S00033",
+   "seq": 8,
+   "route": "local",
+   "items": 3,
+   "top_scene": "包裹少件",
+   "top_match": 0.522,
+   "latency_ms": 9.19
+  },
+  {
+   "session_id": "S00034",
+   "seq": 1,
+   "route": "local",
+   "items": 3,
+   "top_scene": "直播间承诺纠纷",
+   "top_match": 0.421,
+   "latency_ms": 8.53
+  },
+  {
+   "session_id": "S00034",
+   "seq": 3,
+   "route": "local",
+   "items": 3,
+   "top_scene": "直播间承诺纠纷",
+   "top_match": 0.575,
+   "latency_ms": 9.16
+  },
+  {
+   "session_id": "S00034",
+   "seq": 5,
+   "route": "local",
+   "items": 3,
+   "top_scene": "直播间承诺纠纷",
+   "top_match": 0.582,
+   "latency_ms": 10.63
+  },
+  {
+   "session_id": "S00034",
+   "seq": 7,
+   "route": "local",
+   "items": 3,
+   "top_scene": "预售尾款咨询",
+   "top_match": 0.367,
+   "latency_ms": 7.46
+  },
+  {
+   "session_id": "S00035",
+   "seq": 1,
+   "route": "local",
+   "items": 3,
+   "top_scene": "漏发赠品",
+   "top_match": 0.567,
+   "latency_ms": 8.05
+  },
+  {
+   "session_id": "S00035",
+   "seq": 4,
+   "route": "clarify",
+   "items": 3,
+   "top_scene": "漏发赠品",
+   "top_match": 0.709,
+   "latency_ms": 9.3
+  },
+  {
+   "session_id": "S00035",
+   "seq": 6,
+   "route": "local",
+   "items": 3,
+   "top_scene": "好评回访",
+   "top_match": 0.2,
+   "latency_ms": 8.23
+  },
+  {
+   "session_id": "S00036",
+   "seq": 1,
+   "route": "local",
+   "items": 3,
+   "top_scene": "套装搭配推荐",
+   "top_match": 0.448,
+   "latency_ms": 5.49
+  },
+  {
+   "session_id": "S00036",
+   "seq": 3,
+   "route": "local",
+   "items": 3,
+   "top_scene": "套装搭配推荐",
+   "top_match": 0.591,
+   "latency_ms": 7.06
+  },
+  {
+   "session_id": "S00036",
+   "seq": 5,
+   "route": "local",
+   "items": 3,
+   "top_scene": "套装搭配推荐",
+   "top_match": 0.595,
+   "latency_ms": 7.59
+  },
+  {
+   "session_id": "S00036",
+   "seq": 7,
+   "route": "local",
+   "items": 3,
+   "top_scene": "套装搭配推荐",
+   "top_match": 0.5,
+   "latency_ms": 7.27
+  },
+  {
+   "session_id": "S00037",
+   "seq": 1,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "漏发赠品",
+   "top_match": 0.565,
+   "latency_ms": 8.19
+  },
+  {
+   "session_id": "S00037",
+   "seq": 4,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "漏发赠品",
+   "top_match": 0.707,
+   "latency_ms": 10.59
+  },
+  {
+   "session_id": "S00037",
+   "seq": 6,
+   "route": "cloud",
+   "items": 0,
+   "top_scene": null,
+   "top_match": null,
+   "latency_ms": 7.23
+  },
+  {
+   "session_id": "S00038",
+   "seq": 1,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "退货运费报销",
+   "top_match": 0.377,
+   "latency_ms": 7.86
+  },
+  {
+   "session_id": "S00038",
+   "seq": 4,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "大促价保补差",
+   "top_match": 0.47,
+   "latency_ms": 8.53
+  },
+  {
+   "session_id": "S00038",
+   "seq": 6,
+   "route": "cloud",
+   "items": 0,
+   "top_scene": null,
+   "top_match": null,
+   "latency_ms": 6.28
+  },
+  {
+   "session_id": "S00039",
+   "seq": 1,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "错发色号",
+   "top_match": 0.612,
+   "latency_ms": 7.21
+  },
+  {
+   "session_id": "S00039",
+   "seq": 3,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "错发色号",
+   "top_match": 0.609,
+   "latency_ms": 7.67
+  },
+  {
+   "session_id": "S00039",
+   "seq": 5,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "错发色号",
+   "top_match": 0.757,
+   "latency_ms": 9.13
+  },
+  {
+   "session_id": "S00039",
+   "seq": 7,
+   "route": "local",
+   "items": 3,
+   "top_scene": "错发色号",
+   "top_match": 0.605,
+   "latency_ms": 9.47
+  },
+  {
+   "session_id": "S00040",
+   "seq": 1,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "仅退款疑似异常",
+   "top_match": 0.385,
+   "latency_ms": 8.35
+  },
+  {
+   "session_id": "S00040",
+   "seq": 3,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "仅退款疑似异常",
+   "top_match": 0.538,
+   "latency_ms": 10.0
+  },
+  {
+   "session_id": "S00040",
+   "seq": 5,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "仅退款疑似异常",
+   "top_match": 0.578,
+   "latency_ms": 11.21
+  },
+  {
+   "session_id": "S00040",
+   "seq": 7,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "仅退款疑似异常",
+   "top_match": 0.588,
+   "latency_ms": 11.43
+  },
+  {
+   "session_id": "S00041",
+   "seq": 1,
+   "route": "local",
+   "items": 3,
+   "top_scene": "比价与决策",
+   "top_match": 0.381,
+   "latency_ms": 6.66
+  },
+  {
+   "session_id": "S00041",
+   "seq": 4,
+   "route": "local",
+   "items": 3,
+   "top_scene": "套装搭配推荐",
+   "top_match": 0.3,
+   "latency_ms": 6.51
+  },
+  {
+   "session_id": "S00041",
+   "seq": 6,
+   "route": "local",
+   "items": 3,
+   "top_scene": "套装搭配推荐",
+   "top_match": 0.3,
+   "latency_ms": 5.84
+  },
+  {
+   "session_id": "S00042",
+   "seq": 1,
+   "route": "local",
+   "items": 3,
+   "top_scene": "保价申请被拒",
+   "top_match": 0.376,
+   "latency_ms": 6.88
+  },
+  {
+   "session_id": "S00042",
+   "seq": 4,
+   "route": "local",
+   "items": 3,
+   "top_scene": "保价申请被拒",
+   "top_match": 0.544,
+   "latency_ms": 8.18
+  },
+  {
+   "session_id": "S00042",
+   "seq": 6,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "保价申请被拒",
+   "top_match": 0.539,
+   "latency_ms": 8.91
+  },
+  {
+   "session_id": "S00043",
+   "seq": 1,
+   "route": "local",
+   "items": 3,
+   "top_scene": "催发货",
+   "top_match": 0.588,
+   "latency_ms": 6.03
+  },
+  {
+   "session_id": "S00043",
+   "seq": 4,
+   "route": "local",
+   "items": 3,
+   "top_scene": "好评回访",
+   "top_match": 0.2,
+   "latency_ms": 5.81
+  },
+  {
+   "session_id": "S00043",
+   "seq": 6,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "催发货",
+   "top_match": 0.559,
+   "latency_ms": 54.14
+  },
+  {
+   "session_id": "S00044",
+   "seq": 1,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "物流停滞疑似丢件",
+   "top_match": 0.607,
+   "latency_ms": 10.67
+  },
+  {
+   "session_id": "S00044",
+   "seq": 4,
+   "route": "local",
+   "items": 3,
+   "top_scene": "物流停滞疑似丢件",
+   "top_match": 0.761,
+   "latency_ms": 11.45
+  },
+  {
+   "session_id": "S00044",
+   "seq": 6,
+   "route": "local",
+   "items": 3,
+   "top_scene": "物流停滞疑似丢件",
+   "top_match": 0.601,
+   "latency_ms": 10.75
+  },
+  {
+   "session_id": "S00044",
+   "seq": 8,
+   "route": "local",
+   "items": 3,
+   "top_scene": "显示签收未收到",
+   "top_match": 0.3,
+   "latency_ms": 9.04
+  },
+  {
+   "session_id": "S00045",
+   "seq": 1,
+   "route": "local",
+   "items": 3,
+   "top_scene": "退款迟迟不到账",
+   "top_match": 0.452,
+   "latency_ms": 7.38
+  },
+  {
+   "session_id": "S00045",
+   "seq": 4,
+   "route": "local",
+   "items": 3,
+   "top_scene": "退款迟迟不到账",
+   "top_match": 0.439,
+   "latency_ms": 8.35
+  },
+  {
+   "session_id": "S00046",
+   "seq": 1,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "退货运费报销",
+   "top_match": 0.384,
+   "latency_ms": 6.78
+  },
+  {
+   "session_id": "S00046",
+   "seq": 4,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "大促价保补差",
+   "top_match": 0.47,
+   "latency_ms": 8.84
+  },
+  {
+   "session_id": "S00046",
+   "seq": 6,
+   "route": "local",
+   "items": 3,
+   "top_scene": "好评回访",
+   "top_match": 0.2,
+   "latency_ms": 6.37
+  },
+  {
+   "session_id": "S00046",
+   "seq": 8,
+   "route": "local",
+   "items": 3,
+   "top_scene": "退货运费报销",
+   "top_match": 0.376,
+   "latency_ms": 8.93
+  },
+  {
+   "session_id": "S00047",
+   "seq": 1,
+   "route": "local",
+   "items": 3,
+   "top_scene": "正品鉴别咨询",
+   "top_match": 0.447,
+   "latency_ms": 7.76
+  },
+  {
+   "session_id": "S00047",
+   "seq": 3,
+   "route": "local",
+   "items": 3,
+   "top_scene": "正品鉴别咨询",
+   "top_match": 0.529,
+   "latency_ms": 10.01
+  },
+  {
+   "session_id": "S00047",
+   "seq": 5,
+   "route": "local",
+   "items": 3,
+   "top_scene": "套装搭配推荐",
+   "top_match": 0.329,
+   "latency_ms": 11.49
+  },
+  {
+   "session_id": "S00048",
+   "seq": 1,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "退款迟迟不到账",
+   "top_match": 0.61,
+   "latency_ms": 10.59
+  },
+  {
+   "session_id": "S00048",
+   "seq": 4,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "退款迟迟不到账",
+   "top_match": 0.598,
+   "latency_ms": 9.89
+  },
+  {
+   "session_id": "S00048",
+   "seq": 6,
+   "route": "cloud",
+   "items": 0,
+   "top_scene": null,
+   "top_match": null,
+   "latency_ms": 7.01
+  },
+  {
+   "session_id": "S00049",
+   "seq": 1,
+   "route": "local",
+   "items": 3,
+   "top_scene": "催发货",
+   "top_match": 0.368,
+   "latency_ms": 17.98
+  },
+  {
+   "session_id": "S00049",
+   "seq": 4,
+   "route": "local",
+   "items": 3,
+   "top_scene": "好评回访",
+   "top_match": 0.2,
+   "latency_ms": 19.74
+  },
+  {
+   "session_id": "S00050",
+   "seq": 1,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "包裹破损",
+   "top_match": 0.415,
+   "latency_ms": 7.12
+  },
+  {
+   "session_id": "S00050",
+   "seq": 3,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "包裹破损",
+   "top_match": 0.555,
+   "latency_ms": 12.43
+  },
+  {
+   "session_id": "S00050",
+   "seq": 5,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "包裹破损",
+   "top_match": 0.55,
+   "latency_ms": 7.81
+  },
+  {
+   "session_id": "S00050",
+   "seq": 7,
+   "route": "local",
+   "items": 3,
+   "top_scene": "显示签收未收到",
+   "top_match": 0.3,
+   "latency_ms": 11.41
+  },
+  {
+   "session_id": "S00051",
+   "seq": 1,
+   "route": "local",
+   "items": 3,
+   "top_scene": "显示签收未收到",
+   "top_match": 0.652,
+   "latency_ms": 10.17
+  },
+  {
+   "session_id": "S00051",
+   "seq": 3,
+   "route": "local",
+   "items": 3,
+   "top_scene": "显示签收未收到",
+   "top_match": 0.784,
+   "latency_ms": 19.82
+  },
+  {
+   "session_id": "S00051",
+   "seq": 5,
+   "route": "local",
+   "items": 3,
+   "top_scene": "显示签收未收到",
+   "top_match": 0.5,
+   "latency_ms": 10.1
+  },
+  {
+   "session_id": "S00051",
+   "seq": 7,
+   "route": "local",
+   "items": 3,
+   "top_scene": "显示签收未收到",
+   "top_match": 0.5,
+   "latency_ms": 9.81
+  },
+  {
+   "session_id": "S00051",
+   "seq": 9,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "显示签收未收到",
+   "top_match": 0.646,
+   "latency_ms": 12.98
+  },
+  {
+   "session_id": "S00052",
+   "seq": 1,
+   "route": "local",
+   "items": 3,
+   "top_scene": "退款迟迟不到账",
+   "top_match": 0.459,
+   "latency_ms": 10.84
+  },
+  {
+   "session_id": "S00052",
+   "seq": 4,
+   "route": "local",
+   "items": 3,
+   "top_scene": "退款迟迟不到账",
+   "top_match": 0.445,
+   "latency_ms": 11.73
+  },
+  {
+   "session_id": "S00053",
+   "seq": 1,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "大促价保补差",
+   "top_match": 0.586,
+   "latency_ms": 9.63
+  },
+  {
+   "session_id": "S00053",
+   "seq": 3,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "大促价保补差",
+   "top_match": 0.581,
+   "latency_ms": 9.21
+  },
+  {
+   "session_id": "S00053",
+   "seq": 5,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "大促价保补差",
+   "top_match": 0.728,
+   "latency_ms": 12.46
+  },
+  {
+   "session_id": "S00053",
+   "seq": 7,
+   "route": "local",
+   "items": 3,
+   "top_scene": "好评回访",
+   "top_match": 0.2,
+   "latency_ms": 19.57
+  },
+  {
+   "session_id": "S00054",
+   "seq": 1,
+   "route": "local",
+   "items": 3,
+   "top_scene": "错发色号",
+   "top_match": 0.619,
+   "latency_ms": 14.03
+  },
+  {
+   "session_id": "S00054",
+   "seq": 3,
+   "route": "local",
+   "items": 3,
+   "top_scene": "错发色号",
+   "top_match": 0.61,
+   "latency_ms": 8.02
+  },
+  {
+   "session_id": "S00054",
+   "seq": 5,
+   "route": "local",
+   "items": 3,
+   "top_scene": "错发色号",
+   "top_match": 0.763,
+   "latency_ms": 9.95
+  },
+  {
+   "session_id": "S00054",
+   "seq": 7,
+   "route": "local",
+   "items": 3,
+   "top_scene": "好评回访",
+   "top_match": 0.2,
+   "latency_ms": 10.24
+  },
+  {
+   "session_id": "S00055",
+   "seq": 1,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "大促价保补差",
+   "top_match": 0.587,
+   "latency_ms": 11.93
+  },
+  {
+   "session_id": "S00055",
+   "seq": 3,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "大促价保补差",
+   "top_match": 0.582,
+   "latency_ms": 11.65
+  },
+  {
+   "session_id": "S00055",
+   "seq": 5,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "大促价保补差",
+   "top_match": 0.729,
+   "latency_ms": 20.3
+  },
+  {
+   "session_id": "S00055",
+   "seq": 7,
+   "route": "cloud",
+   "items": 0,
+   "top_scene": null,
+   "top_match": null,
+   "latency_ms": 9.22
+  },
+  {
+   "session_id": "S00056",
+   "seq": 1,
+   "route": "local",
+   "items": 3,
+   "top_scene": "退款迟迟不到账",
+   "top_match": 0.452,
+   "latency_ms": 10.24
+  },
+  {
+   "session_id": "S00056",
+   "seq": 4,
+   "route": "local",
+   "items": 3,
+   "top_scene": "退款迟迟不到账",
+   "top_match": 0.44,
+   "latency_ms": 11.05
+  },
+  {
+   "session_id": "S00057",
+   "seq": 1,
+   "route": "local",
+   "items": 3,
+   "top_scene": "催发货",
+   "top_match": 0.367,
+   "latency_ms": 6.73
+  },
+  {
+   "session_id": "S00057",
+   "seq": 4,
+   "route": "local",
+   "items": 3,
+   "top_scene": "好评回访",
+   "top_match": 0.2,
+   "latency_ms": 7.54
+  },
+  {
+   "session_id": "S00058",
+   "seq": 1,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "泛红刺痒",
+   "top_match": 0.473,
+   "latency_ms": 8.18
+  },
+  {
+   "session_id": "S00058",
+   "seq": 3,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "泛红刺痒",
+   "top_match": 0.609,
+   "latency_ms": 14.55
+  },
+  {
+   "session_id": "S00058",
+   "seq": 5,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "泛红刺痒",
+   "top_match": 0.5,
+   "latency_ms": 14.61
+  },
+  {
+   "session_id": "S00058",
+   "seq": 7,
+   "route": "cloud",
+   "items": 3,
+   "top_scene": "泛红刺痒",
+   "top_match": 0.565,
+   "latency_ms": 11.73
+  }
+ ]
+}

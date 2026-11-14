@@ -61,7 +61,51 @@ function PanelResizer({ width, onChange }) {
   )
 }
 
-export default function PluginPanel({ trajectory, analysis, analyzing, learnVersion, onOpenBot }) {
+const PLATFORM_LABEL = { taobao: '淘宝', jd: '京东', douyin: '抖音' }
+
+function fmtRemain(sec) {
+  if (sec == null) return '—'
+  const s = Math.round(sec)
+  const m = Math.floor(Math.abs(s) / 60)
+  const r = Math.abs(s) % 60
+  return `${s < 0 ? '-' : ''}${m}:${String(r).padStart(2, '0')}`
+}
+
+// 接待雷达：一行统计 + 会话芯片（平台/剩余时间/风险色）
+function QueueRadar({ queue, queueAt, nowTick, current, routing, onSelect }) {
+  if (!queue) return null
+  const pending = (queue.items || []).filter(i => i.reply_status === 'pending')
+  const elapsed = Math.max(0, (nowTick - queueAt) / 1000)
+  const live = pending.map(i => ({ ...i, live: (i.remaining_sec ?? 0) - elapsed }))
+  const stats = queue.stats || {}
+  const cloud = (routing?.total || 0) >= 10
+    ? `${Math.round((routing?.cloud_ratio || 0) * 100)}%` : '—'
+  return (
+    <div className="queue-radar">
+      <div className="qr-stats">
+        <span>待回 <b>{stats.pending ?? pending.length}</b></span>
+        <span className={(stats.overdue || 0) ? 'warn' : ''}>已超时 <b>{stats.overdue ?? 0}</b></span>
+        <span className={(stats.due_soon || 0) ? 'warn' : ''}>即将超时 <b>{stats.due_soon ?? 0}</b></span>
+        <span>上云 <b>{cloud}</b></span>
+      </div>
+      <div className="qr-chips">
+        {live.slice(0, 5).map(i => (
+          <button key={i.session_id}
+            className={`qr-chip ${i.session_id === current ? 'active' : ''} ${i.live <= 0 ? 'overdue' : i.live <= 60 ? 'soon' : ''}`}
+            onClick={() => onSelect?.(i.session_id)}
+            title={`${PLATFORM_LABEL[i.platform] || i.platform} · ${i.scene_minor}`}>
+            <em>{PLATFORM_LABEL[i.platform] || i.platform}</em>
+            <span>{(i.buyer_nick || '').slice(0, 4)}</span>
+            <b>{fmtRemain(i.live)}</b>
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+export default function PluginPanel({ trajectory, analysis, analyzing, learnVersion, onOpenBot,
+                                       sessions = [], onSelectSession, sentVersion = 0 }) {
   const [ticketDone, setTicketDone] = useState(null)
   const [escDone, setEscDone] = useState(null)
   const [pending, setPending] = useState('')
@@ -78,6 +122,13 @@ export default function PluginPanel({ trajectory, analysis, analyzing, learnVers
   const [memoryCases, setMemoryCases] = useState(null)
   const [memoryStats, setMemoryStats] = useState(null)
   const [memoryBusy, setMemoryBusy] = useState(false)
+  const [queue, setQueue] = useState(null)
+  const [queueAt, setQueueAt] = useState(0)
+  const [nowTick, setNowTick] = useState(Date.now())
+  const [routing, setRouting] = useState(null)
+  const [suggestion, setSuggestion] = useState(null)
+  const [sugIndex, setSugIndex] = useState(0)
+  const [showWhy, setShowWhy] = useState(false)
   const [panelWidth, setPanelWidth] = useState(() => {
     const v = parseInt(localStorage.getItem('panelWidth') || '', 10)
     return Math.min(MAX_PANEL_W, Math.max(MIN_PANEL_W, v || DEFAULT_PANEL_W))
@@ -168,6 +219,31 @@ export default function PluginPanel({ trajectory, analysis, analyzing, learnVers
     api.commitments('open').then(d => setGlobalOpen(d.total_open)).catch(() => {})
   }, [promiseSessionId, closedPromises])
 
+  // 接待雷达：队列 + 上云比例（5 秒刷新；倒计时本地 tick）
+  useEffect(() => {
+    let alive = true
+    const load = () => {
+      api.queue('all', 20).then(d => {
+        if (alive) { setQueue(d); setQueueAt(Date.now()) }
+      }).catch(() => {})
+      api.routingMetrics().then(d => { if (alive) setRouting(d) }).catch(() => {})
+    }
+    load()
+    const t = setInterval(load, 5000)
+    return () => { alive = false; clearInterval(t) }
+  }, [sentVersion])
+  useEffect(() => {
+    const t = setInterval(() => setNowTick(Date.now()), 1000)
+    return () => clearInterval(t)
+  }, [])
+
+  // 本地候选素材：会话变化/发送后刷新
+  useEffect(() => {
+    if (!promiseSessionId) { setSuggestion(null); return }
+    setSugIndex(0)
+    api.suggestions(promiseSessionId).then(setSuggestion).catch(() => setSuggestion(null))
+  }, [promiseSessionId, sentVersion])
+
   const doConsolidate = () => {
     if (memoryBusy) return
     setMemoryBusy(true)
@@ -204,6 +280,8 @@ export default function PluginPanel({ trajectory, analysis, analyzing, learnVers
   const escalation = analysis?.action_assist?.escalation
   const compliance = analysis?.action_assist?.compliance
   const promises = analysis?.action_assist?.promises
+  const sugItems = suggestion?.items || []
+  const sugItem = sugItems.length ? sugItems[Math.min(sugIndex, sugItems.length - 1)] : null
 
   const useReply = (text) => window.dispatchEvent(new CustomEvent('use-reply', { detail: text }))
 
@@ -290,6 +368,9 @@ export default function PluginPanel({ trajectory, analysis, analyzing, learnVers
       </div>
       <div className="plugin-scroll">
 
+        <QueueRadar queue={queue} queueAt={queueAt} nowTick={nowTick}
+          current={sessionId} routing={routing} onSelect={onSelectSession} />
+
         {/* 风险横幅 */}
         <div className="risk-banner" style={{ background: riskMeta.color }}>
           风险等级：{riskMeta.label}
@@ -310,38 +391,38 @@ export default function PluginPanel({ trajectory, analysis, analyzing, learnVers
                 </span>
               </div>
               <Sparkline data={a.emotion_curve} forecast={analysis?.forecast?.forecast} />
-              {a.emotion_curve?.length > 1 && (
-                <div className="zero-token-hint">逐句曲线由本地情感层生成 · 0 LLM token</div>
-              )}
 
               {/* 情绪时光机：升级风险分解 + 外推 + 反事实（0 token 规则估算） */}
               {analysis?.forecast && (
-                <div className="forecast-block">
-                  <div className="fc-row">
-                    <span className="fc-label">升级风险</span>
-                    <span className={`fc-level fc-${analysis.forecast.risk.level}`}>
-                      {analysis.forecast.risk.level} · {analysis.forecast.risk.score}
-                    </span>
-                    {analysis.forecast.forecast?.length > 0 && (
-                      <span className="fc-next">
-                        预测下 {analysis.forecast.forecast.length} 轮：{analysis.forecast.forecast.join(' → ')}
+                <details className="inline-more">
+                  <summary>情绪时光机 · 升级风险</summary>
+                  <div className="forecast-block">
+                    <div className="fc-row">
+                      <span className="fc-label">升级风险</span>
+                      <span className={`fc-level fc-${analysis.forecast.risk.level}`}>
+                        {analysis.forecast.risk.level} · {analysis.forecast.risk.score}
                       </span>
-                    )}
-                  </div>
-                  {analysis.forecast.risk.factors?.length > 0 && (
-                    <div className="fc-factors">
-                      {analysis.forecast.risk.factors.slice(0, 4).map((f, i) => (
-                        <span className="fc-factor" key={i} title={f.evidence}>
-                          {f.name} <b>+{f.weight}</b>
+                      {analysis.forecast.forecast?.length > 0 && (
+                        <span className="fc-next">
+                          预测下 {analysis.forecast.forecast.length} 轮：{analysis.forecast.forecast.join(' → ')}
                         </span>
-                      ))}
+                      )}
                     </div>
-                  )}
-                  {analysis.forecast.counterfactual?.applicable && (
-                    <div className="fc-cf">🔁 {analysis.forecast.counterfactual.note}</div>
-                  )}
-                  <div className="fc-note">{analysis.forecast.note}</div>
-                </div>
+                    {analysis.forecast.risk.factors?.length > 0 && (
+                      <div className="fc-factors">
+                        {analysis.forecast.risk.factors.slice(0, 4).map((f, i) => (
+                          <span className="fc-factor" key={i} title={f.evidence}>
+                            {f.name} <b>+{f.weight}</b>
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    {analysis.forecast.counterfactual?.applicable && (
+                      <div className="fc-cf">🔁 {analysis.forecast.counterfactual.note}</div>
+                    )}
+                    <div className="fc-note">{analysis.forecast.note}</div>
+                  </div>
+                </details>
               )}
               {a.scene && (
                 <div className="scene-chip">
@@ -357,6 +438,48 @@ export default function PluginPanel({ trajectory, analysis, analyzing, learnVers
             </>
           ) : <div className="waiting">等待 AI 分析…</div>}
         </section>
+
+        {/* 本会话素材：一条主建议 + 换一版 + 看依据（不自动发送） */}
+        <section className="card suggestion-card">
+          <div className="card-title">
+            ⚡ 本会话素材
+            {suggestion && (
+              <span className={`sg-route ${suggestion.route}`}>
+                {suggestion.route === 'local' ? '本地可发'
+                  : suggestion.route === 'cloud' ? '云端增强' : '需澄清'}
+              </span>
+            )}
+          </div>
+          {sugItem ? (
+            <>
+              <div className="sg-text">{sugItem.text}</div>
+              <div className="sg-meta">
+                {sugItem.source} · 匹配 {sugItem.match}
+                {sugItem.missing?.length ? ` · 需补充：${sugItem.missing.join('、')}` : ''}
+              </div>
+              <div className="sg-actions">
+                <button className="sg-insert" disabled={!sugItem.sendable}
+                  onClick={() => window.dispatchEvent(new CustomEvent('use-reply', { detail: sugItem.text }))}>
+                  {sugItem.sendable ? '插入并编辑' : '需补充信息'}
+                </button>
+                {sugItems.length > 1 && (
+                  <button onClick={() => setSugIndex((sugIndex + 1) % sugItems.length)}>换一版</button>
+                )}
+                <button onClick={() => setShowWhy(v => !v)}>看依据</button>
+              </div>
+              {showWhy && (
+                <div className="sg-why">
+                  阶段：{suggestion.stage} · 槽位：{Object.keys(sugItem.slots || {}).join('、') || '无'} · {suggestion.reason}
+                </div>
+              )}
+            </>
+          ) : (
+            <div className="waiting">{suggestion?.reason || '暂无匹配素材'}</div>
+          )}
+        </section>
+
+        <details className="more-panel">
+          <summary>更多：轨迹 / 合规 / 承诺 / 话术 / 知识</summary>
 
         {/* 买家全轨迹卡片 */}
         <section className="card">
@@ -474,7 +597,9 @@ export default function PluginPanel({ trajectory, analysis, analyzing, learnVers
           )) : (
             <div className="waiting">
               {analysis?.pending_llm
-                ? '⚡ 本地层已就绪（0 token）· AI 精修回复生成中…'
+                ? (suggestion?.route === 'local'
+                    ? '本地可发：见上方「本会话素材」（本次不调用云端）'
+                    : '⚡ 本地层已就绪（0 token）· AI 精修回复生成中…')
                 : '等待 AI 分析…'}
             </div>
           )}
@@ -954,6 +1079,7 @@ export default function PluginPanel({ trajectory, analysis, analyzing, learnVers
             )}
           </section>
         )}
+        </details>
       </div>
     </aside>
   )

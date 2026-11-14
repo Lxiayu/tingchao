@@ -62,7 +62,9 @@ CREATE TABLE sessions (
     session_id TEXT PRIMARY KEY, buyer_nick TEXT,
     scene_major TEXT, scene_minor TEXT,
     msg_count INTEGER, start_time TEXT, end_time TEXT,
-    order_id TEXT, ticket_id TEXT, has_image INTEGER
+    order_id TEXT, ticket_id TEXT, has_image INTEGER,
+    platform TEXT, sla_policy TEXT, last_buyer_at TEXT, last_agent_at TEXT,
+    reply_status TEXT, conversation_version INTEGER DEFAULT 1
 );
 CREATE INDEX idx_chat_session ON chat_messages(session_id);
 CREATE INDEX idx_chat_buyer ON chat_messages(buyer_nick);
@@ -281,6 +283,10 @@ def run_etl(xlsx_path=XLSX_PATH, db_path=DB_PATH):
         for t in ("chat_messages", "orders", "tickets", "sessions")
     }
     con.close()
+    # 回填工作台字段（平台/SLA/最后消息/回复状态）；仅对默认库执行
+    if Path(db_path).resolve() == Path(DB_PATH).resolve():
+        from . import workbench
+        workbench.backfill_sessions()
     return stats
 
 
