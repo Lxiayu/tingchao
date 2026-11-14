@@ -27,3 +27,12 @@ MODEL_HEAVY = os.getenv("MODEL_HEAVY", "qwen-max")        # 复杂风险仲裁�
 
 # 无 API Key 时自动进入 mock 模式（保证系统随时可演示）
 LLM_MOCK = os.getenv("LLM_MOCK", "").lower() in ("1", "true") or not DASHSCOPE_API_KEY
+
+# LLM 调用韧性（现场演示防卡死）：连接超时 / 读超时 / 重试 / 降级恢复探测间隔
+LLM_TIMEOUT_SECONDS = float(os.getenv("LLM_TIMEOUT", "20"))          # 连接超时（快速失败）
+LLM_READ_TIMEOUT_SECONDS = float(os.getenv("LLM_READ_TIMEOUT", "60"))  # 读超时（长回复留余量）
+LLM_MAX_ATTEMPTS = int(os.getenv("LLM_MAX_ATTEMPTS", "3"))
+LLM_RECOVERY_PROBE_SECONDS = float(os.getenv("LLM_RECOVERY_PROBE_SECONDS", "120"))
+
+# RAG 开关（A/B 评测用：置 1 时完全不注入知识库，其余流程不变）
+RAG_DISABLED = os.getenv("RAG_DISABLED", "").lower() in ("1", "true")

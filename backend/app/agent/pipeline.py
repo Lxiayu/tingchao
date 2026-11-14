@@ -15,7 +15,7 @@ Token 优化：情绪曲线不进 LLM 输出；轨迹压缩 ~200 token；场景�
 from datetime import datetime
 
 from .. import (actions, compliance, config, db, emotion_forecast, guardrail,
-                learning, promises, rag, scene, sentiment, trajectory)
+                learning, memory, promises, rag, scene, sentiment, trajectory)
 from ..llm import chat_json, usage_stats, use_mock
 from . import prompts
 
@@ -99,7 +99,10 @@ def _local_bundle(traj: dict, messages: list) -> dict:
             traj["session"]["session_id"], scene_pred["minor"], traj),
         "escalation": actions.build_escalation(risk_name, traj["risk_signals"]),
         "compliance": _compliance_for(traj, messages),
-        "promises": promises.build_promise_ledger(messages),
+        "promises": promises.build_promise_ledger(
+            messages,
+            session_id=traj["session"]["session_id"],
+            buyer_nick=traj.get("buyer_nick") or ""),
         "forecast": emotion_forecast.build_forecast(
             local["curve"],
             risk_signals=traj["risk_signals"],
@@ -177,20 +180,36 @@ def analyze_session(session_id: str, upto_seq: int | None = None) -> dict:
                      f"（{local['score']}，趋势{local['trend']}）")
     scene_hint = f"{scene_pred['major']}/{scene_pred['minor']}（{scene_pred['method']}）"
 
-    # RAG 知识检索（0 LLM token，embedding 检索）
+    # RAG 知识检索（0 LLM token，混合检索：向量 + 关键词）
     buyer_texts = [m["text"] for m in messages if m["role"] == "买家" and m["text"]]
     rag_query = f"{scene_pred['major']} {scene_pred['minor']} {' '.join(buyer_texts[-3:])}"
-    rag_results = rag.retrieve(rag_query, top_k=3, scene_hint=scene_pred["minor"])
-    rag_context = rag.format_context(rag_results, max_chars=1200)
+    if config.RAG_DISABLED:  # A/B 评测的无 RAG 条件：完全不注入知识库
+        rag_results, rag_covered, rag_context = [], False, ""
+    else:
+        rag_results = rag.retrieve(rag_query, top_k=3, scene_hint=scene_pred["minor"])
+        # 阈值降级：检索不到足够相关的知识时，明确告知 LLM"未覆盖"，
+        # 防止拿泛化 SOP 硬套、编造具体政策数字。
+        # mock 模式用关键词检索（分数量级不同），有结果即视为覆盖。
+        covered_threshold = 0.0 if config.LLM_MOCK else 0.30
+        rag_covered = bool(rag_results) and rag_results[0]["score"] >= covered_threshold
+        if rag_covered:
+            rag_context = rag.format_context(rag_results, max_chars=1200)
+        else:
+            rag_context = ("【知识库未覆盖】本次检索未命中与本场景直接相关的知识条目。"
+                           "禁止给出具体时效/金额/政策数字，使用通用表述（如“尽快”“第一时间”）。")
 
     # 本店偏好规则（来自客服历史编辑，0 token 检索）
     learning_context = learning.build_learning_context(
         scene_pred["minor"], local["emotion"], limit=3)
 
+    # 案例记忆（已验证处置经验，0 token 检索；无案例时返回空）
+    memory_context = memory.build_memory_context(
+        scene_pred["minor"], buyer_texts[-1] if buyer_texts else "", limit=3)
+
     llm_out = chat_json(
         prompts.ANALYZE_SYSTEM,
         prompts.build_analyze_user(compact, dialogue, local_summary, scene_hint,
-                                   rag_context, learning_context),
+                                   rag_context, learning_context, memory_context),
         tier="main",
     )
     if not isinstance(llm_out, dict):
@@ -226,6 +245,12 @@ def analyze_session(session_id: str, upto_seq: int | None = None) -> dict:
             r["text"] = guardrail.rewrite(text, check["hits"])
         r["compliance"] = {"checked": True, "rewritten": not check["passed"],
                            "hits": [h["type"] for h in check["hits"]]}
+        # 接地检查（0 token）：依据 = 轨迹摘要 + 对话原文 + 轨迹事实语料（日期/金额/单号）
+        # + 完整检索文本（而非截断后的 prompt 上下文），避免误判
+        grounding_sources = ([compact, dialogue,
+                              trajectory.grounding_facts(traj, messages)]
+                             + [x["text"] for x in rag_results])
+        r["grounding"] = guardrail.check_grounding(r["text"], grounding_sources)
 
     emotion = llm_out.get("emotion", "中性")
     llm_out.setdefault("strategy", prompts.EMOTION_STRATEGIES.get(emotion, ""))
@@ -259,6 +284,7 @@ def analyze_session(session_id: str, upto_seq: int | None = None) -> dict:
             "latency_ms": local["latency_ms"],
             "tokens": 0,
             "scene_method": scene_pred["method"],
+            "rag_covered": rag_covered,
             "rag_sources": [{"source": r["source"], "score": round(r["score"], 3)} for r in rag_results],
         },
         "forecast": b["forecast"],

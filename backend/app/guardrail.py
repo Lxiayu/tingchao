@@ -81,3 +81,135 @@ def rewrite(text: str, hits: list) -> str:
     if has_medical:
         out = out.rstrip() + " " + REFERRAL
     return out
+
+
+# ─── 接地检查（grounding）：数字/时效/日期断言是否有来源依据 ───
+# 回复中的日期、时间、金额、时效断言，必须能在知识库片段、轨迹摘要、对话原文
+# 或轨迹事实语料中找到依据；否则标注"待核实"，交由客服人工确认。
+CLAIM_UNITS = r"(?:个工作日|工作日|小时|分钟|天|日|元|块|折|%|倍|h|H)"
+CLAIM_PATTERN = re.compile(
+    r"[¥￥]\s*\d+(?:\.\d+)?"                                   # ¥799.0
+    r"|\d+(?:\.\d+)?\s*" + CLAIM_UNITS + r"(?![A-Za-z])"       # 24小时 / 3个工作日 / 24h
+)
+
+# 日期/时间形态：先于时长断言抽取，避免"5月18日"里的"18日"被当成时长误判。
+# 独立"N日"排除"N日内"这类时效表述（如"30日内报告"）。
+DATE_PATTERNS = [
+    ("ymd", re.compile(r"\d{4}\s*[-/年]\s*\d{1,2}\s*[-/月]\s*\d{1,2}\s*日?")),
+    ("md", re.compile(r"(?<!\d)\d{1,2}\s*月\s*\d{1,2}\s*日")),
+    ("d", re.compile(r"(?<![\d月/\-])\d{1,2}\s*日(?!\s*[内前])")),
+    ("time", re.compile(r"(?<!\d)\d{1,2}\s*[:：]\s*\d{2}(?!\d)")),
+]
+
+
+# 流水号/交易号类单号：回复里出现但事实语料中没有 → 视为疑似虚构
+SERIAL_PATTERN = re.compile(
+    r"(?:流水号|交易号|凭证号|回执号)[:：\s]*([A-Za-z0-9]{8,})")
+
+
+def _normalize_claim_text(text: str) -> str:
+    """归一化数字断言文本：去空白、"个工作日/个小时"与"工作日/小时"等价。"""
+    text = re.sub(r"\s+", "", text or "")
+    return (text.replace("个工作日", "工作日")
+                .replace("个小时", "小时"))
+
+
+def extract_claims(text: str) -> list[str]:
+    """抽取数字+单位断言（去重保序）。日期由 _extract_dates 单独处理。"""
+    seen, out = set(), []
+    for m in CLAIM_PATTERN.finditer(text or ""):
+        token = _normalize_claim_text(m.group(0))
+        if token not in seen:
+            seen.add(token)
+            out.append(token)
+    return out
+
+
+def _extract_dates(text: str) -> list[dict]:
+    """抽取日期/时间片段（长模式优先，去除重叠）。"""
+    matches = []
+    for kind, pat in DATE_PATTERNS:
+        for m in pat.finditer(text or ""):
+            matches.append({"kind": kind, "raw": m.group(0),
+                            "start": m.start(), "end": m.end()})
+    matches.sort(key=lambda x: (x["start"], -(x["end"] - x["start"])))
+    kept, last_end = [], -1
+    for m in matches:
+        if m["start"] >= last_end:
+            kept.append(m)
+            last_end = m["end"]
+    return kept
+
+
+def _has_md(month: int, day: int, corpus: str) -> bool:
+    """语料中是否存在 月/日 组合（05-18 / 5月18日 / 5/18 等）。"""
+    return bool(re.search(
+        rf"(?:^|[^\d])0?{month}\s*[-/月.]\s*0?{day}(?!\d)", corpus))
+
+
+def _date_grounded(kind: str, raw: str, corpus: str) -> bool:
+    nums = [int(x) for x in re.findall(r"\d+", raw)]
+    if not nums:
+        return False
+    if kind == "time":
+        hh, mm = nums[0], nums[1] if len(nums) > 1 else 0
+        return bool(re.search(rf"(?<!\d)0?{hh}\s*[:：]\s*{mm:02d}(?!\d)", corpus))
+    if kind == "ymd" and len(nums) >= 3:
+        return _has_md(nums[1], nums[2], corpus)
+    if kind == "md" and len(nums) >= 2:
+        return _has_md(nums[0], nums[1], corpus)
+    day = nums[0]  # 独立"N日"：语料里任何一天是 N 号即视为有依据
+    return bool(re.search(rf"(?:[-/月]\s*0?{day}(?!\d))|(?<!\d)0?{day}\s*日", corpus))
+
+
+def _number_grounded(num: str, corpus: str) -> bool:
+    """金额数字匹配：15 ↔ 15.0 ↔ 15.00。"""
+    base = num.rstrip("0").rstrip(".") if "." in num else num
+    if not base:
+        return False
+    return bool(re.search(rf"(?<![\d.]){re.escape(base)}(?:\.0+)?(?![\d])", corpus))
+
+
+def _claim_grounded(token: str, corpus: str, corpus_compact: str) -> bool:
+    m = re.match(r"^[¥￥]?(\d+(?:\.\d+)?)(.*)$", token)
+    if not m:
+        return token in corpus_compact
+    num, unit = m.group(1), m.group(2)
+    if unit in ("元", "块", ""):      # 金额：数值匹配（兼容 15 ↔ 15.0）
+        return _number_grounded(num, corpus)
+    return token in corpus_compact    # 时效/折扣：归一化 token 匹配
+
+
+def check_grounding(text: str, sources: list[str]) -> dict:
+    """检查回复断言的来源依据（0 token）。
+
+    Args:
+        text: 待检查的回复文本
+        sources: 依据文本列表（知识库片段 / 轨迹摘要 / 对话原文 / 轨迹事实语料）
+    Returns:
+        {"passed": bool, "claims": [...], "ungrounded": [...]}
+    """
+    text = text or ""
+    corpus = re.sub(r"\s+", " ", " ".join(s for s in (sources or []) if s)).strip()
+    corpus_compact = _normalize_claim_text(corpus)
+    dates = _extract_dates(text)
+    residual = text
+    for d in sorted(dates, key=lambda x: x["start"], reverse=True):
+        residual = residual[:d["start"]] + " " + residual[d["end"]:]
+    claims = extract_claims(residual)
+    ungrounded = []
+    for d in dates:
+        if not _date_grounded(d["kind"], d["raw"], corpus):
+            ungrounded.append(d["raw"].strip())
+    for c in claims:
+        if not _claim_grounded(c, corpus, corpus_compact):
+            ungrounded.append(c)
+    for m in SERIAL_PATTERN.finditer(text):
+        serial = m.group(1)
+        if serial not in corpus_compact:
+            ungrounded.append(f"流水号 {serial}")
+    if not dates and not claims and not SERIAL_PATTERN.search(text):
+        return {"passed": True, "claims": [], "ungrounded": []}
+    return {"passed": not ungrounded,
+            "claims": [d["raw"].strip() for d in dates] + claims,
+            "ungrounded": ungrounded}

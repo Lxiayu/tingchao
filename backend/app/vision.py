@@ -11,7 +11,8 @@ import json
 import os
 import re
 
-from . import config
+from . import compliance, config
+from .llm import use_mock
 
 VISION_MODEL = os.getenv("MODEL_VISION", "qwen3-vl-plus")
 CATEGORIES = ("破损", "色号对比", "皮肤状况", "物流面单", "其他")
@@ -36,9 +37,13 @@ _client = None
 def _get_client():
     global _client
     if _client is None:
+        import httpx
         from openai import OpenAI
         _client = OpenAI(api_key=config.DASHSCOPE_API_KEY,
-                         base_url=config.DASHSCOPE_BASE_URL)
+                         base_url=config.DASHSCOPE_BASE_URL,
+                         timeout=httpx.Timeout(connect=10.0, read=60.0,
+                                               write=10.0, pool=10.0),
+                         max_retries=0)
     return _client
 
 
@@ -64,7 +69,7 @@ def _normalize(raw) -> dict:
 
 def analyze_image(image_bytes: bytes, mime: str = "image/jpeg") -> dict:
     """分析单张图片，返回归一化结果（含 error 字段表示未成功解析）。"""
-    if config.LLM_MOCK:
+    if use_mock():
         return {**_normalize(None), "error": "Mock 模式：未配置 API Key，图片解析未执行"}
     if not image_bytes:
         return {**_normalize(None), "error": "空图片"}
@@ -91,6 +96,8 @@ def analyze_image(image_bytes: bytes, mime: str = "image/jpeg") -> dict:
             m = re.search(r"\{.*\}", text, re.S)
             parsed = json.loads(m.group(0)) if m else None
         out = _normalize(parsed)
+        # 多模态不良反应取证：皮肤类图片 → 建议法定分级（辅助工单定级）
+        out["adverse_assessment"] = compliance.assess_adverse_image(out)
         if resp.usage:
             out["usage"] = {"model": VISION_MODEL, "tokens": resp.usage.total_tokens}
         return out

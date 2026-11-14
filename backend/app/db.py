@@ -6,8 +6,13 @@ from .config import DB_PATH
 
 
 def get_con():
-    con = sqlite3.connect(DB_PATH)
+    # timeout + WAL：FastAPI 线程池并发写（提交工单/状态流转）时避免 database is locked
+    con = sqlite3.connect(DB_PATH, timeout=5)
     con.row_factory = sqlite3.Row
+    try:
+        con.execute("PRAGMA journal_mode=WAL")
+    except sqlite3.OperationalError:
+        pass
     return con
 
 

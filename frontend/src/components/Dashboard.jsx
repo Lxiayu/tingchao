@@ -36,11 +36,13 @@ function RiskBar({ label, count, total, color }) {
 
 export default function Dashboard({ onJumpToSession }) {
   const [data, setData] = useState(null)
+  const [commitments, setCommitments] = useState(null)
   const [loading, setLoading] = useState(true)
   const [tab, setTab] = useState('overview')   // overview | workflow
 
   const reload = useCallback(() => {
     api.dashboard().then(setData).catch(console.error)
+    api.commitments('open').then(setCommitments).catch(() => setCommitments({ items: [], total_open: 0 }))
   }, [])
 
   useEffect(() => {
@@ -52,6 +54,12 @@ export default function Dashboard({ onJumpToSession }) {
     const next = NEXT_STATUS[ev.status]
     if (!next) return
     api.setRiskStatus(ev.session_id, next).then(reload).catch(console.error)
+  }
+
+  const closeCommitment = (id) => {
+    api.closeCommitment(id).then(() => {
+      api.commitments('open').then(setCommitments).catch(() => {})
+    }).catch(console.error)
   }
 
   if (loading) return <div className="dashboard loading">加载看板数据…</div>
@@ -178,6 +186,59 @@ export default function Dashboard({ onJumpToSession }) {
           <div className="clock-note">升级风险分为 0-token 本地层估算（前 60% 对话即可预警，平均提前 1.2 轮）</div>
         </section>
 
+        {/* 服务承诺台账（跨会话） */}
+        <section className="dash-card">
+          <h3>📌 服务承诺台账 <span className="dash-badge">{commitments?.total_open ?? 0}</span></h3>
+          <div className="commitment-list">
+            {(commitments?.items || []).map((c) => (
+              <div
+                className={`commitment-row ${String(c.status).startsWith('已到期') ? 'expired' : ''}`}
+                key={c.id}
+                title="点击查看该会话"
+                onClick={() => onJumpToSession(c.session_id)}
+              >
+                <div className="cm-main">
+                  <div className="cm-line1">
+                    <span className="cm-promise">「{c.promise}」</span>
+                    <span className="cm-snippet">{c.snippet}</span>
+                  </div>
+                  <div className="cm-meta">
+                    {c.buyer_nick || '买家'} · {c.session_id}
+                    {c.scene_minor ? ` · ${c.scene_minor}` : ''}
+                    {' · '}承诺时限 {c.deadline_at || '待确认'}
+                    {' · '}<span className="cm-go">点击查看会话 ›</span>
+                  </div>
+                </div>
+                <div className="cm-right">
+                  <span className={`cm-status ${String(c.status).startsWith('已到期') ? 'expired' : 'pending'}`}>
+                    {String(c.status).replace('（建议核查兑现情况）', '')}
+                  </span>
+                  <button
+                    className="cm-close"
+                    onClick={(e) => { e.stopPropagation(); closeCommitment(c.id) }}
+                  >关闭</button>
+                </div>
+              </div>
+            ))}
+            {!commitments?.items?.length && <div className="waiting">暂无未关闭承诺</div>}
+          </div>
+          <div className="clock-note">跨会话台账 · 办结即关闭；仅作服务自查，不作处罚依据</div>
+        </section>
+
+        {/* 工单积压 */}
+        <section className="dash-card">
+          <h3>工单积压统计</h3>
+          <div className="ticket-stats">
+            {data.ticket_backlog.map((t, i) => (
+              <div className="ts-row" key={i}>
+                <span className="ts-type">{t.ticket_type}</span>
+                <span className={`ts-status ${t.status === '已完结' ? 'done' : 'open'}`}>{t.status}</span>
+                <span className="ts-n">{t.n}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+
         {/* 风险事件列表（核心） */}
         <section className="dash-card wide">
           <h3>风险事件跟踪 <span className="dash-badge">{data.risk_events.length}</span></h3>
@@ -214,20 +275,6 @@ export default function Dashboard({ onJumpToSession }) {
                 </div>
               )
             })}
-          </div>
-        </section>
-
-        {/* 工单积压 */}
-        <section className="dash-card">
-          <h3>工单积压统计</h3>
-          <div className="ticket-stats">
-            {data.ticket_backlog.map((t, i) => (
-              <div className="ts-row" key={i}>
-                <span className="ts-type">{t.ticket_type}</span>
-                <span className={`ts-status ${t.status === '已完结' ? 'done' : 'open'}`}>{t.status}</span>
-                <span className="ts-n">{t.n}</span>
-              </div>
-            ))}
           </div>
         </section>
       </div>

@@ -8,31 +8,36 @@
 import json
 from datetime import datetime
 
-from . import db
+from . import db, memory
 
 # 场景 → 工单类型映射
+# 键必须与 scene.TAXONOMY 的小类名完全一致（tests/test_actions.py 有不变式测试）。
+# 曾经的简写键（"七天无理由"/"少件"等）与分类体系对不上，导致 31/138 会话
+# 工单预填静默失效——不要再引入别名。
 SCENE_TICKET_MAP = {
     "漏发赠品": {"ticket_type": "补发换货", "reason": "补发-直播承诺赠品"},
     "错发色号": {"ticket_type": "补发换货", "reason": "换货-错发色号"},
     "少发正装": {"ticket_type": "补发换货", "reason": "补发-少发商品"},
     "破损换货": {"ticket_type": "补发换货", "reason": "补发-破损换货"},
-    "会员权益加赠": {"ticket_type": "补发换货", "reason": "补发-会员权益加赠"},
+    "会员权益加赠补发": {"ticket_type": "补发换货", "reason": "补发-会员权益加赠"},
     "直播承诺赠品": {"ticket_type": "补发换货", "reason": "补发-直播承诺赠品"},
-    "七天无理由": {"ticket_type": "售后退货", "reason": "退货-七天无理由"},
-    "使用不适": {"ticket_type": "售后退货", "reason": "退货-使用不适"},
-    "色号退换": {"ticket_type": "售后退货", "reason": "退换-色号不合适"},
-    "质疑正品": {"ticket_type": "售后退货", "reason": "退货-质疑正品"},
+    "七天无理由退货": {"ticket_type": "售后退货", "reason": "退货-七天无理由"},
+    "使用不适退货": {"ticket_type": "售后退货", "reason": "退货-使用不适"},
+    "色号不合适退货": {"ticket_type": "售后退货", "reason": "退换-色号不合适"},
+    "质疑正品退货": {"ticket_type": "售后退货", "reason": "退货-质疑正品"},
+    "拆封少件拒收": {"ticket_type": "售后退货", "reason": "退货-拆封少件拒收"},
+    "仅退款疑似异常": {"ticket_type": "售后退货", "reason": "风控-仅退款疑似异常"},
     "泛红刺痒": {"ticket_type": "不良反应", "reason": "不良反应-泛红刺痒"},
     "闷痘爆痘": {"ticket_type": "不良反应", "reason": "不良反应-闷痘爆痘"},
     "过敏就医": {"ticket_type": "不良反应", "reason": "不良反应-过敏就医"},
-    "物流停滞": {"ticket_type": "物流工单", "reason": "物流-停滞疑似丢件"},
+    "物流停滞疑似丢件": {"ticket_type": "物流工单", "reason": "物流-停滞疑似丢件"},
     "包裹破损": {"ticket_type": "物流工单", "reason": "物流-包裹破损"},
-    "少件": {"ticket_type": "物流工单", "reason": "物流-少件"},
+    "包裹少件": {"ticket_type": "物流工单", "reason": "物流-少件"},
     "拦截改址": {"ticket_type": "物流工单", "reason": "物流-拦截改址"},
     "显示签收未收到": {"ticket_type": "物流工单", "reason": "物流-签收异常"},
-    "退运费": {"ticket_type": "线下打款", "reason": "打款-退运费"},
-    "价保补差": {"ticket_type": "线下打款", "reason": "打款-价保补差"},
-    "少退补打": {"ticket_type": "线下打款", "reason": "打款-少退补打"},
+    "退货运费报销": {"ticket_type": "线下打款", "reason": "打款-退运费"},
+    "大促价保补差": {"ticket_type": "线下打款", "reason": "打款-价保补差"},
+    "退款金额少退补打": {"ticket_type": "线下打款", "reason": "打款-少退补打"},
 }
 
 # 风险升级路径
@@ -115,6 +120,15 @@ def build_ticket_prefill(session_id: str, scene_minor: str, traj: dict) -> dict 
             "商品名称": order.get("product_name", ""),
             "安全建议": "已建议停用，如症状持续请就医",
             "退款方式": "全额退款（无条件）",
+        }
+
+    # 售后退货：预填原因与商品（此前缺此分支，售后退货类场景 detail 全为空）
+    elif mapping["ticket_type"] == "售后退货":
+        prefill["detail"] = {
+            "售后原因": mapping["reason"],
+            "商品名称": order.get("product_name", ""),
+            "关联订单": order.get("order_id", ""),
+            "退款方式": "原路退回",
         }
 
     # 物流工单
@@ -215,6 +229,11 @@ def set_risk_status(session_id: str, status: str, operator: str = "客服A05") -
         (session_id, "risk_status",
          json.dumps({"status": status, "operator": operator}, ensure_ascii=False),
          status, now))
+    # 案例记忆：风险事件流转到「已验证」时，把处置路径沉淀为可复用案例
+    if status == "已验证":
+        case = memory.extract_case(session_id)
+        if case:
+            memory.record_case(case)
 
 
 def get_risk_status(session_id: str) -> str | None:

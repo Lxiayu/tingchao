@@ -11,6 +11,8 @@
 import re
 from datetime import datetime, timedelta
 
+from . import db
+
 PATTERNS = [
     ("小时", re.compile(r"(\d+)\s*个?小时内"), lambda m: int(m.group(1)) / 24),
     ("工作日", re.compile(r"(\d+)\s*[-~至到]\s*(\d+)\s*个?工作日内"), lambda m: int(m.group(2)) * 1.4),
@@ -51,8 +53,13 @@ def extract_promises(messages) -> list[dict]:
     return out
 
 
-def build_promise_ledger(messages, tickets=None, as_of: datetime | None = None) -> dict:
-    """承诺台账：抽取 + 时效判断（以服务时点为基准，避免历史数据全量"超期"）。"""
+def build_promise_ledger(messages, tickets=None, as_of: datetime | None = None,
+                         session_id: str = "", buyer_nick: str = "") -> dict:
+    """承诺台账：抽取 + 时效判断（以服务时点为基准，避免历史数据全量"超期"）。
+
+    传入 session_id 时同步写入跨会话台账（commitments 表），同一承诺不重复入账；
+    返回的 items 带台账 id 与全局状态（含人工关闭状态）。
+    """
     if as_of is None:
         as_of = _parse_time(messages[-1].get("sent_at")) if messages else None
         as_of = as_of or datetime.now()
@@ -72,9 +79,82 @@ def build_promise_ledger(messages, tickets=None, as_of: datetime | None = None) 
             "status": "已到期（建议核查兑现情况）" if expired else "待兑现",
         })
 
+    if session_id:
+        items = sync_session_commitments(session_id, buyer_nick, items)
+
     return {
         "items": items,
         "total": len(items),
-        "overdue": sum(1 for i in items if i["status"].startswith("已到期")),
+        "overdue": sum(1 for i in items if str(i.get("status", "")).startswith("已到期")),
         "note": LEDGER_NOTE,
     }
+
+
+# ─── 跨会话台账（更高效的"记事本"：全局可查、办结即关） ──────
+
+def init_commitment_table():
+    db.execute("""CREATE TABLE IF NOT EXISTS commitments(
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        session_id TEXT, buyer_nick TEXT, promise TEXT, kind TEXT,
+        snippet TEXT, sent_at TEXT, deadline_at TEXT,
+        status TEXT DEFAULT '待兑现', created_at TEXT, closed_at TEXT)""")
+
+
+def sync_session_commitments(session_id: str, buyer_nick: str,
+                             items: list[dict]) -> list[dict]:
+    """把本会话承诺同步进跨会话台账（按 会话+承诺+时间 去重）。"""
+    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    out = []
+    for it in items:
+        row = db.query(
+            "SELECT id, status FROM commitments WHERE session_id=?"
+            " AND promise=? AND IFNULL(sent_at,'')=IFNULL(?,'') LIMIT 1",
+            (session_id, it["promise"], it["sent_at"]))
+        if row:
+            out.append({**it, "id": row[0]["id"], "status": row[0]["status"]})
+            continue
+        cid = db.execute(
+            "INSERT INTO commitments(session_id, buyer_nick, promise, kind, snippet,"
+            " sent_at, deadline_at, status, created_at, closed_at)"
+            " VALUES (?,?,?,?,?,?,?,?,?,?)",
+            (session_id, buyer_nick, it["promise"], it["kind"], it["snippet"],
+             it["sent_at"], it["deadline_at"], it["status"], now, None))
+        out.append({**it, "id": cid})
+    return out
+
+
+def list_commitments(status: str = "open", limit: int = 50) -> dict:
+    """跨会话台账：open=未关闭（含已到期），closed=已关闭，all=全部。
+
+    状态以"当前时间"判定是否到期（历史数据在台账里如实显示为已到期，待人工关闭）。
+    """
+    where = {"open": "WHERE c.status != '已关闭'",
+             "closed": "WHERE c.status = '已关闭'"}.get(status, "")
+    rows = db.query(
+        f"SELECT c.*, s.scene_minor FROM commitments c"
+        f" LEFT JOIN sessions s ON s.session_id = c.session_id {where}"
+        f" ORDER BY c.id DESC LIMIT ?", (limit,))
+    now = datetime.now()
+    for r in rows:
+        if r["status"] != "已关闭":
+            dl = _parse_time(r["deadline_at"])
+            r["status"] = ("已到期（建议核查兑现情况）"
+                           if dl and dl < now else "待兑现")
+    rows.sort(key=lambda r: (0 if str(r["status"]).startswith("已到期") else 1,
+                             -(r["id"] or 0)))
+    total_open = db.query(
+        "SELECT COUNT(*) n FROM commitments WHERE status != '已关闭'")[0]["n"]
+    return {"items": rows, "total_open": total_open}
+
+
+def close_commitment(cid: int) -> dict:
+    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    db.execute("UPDATE commitments SET status='已关闭', closed_at=? WHERE id=?",
+               (now, cid))
+    return {"ok": True, "id": cid, "status": "已关闭"}
+
+
+def reopen_commitment(cid: int) -> dict:
+    db.execute("UPDATE commitments SET status='待兑现', closed_at=NULL WHERE id=?",
+               (cid,))
+    return {"ok": True, "id": cid, "status": "待兑现"}

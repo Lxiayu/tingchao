@@ -167,3 +167,32 @@ def compact_context(traj: dict, messages) -> str:
     for r in traj["risk_signals"][:4]:
         lines.append(f"风险：[{r['level']}] {r['name']}—{r['evidence'][:50]}")
     return "\n".join(lines)
+
+
+def grounding_facts(traj: dict, messages=None) -> str:
+    """接地核验的事实语料：订单/工单/消息中的日期、金额、单号、商品等。
+
+    回复里的日期、时间、金额只要能在这里找到来源，就不应被判定为"待核实"。
+    """
+    parts = []
+
+    def add(v):
+        if v is not None and v != "":
+            parts.append(str(v))
+
+    ov = traj.get("buyer_overview", {})
+    for o in (traj.get("current_orders", []) + ov.get("orders", [])):
+        for k in ("order_id", "tracking_no", "product_name", "courier", "gift",
+                  "created_at", "paid_at", "shipped_at", "unit_price",
+                  "paid_amount", "qty", "status", "buyer_note"):
+            add(o.get(k))
+    for t in (traj.get("current_tickets", []) + ov.get("tickets", [])):
+        for k in ("ticket_id", "ticket_type", "status", "handler",
+                  "created_at", "finished_at"):
+            add(t.get(k))
+        for v in (t.get("detail") or {}).values():
+            add(v)
+    for m in (messages or []):
+        add(m.get("sent_at"))
+        add(m.get("message_id"))
+    return " ".join(parts)

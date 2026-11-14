@@ -20,19 +20,41 @@ export default function App() {
   const [botView, setBotView] = useState(null)           // 前置智能客服子页面（会话 ID）
   const [health, setHealth] = useState(null)
   const [showIntro, setShowIntro] = useState(false)
+  const [toasts, setToasts] = useState([])
 
-  useEffect(() => {
-    api.sessions().then(setSessions).catch(console.error)
-    api.health().then(setHealth).catch(() => {})
+  const notify = useCallback((text, type = 'error') => {
+    const id = Date.now() + Math.random()
+    setToasts(t => [...t, { id, text, type }])
+    setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), 4200)
   }, [])
 
-  // 录屏/演示：URL 带 ?intro=1 时展示产品开场（便于录制片头），默认不打扰
+  // 全局接口错误提示（api.js 通过 CustomEvent 冒泡，避免错误只进 console）
   useEffect(() => {
-    if (new URLSearchParams(window.location.search).get('intro') === '1') setShowIntro(true)
+    const onToast = (e) => notify(e.detail?.text || '请求失败',
+                                   e.detail?.type || 'error')
+    window.addEventListener('tc-toast', onToast)
+    return () => window.removeEventListener('tc-toast', onToast)
+  }, [notify])
+
+  useEffect(() => {
+    api.sessions().then(setSessions).catch(() => notify('会话列表加载失败，请检查后端是否已启动'))
+    api.health().then(setHealth).catch(() => {})
+  }, [notify])
+
+  // 产品介绍：?intro=1 强制展示；?intro=0 关闭；首次访问自动展示一次
+  useEffect(() => {
+    const force = new URLSearchParams(window.location.search).get('intro')
+    if (force === '1') { setShowIntro(true); return }
+    if (force === '0') return
+    if (!localStorage.getItem('tingchao_intro_seen')) {
+      setShowIntro(true)
+      localStorage.setItem('tingchao_intro_seen', '1')
+    }
   }, [])
 
   // 请求代际号：防止快速切换会话/回放步进时旧响应覆盖新状态
   const reqGen = useRef(0)
+  const fullTimer = useRef(null)
 
   const selectSession = useCallback(async (id) => {
     const gen = ++reqGen.current
@@ -40,7 +62,13 @@ export default function App() {
     setAnalysis(null)
     setReplaySeq(null)
     setView('workbench') // 从看板跳转时自动切回工作台
-    const [msgs, traj] = await Promise.all([api.messages(id), api.trajectory(id)])
+    let msgs, traj
+    try {
+      [msgs, traj] = await Promise.all([api.messages(id), api.trajectory(id)])
+    } catch {
+      notify('会话加载失败，请稍后重试')
+      return
+    }
     if (gen !== reqGen.current) return
     setMessages(msgs)
     setTrajectory(traj)
@@ -48,40 +76,53 @@ export default function App() {
     // 本地层秒出（0 token）：情绪曲线/规则场景/风险/工单预填/合规卡立即可见
     api.analyzeFast(id)
       .then(d => { if (gen === reqGen.current) setAnalysis(d) })
-      .catch(console.error)
+      .catch(() => {})
     // LLM 精修层：异步补齐共情回复与摘要
     api.analyze(id)
       .then(d => { if (gen === reqGen.current) setAnalysis(d) })
-      .catch(console.error)
+      .catch(() => { if (gen === reqGen.current) notify('AI 精修分析失败（本地层结果仍可用）') })
       .finally(() => { if (gen === reqGen.current) setAnalyzing(false) })
-  }, [])
+  }, [notify])
 
   const runAnalyze = useCallback((uptoSeq) => {
     if (!current) return
     const gen = ++reqGen.current
     setAnalyzing(true)
     if (uptoSeq != null) {
+      // 回放：本地层立即出（毫秒级），LLM 精修防抖 500ms——
+      // 连续步进只发一次，避免每步都打一次 LLM 造成卡顿与 token 浪费
       api.analyzeFast(current, uptoSeq)
         .then(d => { if (gen === reqGen.current) setAnalysis(d) })
-        .catch(console.error)
+        .catch(() => {})
+      clearTimeout(fullTimer.current)
+      fullTimer.current = setTimeout(() => {
+        api.analyze(current, uptoSeq)
+          .then(d => { if (gen === reqGen.current) setAnalysis(d) })
+          .catch(() => {})
+          .finally(() => { if (gen === reqGen.current) setAnalyzing(false) })
+      }, 500)
+      return
     }
     api.analyze(current, uptoSeq)
       .then(d => { if (gen === reqGen.current) setAnalysis(d) })
-      .catch(console.error)
+      .catch(() => notify('AI 分析失败，请稍后重试'))
       .finally(() => { if (gen === reqGen.current) setAnalyzing(false) })
-  }, [current])
+  }, [current, notify])
 
   const visibleMessages = replaySeq == null ? messages : messages.filter(m => m.seq <= replaySeq)
 
   return (
     <div className="app">
       {showIntro && <IntroOverlay onClose={() => setShowIntro(false)} />}
+      <div className="toast-stack">
+        {toasts.map(t => <div key={t.id} className={`toast ${t.type}`}>{t.text}</div>)}
+      </div>
       <header className="topbar">
         <div className="brand">
           <span className="brand-mark">✦</span>
           <span className="brand-text">
-            <span className="brand-title">数据共情者</span>
-            <span className="brand-sub">智能客服工作台 · L'Oréal Beauty Tech Hackathon</span>
+            <span className="brand-title">听潮</span>
+            <span className="brand-sub">数据共情者 · 智能客服工作台 · L'Oréal Beauty Tech Hackathon</span>
           </span>
         </div>
         <div className="topbar-right">
@@ -94,7 +135,7 @@ export default function App() {
           </div>
           {health && (
             <span className={`mode-badge ${health.llm_mock ? 'mock' : 'live'}`}>
-              {health.llm_mock ? 'Mock 模式' : 'Qwen 已接入'}
+              {health.llm_mock ? '演示模式（本地规则层）' : 'Qwen 已接入'}
             </span>
           )}
           <button className="intro-trigger" onClick={() => setShowIntro(true)}>✦ 产品介绍</button>

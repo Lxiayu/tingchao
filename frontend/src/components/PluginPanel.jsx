@@ -30,6 +30,37 @@ function Sparkline({ data, forecast }) {
   )
 }
 
+const DEFAULT_PANEL_W = 372
+const MIN_PANEL_W = 300
+const MAX_PANEL_W = 760
+
+// 右栏拖拽分隔条：左边缘拖动改变宽度，双击恢复默认
+function PanelResizer({ width, onChange }) {
+  const [dragging, setDragging] = useState(false)
+  useEffect(() => {
+    if (!dragging) return
+    const onMove = (e) => {
+      const w = Math.min(MAX_PANEL_W, Math.max(MIN_PANEL_W, window.innerWidth - e.clientX))
+      onChange(w)
+    }
+    const onUp = () => setDragging(false)
+    window.addEventListener('mousemove', onMove)
+    window.addEventListener('mouseup', onUp)
+    document.body.classList.add('col-resizing')
+    return () => {
+      window.removeEventListener('mousemove', onMove)
+      window.removeEventListener('mouseup', onUp)
+      document.body.classList.remove('col-resizing')
+    }
+  }, [dragging, onChange])
+  return (
+    <div className={`panel-resizer${dragging ? ' dragging' : ''}`}
+         title="拖拽调整右栏宽度 · 双击恢复默认"
+         onMouseDown={(e) => { e.preventDefault(); setDragging(true) }}
+         onDoubleClick={() => onChange(DEFAULT_PANEL_W)} />
+  )
+}
+
 export default function PluginPanel({ trajectory, analysis, analyzing, learnVersion, onOpenBot }) {
   const [ticketDone, setTicketDone] = useState(null)
   const [escDone, setEscDone] = useState(null)
@@ -40,6 +71,22 @@ export default function PluginPanel({ trajectory, analysis, analyzing, learnVers
   const [rehearsalBusy, setRehearsalBusy] = useState(false)
   const [rules, setRules] = useState(null)
   const [botSummary, setBotSummary] = useState(null)
+  const [phraseQ, setPhraseQ] = useState('')
+  const [phrases, setPhrases] = useState(null)
+  const [phraseCopied, setPhraseCopied] = useState('')
+  const [phraseEdit, setPhraseEdit] = useState(null)   // 话术编辑/新建表单
+  const [memoryCases, setMemoryCases] = useState(null)
+  const [memoryStats, setMemoryStats] = useState(null)
+  const [memoryBusy, setMemoryBusy] = useState(false)
+  const [panelWidth, setPanelWidth] = useState(() => {
+    const v = parseInt(localStorage.getItem('panelWidth') || '', 10)
+    return Math.min(MAX_PANEL_W, Math.max(MIN_PANEL_W, v || DEFAULT_PANEL_W))
+  })
+  useEffect(() => {
+    localStorage.setItem('panelWidth', String(panelWidth))
+  }, [panelWidth])
+  const panelStyle = { width: panelWidth, flexShrink: 0 }
+  const resizer = <PanelResizer width={panelWidth} onChange={setPanelWidth} />
 
   // 前置智能客服记录摘要（存在时在插件区提示人工客服）
   const botSessionId = trajectory?.session?.session_id
@@ -60,9 +107,86 @@ export default function PluginPanel({ trajectory, analysis, analyzing, learnVers
       .catch(() => setRules({ rules: [], stats: null }))
   }, [sceneMinor, emotion, learnVersion])
 
+  // 快捷话术库：输入防抖检索（0 token）
+  useEffect(() => {
+    const t = setTimeout(() => {
+      api.phrases(phraseQ).then(setPhrases).catch(() => setPhrases({ items: [] }))
+    }, phraseQ ? 200 : 0)
+    return () => clearTimeout(t)
+  }, [phraseQ])
+
+  const reloadPhrases = () => {
+    api.phrases(phraseQ).then(setPhrases).catch(() => setPhrases({ items: [] }))
+  }
+  const savePhrase = () => {
+    if (!phraseEdit?.text?.trim()) return
+    api.savePhrase(phraseEdit)
+      .then(() => {
+        setPhraseEdit(null)
+        reloadPhrases()
+        window.dispatchEvent(new CustomEvent('tc-toast', {
+          detail: { type: 'success', text: '话术已保存' },
+        }))
+      })
+      .catch(() => {})
+  }
+  const removePhrase = (p) => {
+    if (!window.confirm(`删除话术「${p.title}」？`)) return
+    api.deletePhrase(p.id)
+      .then(() => {
+        reloadPhrases()
+        window.dispatchEvent(new CustomEvent('tc-toast', {
+          detail: { type: 'success', text: '话术已删除' },
+        }))
+      })
+      .catch(() => {})
+  }
+
+  // 案例记忆（长期记忆）：当前场景的已验证案例 + 全局统计
+  useEffect(() => {
+    api.memoryCases(sceneMinor).then(setMemoryCases)
+      .catch(() => setMemoryCases({ cases: [] }))
+    api.memoryStats().then(setMemoryStats).catch(() => {})
+  }, [sceneMinor])
+
+  // ── 工单草稿 / 承诺台账（hooks 必须在提前返回之前调用） ──
+  const [ticketForm, setTicketForm] = useState(null)   // 可编辑的工单预填
+  const [ticketRemark, setTicketRemark] = useState('')
+  const [closedPromises, setClosedPromises] = useState(new Set())
+  const [globalOpen, setGlobalOpen] = useState(null)
+  const promiseSessionId = trajectory?.session?.session_id
+
+  // 工单预填以本地层结果为草稿；客服可修改后再提交（本地层判错时人工兜底）
+  useEffect(() => {
+    setTicketForm(analysis?.action_assist?.ticket_prefill
+      ? JSON.parse(JSON.stringify(analysis.action_assist.ticket_prefill)) : null)
+    setTicketRemark('')
+  }, [analysis?.action_assist?.ticket_prefill, promiseSessionId])
+
+  // 跨会话承诺台账：全局未关闭数量
+  useEffect(() => {
+    api.commitments('open').then(d => setGlobalOpen(d.total_open)).catch(() => {})
+  }, [promiseSessionId, closedPromises])
+
+  const doConsolidate = () => {
+    if (memoryBusy) return
+    setMemoryBusy(true)
+    api.memoryConsolidate()
+      .then(() => {
+        api.memoryCases(sceneMinor).then(setMemoryCases).catch(() => {})
+        api.memoryStats().then(setMemoryStats).catch(() => {})
+        window.dispatchEvent(new CustomEvent('tc-toast', {
+          detail: { type: 'success', text: '复盘完成：重复案例已合并' },
+        }))
+      })
+      .catch(() => {})
+      .finally(() => setMemoryBusy(false))
+  }
+
   if (!trajectory) {
     return (
-      <aside className="plugin-panel">
+      <aside className="plugin-panel" style={panelStyle}>
+        {resizer}
         <div className="panel-header">🤖 AI 共情助手</div>
         <div className="plugin-empty">选择会话后，这里将展示买家全轨迹与 AI 分析</div>
       </aside>
@@ -112,10 +236,27 @@ export default function PluginPanel({ trajectory, analysis, analyzing, learnVers
     }
   }
 
+  const closePromise = (p) => {
+    if (!p.id) return
+    api.closeCommitment(p.id)
+      .then(() => {
+        setClosedPromises(s => new Set(s).add(p.id))
+        window.dispatchEvent(new CustomEvent('tc-toast', {
+          detail: { type: 'success', text: '承诺已关闭（全局台账同步）' },
+        }))
+      })
+      .catch(() => {})
+  }
+
+  const setTicketField = (k, v) => setTicketForm((f) => ({ ...f, [k]: v }))
+  const setTicketDetail = (k, v) => setTicketForm((f) => ({
+    ...f, detail: { ...(f?.detail || {}), [k]: v },
+  }))
+
   const submitTicket = () => {
-    if (!prefill || ticketDone || pending) return
+    if (!ticketForm || ticketDone || pending) return
     setPending('ticket')
-    api.submitTicket(sessionId, prefill)
+    api.submitTicket(sessionId, { ...ticketForm, remark: ticketRemark })
       .then(setTicketDone)
       .catch((e) => setTicketDone({ ok: false, error: String(e) }))
       .finally(() => setPending(''))
@@ -141,7 +282,8 @@ export default function PluginPanel({ trajectory, analysis, analyzing, learnVers
   }
 
   return (
-    <aside className="plugin-panel">
+    <aside className="plugin-panel" style={panelStyle}>
+      {resizer}
       <div className="panel-header">
         <span>🤖 AI 共情助手</span>
         {analyzing && <span className="analyzing">分析中…</span>}
@@ -311,9 +453,20 @@ export default function PluginPanel({ trajectory, analysis, analyzing, learnVers
                 )}
               </div>
               <div className="reply-text">{r.text}</div>
-              {analysis?.local_layer?.rag_sources?.length > 0 && (
+              {r.grounding && !r.grounding.passed && (
+                <div className="grounding-warn">
+                  ⚠ 待核实数字：{r.grounding.ungrounded.join('、')}（知识库/轨迹中未找到依据）
+                </div>
+              )}
+              {r.grounding?.passed && r.grounding.claims?.length > 0 && (
+                <div className="grounding-ok">
+                  ✓ 数字断言有依据：{r.grounding.claims.join('、')}
+                </div>
+              )}
+              {analysis?.local_layer?.rag_covered && analysis?.local_layer?.rag_sources?.length > 0 && (
                 <div className="reply-source">
-                  依据：{analysis.local_layer.rag_sources[0].source.replace(/^\d+_/, '')}
+                  依据：{analysis.local_layer.rag_sources
+                    .map(s => s.source.replace(/^\d+_/, '')).join(' · ')}
                 </div>
               )}
               <button className="reply-adopt-btn" onClick={() => useReply(r.text)}>采纳回复</button>
@@ -363,6 +516,68 @@ export default function PluginPanel({ trajectory, analysis, analyzing, learnVers
           )}
         </section>
 
+        {/* 快捷话术库（千牛式，0 token 检索；支持人工维护） */}
+        <section className="card phrase-card">
+          <div className="card-title">
+            💬 快捷话术 <span className="tag-fusion">本店话术库 · 0 token</span>
+            <button className="phrase-new"
+              onClick={() => setPhraseEdit({ id: '', category: '开场安抚', title: '', text: '' })}>
+              ＋ 新建
+            </button>
+          </div>
+          <input
+            className="phrase-search"
+            value={phraseQ}
+            placeholder="搜索：物流 / 退款 / 过敏 / 投诉…"
+            onChange={(e) => setPhraseQ(e.target.value)}
+          />
+          {phraseEdit && (
+            <div className="phrase-edit">
+              <div className="pe-row">
+                <input value={phraseEdit.category} placeholder="分类（如 物流查询）"
+                  onChange={(e) => setPhraseEdit({ ...phraseEdit, category: e.target.value })} />
+                <input value={phraseEdit.title} placeholder="标题（可选）"
+                  onChange={(e) => setPhraseEdit({ ...phraseEdit, title: e.target.value })} />
+              </div>
+              <textarea rows={3} value={phraseEdit.text} placeholder="话术内容…"
+                onChange={(e) => setPhraseEdit({ ...phraseEdit, text: e.target.value })} />
+              <div className="pe-actions">
+                <button className="pe-cancel" onClick={() => setPhraseEdit(null)}>取消</button>
+                <button className="pe-save" onClick={savePhrase}>保存</button>
+              </div>
+            </div>
+          )}
+          <div className="phrase-list">
+            {(phrases?.items || []).map((p) => (
+              <div className="phrase-item" key={p.id}>
+                <div className="phrase-head">
+                  <span className="phrase-cat">
+                    {p.category}
+                    {p.custom && <em className="phrase-custom-tag">自定义</em>}
+                  </span>
+                  <span className="phrase-actions">
+                    <button
+                      className="phrase-copy"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(p.text)
+                        setPhraseCopied(p.id)
+                        setTimeout(() => setPhraseCopied(''), 1200)
+                      }}
+                    >{phraseCopied === p.id ? '已复制 ✓' : '复制'}</button>
+                    <button className="phrase-edit-btn"
+                      onClick={() => setPhraseEdit({ ...p })}>修改</button>
+                    <button className="phrase-del" onClick={() => removePhrase(p)}>删除</button>
+                  </span>
+                </div>
+                <div className="phrase-text">{p.text}</div>
+              </div>
+            ))}
+            {phrases && !phrases.items?.length && (
+              <div className="waiting">没有匹配的话术，换个关键词试试</div>
+            )}
+          </div>
+        </section>
+
         {/* 建议操作 */}
         {a?.actions?.length > 0 && (
           <section className="card">
@@ -378,14 +593,15 @@ export default function PluginPanel({ trajectory, analysis, analyzing, learnVers
           </section>
         )}
 
-        {/* 工单预填（行动辅助核心） */}
-        {analysis?.action_assist?.ticket_prefill && (
+        {/* 工单预填（行动辅助核心，客服可修改后提交） */}
+        {analysis?.action_assist?.ticket_prefill && ticketForm && (
           <section className="card ticket-prefill-card">
             <div className="card-title">
               📝 工单预填
-              <span className={`prefill-mode ${analysis.action_assist.ticket_prefill.mode}`}>
-                {analysis.action_assist.ticket_prefill.mode === 'new' ? '新建' : '跟进'}
+              <span className={`prefill-mode ${ticketForm.mode}`}>
+                {ticketForm.mode === 'new' ? '新建' : '跟进'}
               </span>
+              <span className="prefill-edit-hint">可直接修改</span>
             </div>
             {/* 混合层：AI 情况简述（复用已有 LLM 输出，0 额外 token） */}
             {a?.core_issue && (
@@ -393,27 +609,45 @@ export default function PluginPanel({ trajectory, analysis, analyzing, learnVers
                 <span className="ai-tag">AI</span> {a.core_issue}
               </div>
             )}
-            {analysis.action_assist.ticket_prefill.mode === 'follow_up' && (
+            {ticketForm.mode === 'follow_up' && (
               <div className="prefill-followup">
-                已有工单 {analysis.action_assist.ticket_prefill.existing_ticket_id}（{analysis.action_assist.ticket_prefill.existing_status}）
+                已有工单 {ticketForm.existing_ticket_id}（{ticketForm.existing_status}）
               </div>
             )}
             <div className="prefill-grid">
-              <div className="prefill-field"><label>工单类型</label><span>{analysis.action_assist.ticket_prefill.ticket_type}</span></div>
-              <div className="prefill-field"><label>售后原因</label><span>{analysis.action_assist.ticket_prefill.reason}</span></div>
-              {analysis.action_assist.ticket_prefill.product_name && (
-                <div className="prefill-field"><label>商品</label><span>{analysis.action_assist.ticket_prefill.product_name}</span></div>
+              <div className="prefill-field"><label>工单类型</label>
+                <input value={ticketForm.ticket_type || ''}
+                  onChange={(e) => setTicketField('ticket_type', e.target.value)} />
+              </div>
+              <div className="prefill-field"><label>售后原因</label>
+                <input value={ticketForm.reason || ''}
+                  onChange={(e) => setTicketField('reason', e.target.value)} />
+              </div>
+              {ticketForm.product_name && (
+                <div className="prefill-field"><label>商品</label>
+                  <input value={ticketForm.product_name}
+                    onChange={(e) => setTicketField('product_name', e.target.value)} />
+                </div>
               )}
-              {analysis.action_assist.ticket_prefill.order_id && (
-                <div className="prefill-field"><label>关联订单</label><span>{analysis.action_assist.ticket_prefill.order_id}</span></div>
+              {ticketForm.order_id && (
+                <div className="prefill-field"><label>关联订单</label>
+                  <input value={ticketForm.order_id}
+                    onChange={(e) => setTicketField('order_id', e.target.value)} />
+                </div>
               )}
-              {Object.entries(analysis.action_assist.ticket_prefill.detail || {}).map(([k, v]) => (
-                <div className="prefill-field" key={k}><label>{k}</label><span>{v}</span></div>
+              {Object.entries(ticketForm.detail || {}).map(([k, v]) => (
+                <div className="prefill-field" key={k}><label>{k}</label>
+                  <input value={v ?? ''}
+                    onChange={(e) => setTicketDetail(k, e.target.value)} />
+                </div>
               ))}
             </div>
+            <textarea className="prefill-remark" rows={2} value={ticketRemark}
+              placeholder="备注（随工单一起提交，如：已电话联系买家 / 补偿方案 / 特殊情况说明）"
+              onChange={(e) => setTicketRemark(e.target.value)} />
             <div className="prefill-flags">
-              {analysis.action_assist.ticket_prefill.urgent === 1 && <span className="flag urgent">加急</span>}
-              {analysis.action_assist.ticket_prefill.abnormal === 1 && <span className="flag abnormal">异常标记</span>}
+              {ticketForm.urgent === 1 && <span className="flag urgent">加急</span>}
+              {ticketForm.abnormal === 1 && <span className="flag abnormal">异常标记</span>}
             </div>
             {ticketDone?.ok ? (
               <div className="action-done">
@@ -523,6 +757,13 @@ export default function PluginPanel({ trajectory, analysis, analyzing, learnVers
                     <div className="cd-meta">
                       法定 {legal.deadline_days} 日内报告 · 起算 {legal.started_at || '待确认'}
                     </div>
+                    {legal.platform_transfer && (
+                      <div className="cd-meta">
+                        平台转交：第二十一条 7 日内转交经营者
+                        {legal.platform_transfer.days_left != null &&
+                          ` · 剩余 ${Math.max(0, legal.platform_transfer.days_left)} 天`}
+                      </div>
+                    )}
                     <div className="cd-basis">{legal.basis}</div>
                     {legal.countdown_note && (
                       <div className="cd-basis">{legal.countdown_note}</div>
@@ -546,6 +787,17 @@ export default function PluginPanel({ trajectory, analysis, analyzing, learnVers
                   <button className="compliance-export-btn" onClick={exportPack}>
                     导出上报字段包（JSON）
                   </button>
+                  {compliance.report_draft && (
+                    <button
+                      className="compliance-export-btn compliance-draft-btn"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(compliance.report_draft)
+                        window.dispatchEvent(new CustomEvent('tc-toast', {
+                          detail: { type: 'success', text: '报告草稿已复制到剪贴板' },
+                        }))
+                      }}
+                    >复制报告草稿（文本）</button>
+                  )}
                   <div className="cd-cite">{legal.cite}</div>
                 </>
               )
@@ -553,27 +805,36 @@ export default function PluginPanel({ trajectory, analysis, analyzing, learnVers
           </section>
         )}
 
-        {/* 服务承诺台账（自查） */}
+        {/* 服务承诺台账（跨会话 · 自查） */}
         {promises?.total > 0 && (
           <section className="card promise-card">
             <div className="card-title">
               📌 服务承诺台账
-              <span className="tag-fusion">自查</span>
+              <span className="tag-fusion">跨会话 · 未关闭 {globalOpen ?? '—'}</span>
             </div>
-            {promises.items.map((p, i) => (
-              <div className={`promise-item ${p.status.startsWith('已到期') ? 'expired' : ''}`} key={i}>
-                <div className="pm-head">
-                  <span className="pm-seq">第 {p.seq} 条</span>
-                  <span className="pm-promise">「{p.promise}」</span>
-                  <span className={`pm-status ${p.status.startsWith('已到期') ? 'expired' : 'pending'}`}>
-                    {p.status}
-                  </span>
+            {promises.items.map((p, i) => {
+              const closed = closedPromises.has(p.id) || p.status === '已关闭'
+              const expired = !closed && String(p.status).startsWith('已到期')
+              return (
+                <div className={`promise-item ${expired ? 'expired' : ''}`} key={p.id || i}>
+                  <div className="pm-head">
+                    <span className="pm-seq">第 {p.seq} 条</span>
+                    <span className="pm-promise">「{p.promise}」</span>
+                    <span className={`pm-status ${closed ? 'closed' : expired ? 'expired' : 'pending'}`}>
+                      {closed ? '已关闭' : p.status.replace('（建议核查兑现情况）', '')}
+                    </span>
+                  </div>
+                  <div className="pm-snippet">…{p.snippet}…</div>
+                  <div className="pm-deadline">
+                    承诺时限：{p.deadline_at}
+                    {!closed && p.id && (
+                      <button className="pm-close" onClick={() => closePromise(p)}>办结关闭</button>
+                    )}
+                  </div>
                 </div>
-                <div className="pm-snippet">…{p.snippet}…</div>
-                <div className="pm-deadline">承诺时限：{p.deadline_at}</div>
-              </div>
-            ))}
-            <div className="pm-note">{promises.note}</div>
+              )
+            })}
+            <div className="pm-note">{promises.note} · 全局台账见「看板 → 服务承诺台账」</div>
           </section>
         )}
 
@@ -598,6 +859,21 @@ export default function PluginPanel({ trajectory, analysis, analyzing, learnVers
               <div className="vr-desc">{imageResult.description}</div>
               {imageResult.risk_hint && <div className="vr-risk">⚠ 风险提示：{imageResult.risk_hint}</div>}
               {imageResult.suggested_action && <div className="vr-action">▸ {imageResult.suggested_action}</div>}
+              {imageResult.adverse_assessment && (
+                <div className={`vr-adverse ${imageResult.adverse_assessment.deadline_days <= 15 ? 'urgent' : ''}`}>
+                  <div className="vr-adverse-head">
+                    ⚖️ 不良反应取证：建议「{imageResult.adverse_assessment.level}」
+                    · {imageResult.adverse_assessment.deadline_days} 日内报告
+                  </div>
+                  <div className="vr-adverse-basis">{imageResult.adverse_assessment.basis}</div>
+                  {imageResult.adverse_assessment.cues?.length > 0 && (
+                    <div className="vr-adverse-cues">
+                      命中线索：{imageResult.adverse_assessment.cues.join('、')}
+                    </div>
+                  )}
+                  <div className="vr-adverse-note">{imageResult.adverse_assessment.note}</div>
+                </div>
+              )}
             </div>
           )}
           {imageResult?.error && <div className="action-error">✗ {imageResult.error}</div>}
@@ -633,15 +909,49 @@ export default function PluginPanel({ trajectory, analysis, analyzing, learnVers
           )}
         </section>
 
-        {/* RAG 知识来源 */}
-        {analysis?.local_layer?.rag_sources?.length > 0 && (
+        {/* 案例记忆（长期记忆）：已验证处置经验 */}
+        <section className="card memory-card">
+          <div className="card-title">🧠 案例记忆 <span className="tag-fusion">已验证处置经验</span></div>
+          {memoryCases?.cases?.length ? (
+            memoryCases.cases.slice(0, 3).map((c) => (
+              <div className="mc-item" key={c.id}>
+                <div className="mc-head">
+                  <span className="mc-tag">{c.scene_minor}·{c.emotion}</span>
+                  <span className="mc-hits">命中 {c.hits}</span>
+                </div>
+                <div className="mc-issue">诉求：{c.core_issue}</div>
+                <div className="mc-resolution">处置：{c.resolution}</div>
+              </div>
+            ))
+          ) : (
+            <div className="waiting">
+              暂无已验证案例——在看板把风险事件流转到「已验证」后自动沉淀。
+            </div>
+          )}
+          <div className="mc-foot">
+            <span>共 {memoryStats?.total ?? 0} 条 · 已验证 {memoryStats?.verified ?? 0} 条</span>
+            <button className="mc-consolidate" onClick={doConsolidate} disabled={memoryBusy}>
+              {memoryBusy ? '复盘中…' : '复盘合并'}
+            </button>
+          </div>
+          <div className="mc-note">只存"场景 → 处置方案"，不存买家个人特征（不画像消费者）。</div>
+        </section>
+
+        {/* RAG 知识来源（含覆盖状态：未覆盖时回复已按"无具体政策数字"约束） */}
+        {(analysis?.local_layer?.rag_sources?.length > 0 ||
+          analysis?.local_layer?.rag_covered === false) && (
           <section className="card rag-card">
             <div className="card-title">📚 知识参考 <span className="tag-fusion">RAG 检索 · 0 LLM token</span></div>
             <div className="rag-sources">
-              {analysis.local_layer.rag_sources.map((s, i) => (
+              {(analysis.local_layer.rag_sources || []).map((s, i) => (
                 <span className="rag-chip" key={i}>{s.source.replace(/^\d+_/, '')} ({(s.score * 100).toFixed(0)}%)</span>
               ))}
             </div>
+            {analysis?.local_layer?.rag_covered === false && (
+              <div className="rag-uncovered">
+                本次知识库未覆盖该场景，回复已按「不给具体政策数字」约束生成
+              </div>
+            )}
           </section>
         )}
       </div>

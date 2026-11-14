@@ -1,18 +1,40 @@
 const BASE = '/api'
 
+function notifyError(text) {
+  window.dispatchEvent(new CustomEvent('tc-toast', { detail: { type: 'error', text } }))
+}
+
 async function get(path) {
-  const res = await fetch(BASE + path)
-  if (!res.ok) throw new Error(`${res.status} ${path}`)
+  let res
+  try {
+    res = await fetch(BASE + path)
+  } catch (e) {
+    notifyError(`网络不可达：${path}（请确认后端已启动）`)
+    throw e
+  }
+  if (!res.ok) {
+    notifyError(`接口异常：${path}（HTTP ${res.status}）`)
+    throw new Error(`${res.status} ${path}`)
+  }
   return res.json()
 }
 
 async function post(path, body) {
-  const res = await fetch(BASE + path, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
-  })
-  if (!res.ok) throw new Error(`${res.status} ${path}`)
+  let res
+  try {
+    res = await fetch(BASE + path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    })
+  } catch (e) {
+    notifyError(`网络不可达：${path}（请确认后端已启动）`)
+    throw e
+  }
+  if (!res.ok) {
+    notifyError(`接口异常：${path}（HTTP ${res.status}）`)
+    throw new Error(`${res.status} ${path}`)
+  }
   return res.json()
 }
 
@@ -43,6 +65,7 @@ export const api = {
   rehearse: (sessionId, candidates) =>
     post(`/sessions/${sessionId}/rehearsal`, { candidates }),
   recordEdit: (payload) => post('/actions/record-edit', payload),
+  botMessage: (payload) => post('/bot/message', payload),
   botHandoff: (history) => post('/bot/handoff', { history }),
   botRecord: (id) => get(`/sessions/${id}/bot-handoff`),
   workflow: (id) => get(`/workflow${id ? `?id=${id}` : ''}`),
@@ -55,6 +78,20 @@ export const api = {
   evalWorkflow: (payload) => post('/workflow/evaluate', payload),
   aiGenerateFlow: (payload) => post('/workflow/ai-generate', payload),
   botSummary: (id) => get(`/sessions/${id}/bot-summary`),
+  phrases: (q = '', category = '') =>
+    get(`/phrases?q=${encodeURIComponent(q)}&category=${encodeURIComponent(category)}`),
+  savePhrase: (payload) => post('/phrases', payload),
+  deletePhrase: (id) => fetch(`/api/phrases/${encodeURIComponent(id)}`, { method: 'DELETE' }).then((r) => {
+    if (!r.ok) throw new Error(`${r.status} /phrases`)
+    return r.json()
+  }),
+  memoryCases: (sceneMinor = '') =>
+    get(`/memory/cases?scene_minor=${encodeURIComponent(sceneMinor)}`),
+  memoryStats: () => get('/memory/stats'),
+  memoryConsolidate: () => post('/memory/consolidate', {}),
+  commitments: (status = 'open') => get(`/commitments?status=${status}`),
+  closeCommitment: (id) => post(`/commitments/${id}/close`, {}),
+  reopenCommitment: (id) => post(`/commitments/${id}/reopen`, {}),
   learningRules: (sceneMinor = '', emotion = '') =>
     get(`/learning/rules?scene_minor=${encodeURIComponent(sceneMinor)}&emotion=${encodeURIComponent(emotion)}`),
 }

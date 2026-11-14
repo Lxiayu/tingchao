@@ -17,9 +17,17 @@ _client = None
 def _get_client():
     global _client
     if _client is None:
+        import httpx
         from openai import OpenAI
+        # connect 超时快速失败；read 超时给长回复留余量（qwen-plus 长 JSON 偶发 >20s）
+        # max_retries=0：重试由本模块控制，便于指数退避与状态观测
         _client = OpenAI(api_key=config.DASHSCOPE_API_KEY,
-                         base_url=config.DASHSCOPE_BASE_URL)
+                         base_url=config.DASHSCOPE_BASE_URL,
+                         timeout=httpx.Timeout(
+                             connect=config.LLM_TIMEOUT_SECONDS,
+                             read=config.LLM_READ_TIMEOUT_SECONDS,
+                             write=10.0, pool=10.0),
+                         max_retries=0)
     return _client
 
 
@@ -38,39 +46,71 @@ def avg_latency_ms() -> float:
     return round(usage_stats["total_latency_ms"] / usage_stats["calls"], 1) \
         if usage_stats["calls"] else 0.0
 
-# 运行时降级：API 异常（401/断网/限流）时切 mock，保证演示不中断
-degraded = {"active": False, "reason": ""}
+# 运行时降级：API 异常（401/断网/限流）时切 mock，保证演示不中断。
+# 半开恢复：降级后每 LLM_RECOVERY_PROBE_SECONDS 放行一次真实调用探测，
+# 成功即恢复——避免"一次抖动永久 mock 到重启"。
+degraded = {"active": False, "reason": "", "since": 0.0, "fail_streak": 0}
+
+
+def _degraded_in_cooldown() -> bool:
+    return degraded["active"] and (
+        time.time() - degraded["since"]) < config.LLM_RECOVERY_PROBE_SECONDS
 
 
 def use_mock() -> bool:
-    """是否走 mock（显式配置或运行时已降级）。"""
-    return config.LLM_MOCK or degraded["active"]
+    """是否走 mock（显式配置或运行时降级冷却中）。冷却到期后允许半开探测。"""
+    return config.LLM_MOCK or _degraded_in_cooldown()
 
 
 def _mark_degraded(exc: Exception):
     degraded["active"] = True
     degraded["reason"] = f"{type(exc).__name__}: {str(exc)[:100]}"
+    degraded["since"] = time.time()
+    degraded["fail_streak"] = degraded.get("fail_streak", 0) + 1
+
+
+def _clear_degraded():
+    degraded.update(active=False, reason="", since=0.0, fail_streak=0)
+
+
+def _retryable(exc: Exception) -> bool:
+    """配置/模型类错误重试无意义；网络、超时、429、5xx 才值得退避重试。"""
+    status = getattr(exc, "status_code", None)
+    return status not in (400, 401, 403, 404)
 
 
 def chat(system: str, user: str, tier: str = "main", json_mode: bool = False,
          temperature: float = 0.3, max_tokens: int = 1024) -> str:
-    if use_mock():
+    if config.LLM_MOCK:
         return _mock_reply(system, user, json_mode)
+    # 降级冷却中：直接 mock，不再发请求；冷却到期则走下面做半开探测
+    if degraded["active"] and _degraded_in_cooldown():
+        return _mock_reply(system, user, json_mode)
+
     model = TIER_MODEL[tier]
     kwargs = {}
     if json_mode:
         kwargs["response_format"] = {"type": "json_object"}
-    try:
-        t0 = time.perf_counter()
-        resp = _get_client().chat.completions.create(
-            model=model,
-            messages=[{"role": "system", "content": system},
-                      {"role": "user", "content": user}],
-            temperature=temperature, max_tokens=max_tokens, **kwargs,
-        )
-        latency_ms = (time.perf_counter() - t0) * 1000
-    except Exception as e:  # API 层任何异常（认证/网络/限流）→ 降级 mock
-        _mark_degraded(e)
+    resp = None
+    for attempt in range(config.LLM_MAX_ATTEMPTS):
+        try:
+            t0 = time.perf_counter()
+            resp = _get_client().chat.completions.create(
+                model=model,
+                messages=[{"role": "system", "content": system},
+                          {"role": "user", "content": user}],
+                temperature=temperature, max_tokens=max_tokens, **kwargs,
+            )
+            latency_ms = (time.perf_counter() - t0) * 1000
+            if degraded["active"]:  # 半开探测成功 → 恢复真实模式
+                _clear_degraded()
+            break
+        except Exception as e:  # API 层异常：可重试的指数退避，最终降级 mock
+            if not _retryable(e) or attempt >= config.LLM_MAX_ATTEMPTS - 1:
+                _mark_degraded(e)
+                return _mock_reply(system, user, json_mode)
+            time.sleep(0.4 * (2 ** attempt))  # 0.4s → 0.8s
+    if resp is None:  # 理论上不可达，防御性兜底
         return _mock_reply(system, user, json_mode)
     usage_stats["total_latency_ms"] += latency_ms
     if resp.usage:

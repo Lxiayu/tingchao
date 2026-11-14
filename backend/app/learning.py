@@ -113,3 +113,39 @@ def learning_stats() -> dict:
             "SELECT scene_minor, emotion, rule_text, principle FROM pref_rules"
             " ORDER BY id DESC LIMIT 5"),
     }
+
+
+def seed_demo_rules() -> dict:
+    """演示数据：预置 2 条本店偏好规则（模拟客服编辑沉淀）。
+
+    场景数据是静态的（不发生真实对话），演示需要一个非空的规则库；
+    这些规则与真实编辑走同一张表与同一注入路径，并非"假展示"。
+    """
+    if db.query("SELECT COUNT(*) n FROM pref_rules")[0]["n"]:
+        return {"seeded": 0, "reason": "已有规则，跳过"}
+    now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    demo = [
+        ("退款迟迟不到账", "焦虑",
+         "退款场景先给出明确到账时限，再致歉，避免空泛安抚", "更具体"),
+        ("泛红刺痒", "不满",
+         "过敏场景开头必须先给停用建议与就医指引，不先谈赔偿", "更合规"),
+    ]
+    for scene, emotion, rule, principle in demo:
+        db.execute(
+            "INSERT INTO pref_rules(scene_minor, emotion, rule_text, principle,"
+            " source, created_at) VALUES (?,?,?,?,?,?)",
+            (scene, emotion, rule, principle, "演示数据（模拟客服编辑）", now))
+        db.execute(
+            "INSERT INTO edit_logs(session_id, style, scene_minor, emotion,"
+            " ai_text, sent_text, edited, created_at) VALUES (?,?,?,?,?,?,?,?)",
+            ("DEMO", "共情安抚型", scene, emotion,
+             "（演示）AI 原建议", "（演示）客服修改后的话术", 1, now))
+    return {"seeded": len(demo)}
+
+
+if __name__ == "__main__":
+    import sys
+    init_learning_tables()
+    if "--seed" in sys.argv:
+        print(seed_demo_rules())
+    print(learning_stats())

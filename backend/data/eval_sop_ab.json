@@ -1,0 +1,213 @@
+{
+ "task": "sop_ab",
+ "n": 12,
+ "seed": 42,
+ "rag": {
+  "coverage": 4.083,
+  "correctness": 3.333,
+  "steps_n": 4.5
+ },
+ "no_rag": {
+  "coverage": 3.667,
+  "correctness": 3.25,
+  "steps_n": 4.6
+ },
+ "delta": {
+  "coverage": 0.416,
+  "correctness": 0.083
+ },
+ "rows": [
+  {
+   "rag": {
+    "session_id": "S00029",
+    "cond": "rag",
+    "coverage": 4,
+    "correctness": 3,
+    "steps_n": 4
+   },
+   "no_rag": {
+    "session_id": "S00029",
+    "cond": "no_rag",
+    "coverage": 4,
+    "correctness": 3,
+    "steps_n": 5
+   }
+  },
+  {
+   "rag": {
+    "session_id": "S00007",
+    "cond": "rag",
+    "coverage": 4,
+    "correctness": 3,
+    "steps_n": 5
+   },
+   "no_rag": {
+    "session_id": "S00007",
+    "cond": "no_rag",
+    "coverage": 5,
+    "correctness": 5,
+    "steps_n": 5
+   }
+  },
+  {
+   "rag": {
+    "session_id": "S00071",
+    "cond": "rag",
+    "coverage": 4,
+    "correctness": 3,
+    "steps_n": 5
+   },
+   "no_rag": {
+    "session_id": "S00071",
+    "cond": "no_rag",
+    "coverage": 4,
+    "correctness": 3,
+    "steps_n": 5
+   }
+  },
+  {
+   "rag": {
+    "session_id": "S00063",
+    "cond": "rag",
+    "coverage": 4,
+    "correctness": 3,
+    "steps_n": 3
+   },
+   "no_rag": {
+    "session_id": "S00063",
+    "cond": "no_rag",
+    "coverage": 3,
+    "correctness": 2,
+    "steps_n": 5
+   }
+  },
+  {
+   "rag": {
+    "session_id": "S00058",
+    "cond": "rag",
+    "coverage": 5,
+    "correctness": 4,
+    "steps_n": 5
+   },
+   "no_rag": {
+    "session_id": "S00058",
+    "cond": "no_rag",
+    "coverage": 4,
+    "correctness": 3,
+    "steps_n": 5
+   }
+  },
+  {
+   "rag": {
+    "session_id": "S00036",
+    "cond": "rag",
+    "coverage": 4,
+    "correctness": 3,
+    "steps_n": 3
+   },
+   "no_rag": {
+    "session_id": "S00036",
+    "cond": "no_rag",
+    "coverage": 2,
+    "correctness": 1,
+    "steps_n": 5
+   }
+  },
+  {
+   "rag": {
+    "session_id": "S00027",
+    "cond": "rag",
+    "coverage": 5,
+    "correctness": 4,
+    "steps_n": 5
+   },
+   "no_rag": {
+    "session_id": "S00027",
+    "cond": "no_rag",
+    "coverage": 4,
+    "correctness": 3,
+    "steps_n": 5
+   }
+  },
+  {
+   "rag": {
+    "session_id": "S00023",
+    "cond": "rag",
+    "coverage": 4,
+    "correctness": 5,
+    "steps_n": 5
+   },
+   "no_rag": {
+    "session_id": "S00023",
+    "cond": "no_rag",
+    "coverage": 4,
+    "correctness": 5,
+    "steps_n": 5
+   }
+  },
+  {
+   "rag": {
+    "session_id": "S00134",
+    "cond": "rag",
+    "coverage": 5,
+    "correctness": 5,
+    "steps_n": 5
+   },
+   "no_rag": {
+    "session_id": "S00134",
+    "cond": "no_rag",
+    "coverage": 4,
+    "correctness": 5,
+    "steps_n": 5
+   }
+  },
+  {
+   "rag": {
+    "session_id": "S00009",
+    "cond": "rag",
+    "coverage": 2,
+    "correctness": 1,
+    "steps_n": 4
+   },
+   "no_rag": {
+    "session_id": "S00009",
+    "cond": "no_rag",
+    "coverage": 2,
+    "correctness": 2,
+    "steps_n": 4
+   }
+  },
+  {
+   "rag": {
+    "session_id": "S00008",
+    "cond": "rag",
+    "coverage": 5,
+    "correctness": 4,
+    "steps_n": 5
+   },
+   "no_rag": {
+    "session_id": "S00008",
+    "cond": "no_rag",
+    "coverage": 5,
+    "correctness": 5,
+    "steps_n": 3
+   }
+  },
+  {
+   "rag": {
+    "session_id": "S00024",
+    "cond": "rag",
+    "coverage": 3,
+    "correctness": 2,
+    "steps_n": 5
+   },
+   "no_rag": {
+    "session_id": "S00024",
+    "cond": "no_rag",
+    "coverage": 3,
+    "correctness": 2,
+    "steps_n": 3
+   }
+  }
+ ]
+}

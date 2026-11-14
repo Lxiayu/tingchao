@@ -5,9 +5,11 @@
 """
 from fastapi import Body, FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from pathlib import Path
 
 from . import (actions, botlog, db, trajectory, config, vision, rehearsal, scene,
-               sentiment, learning, handoff, emotion_forecast, workflow)
+               sentiment, learning, handoff, emotion_forecast, workflow, phrases,
+               memory, promises)
 from .agent import pipeline
 from .llm import usage_stats, degraded, use_mock, avg_latency_ms
 
@@ -19,6 +21,9 @@ db.init_action_tables()
 learning.init_learning_tables()
 botlog.init_bot_tables()
 workflow.init_workflow_table()
+memory.init_memory_tables()
+phrases.init_phrase_tables()
+promises.init_commitment_table()
 
 
 @app.get("/api/health")
@@ -415,6 +420,61 @@ async def vision_analyze(file: UploadFile = File(...)):
 
 # ─── 智能客服（机器人前置）与转人工交接 ────────────────────
 
+@app.get("/api/phrases")
+def phrase_search(q: str = "", category: str = ""):
+    """本店快捷话术库检索（0 token，千牛式话术面板）。"""
+    return phrases.search(q, category)
+
+
+@app.post("/api/phrases")
+def phrase_save(body: dict = Body(...)):
+    """新建/修改话术（人工客服维护本店话术库）。"""
+    return phrases.save_phrase(
+        pid=str(body.get("id") or ""), category=str(body.get("category") or ""),
+        title=str(body.get("title") or ""), text=str(body.get("text") or ""),
+        tags=str(body.get("tags") or ""))
+
+
+@app.delete("/api/phrases/{phrase_id}")
+def phrase_delete(phrase_id: str):
+    return phrases.delete_phrase(phrase_id)
+
+
+# ─── 跨会话服务承诺台账 ─────────────────────────────────────
+
+@app.get("/api/commitments")
+def commitment_list(status: str = "open", limit: int = 50):
+    return promises.list_commitments(status, limit)
+
+
+@app.post("/api/commitments/{cid}/close")
+def commitment_close(cid: int):
+    return promises.close_commitment(cid)
+
+
+@app.post("/api/commitments/{cid}/reopen")
+def commitment_reopen(cid: int):
+    return promises.reopen_commitment(cid)
+
+
+# ─── 案例记忆（长期记忆）：已验证处置经验 ────────────────────
+
+@app.get("/api/memory/cases")
+def memory_cases(scene_minor: str = "", limit: int = 10):
+    return memory.list_cases(scene_minor, limit)
+
+
+@app.get("/api/memory/stats")
+def memory_stats():
+    return memory.memory_stats()
+
+
+@app.post("/api/memory/consolidate")
+def memory_consolidate():
+    """复盘：合并重复案例（同场景同处置路径），累计命中次数。"""
+    return memory.consolidate()
+
+
 @app.post("/api/bot/message")
 def bot_message(body: dict = Body(...)):
     """机器人前置接待一轮：返回机器人回复 + 是否建议立即转人工。"""
@@ -488,3 +548,23 @@ def session_rehearsal(session_id: str, body: dict = Body(...)):
     out["styles"] = [c.get("style") for c in candidates]
     out["persona"] = persona
     return out
+
+
+# ─── 单端口生产模式：存在前端构建产物时，由后端直接托管（现场无需 Node） ───
+_DIST = Path(__file__).resolve().parent.parent.parent / "frontend" / "dist"
+if _DIST.is_dir():
+    from fastapi.responses import FileResponse
+    from fastapi.staticfiles import StaticFiles
+
+    if (_DIST / "assets").is_dir():
+        app.mount("/assets", StaticFiles(directory=_DIST / "assets"), name="assets")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def spa_fallback(full_path: str):
+        """SPA 路由回退：静态文件优先，其余交给 index.html。"""
+        if full_path.startswith("api/"):
+            raise HTTPException(404, "not found")
+        candidate = _DIST / full_path
+        if full_path and candidate.is_file():
+            return FileResponse(candidate)
+        return FileResponse(_DIST / "index.html")

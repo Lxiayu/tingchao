@@ -37,6 +37,9 @@ SOCIAL_CUES = ("危及", "群体", "媒体曝光")
 
 DEADLINE_BY_LEVEL = {"一般": 30, "严重": 15, "较大社会影响": 3}
 
+# 第二十一条：化妆品电子商务平台经营者收到不良反应信息后，应在 7 日内转交经营者
+PLATFORM_TRANSFER_DAYS = 7
+
 # 判定输出的免责表述（参考依据，不替代法务/监管认定）
 DISCLAIMER = ("以上分级与时限为按法规条文的参考映射，供人工复核，"
               "不替代法务或监管机构认定")
@@ -125,13 +128,20 @@ def build_compliance_card(ticket: dict, batch_count: int = 1,
     else:
         countdown_note = "发生日期待人工确认，法定时限计时暂缓"
 
+    # 第二十一条：平台 7 日内转交经营者（与经营者 30/15/3 日报告义务并行计时）
+    platform_deadline = (created + timedelta(days=PLATFORM_TRANSFER_DAYS)
+                         if created else None)
+    platform_days_left = None
+    if platform_deadline is not None and as_of is not None:
+        platform_days_left = int((platform_deadline - as_of).total_seconds() / 86400)
+
     fields = _extract_fields(ticket, cls["level"])
     missing = [f["legal"] for f in fields if not f["collected"]]
     collected_n = sum(1 for f in fields if f["collected"])
 
     report_pack = {f["legal"]: (f["value"] or "待补") for f in fields}
 
-    return {
+    card = {
         "legal": {
             "level": cls["level"],
             "deadline_days": cls["deadline_days"],
@@ -142,6 +152,13 @@ def build_compliance_card(ticket: dict, batch_count: int = 1,
             "days_left": days_left,
             "countdown_note": countdown_note,
             "disclaimer": DISCLAIMER,
+            "platform_transfer": {
+                "days": PLATFORM_TRANSFER_DAYS,
+                "basis": "第二十一条（化妆品电子商务平台经营者应在 7 日内转交经营者）",
+                "deadline_at": (platform_deadline.strftime("%Y-%m-%d %H:%M:%S")
+                                if platform_deadline else None),
+                "days_left": platform_days_left,
+            },
         },
         "fields": fields,
         "collected_n": collected_n,
@@ -149,3 +166,62 @@ def build_compliance_card(ticket: dict, batch_count: int = 1,
         "missing": missing,
         "report_pack": report_pack,
     }
+    card["report_draft"] = build_report_draft(ticket, card)
+    return card
+
+
+def assess_adverse_image(vision: dict, batch_count: int = 1) -> dict | None:
+    """多模态不良反应取证：皮肤类图片 → 建议法定分级（辅助工单定级）。
+
+    只基于图片中可见事实与风险提示做条文映射；最终分级以工单记录与人工复核为准。
+    """
+    vision = vision or {}
+    if vision.get("category") != "皮肤状况":
+        return None
+    text = f"{vision.get('description') or ''} {vision.get('risk_hint') or ''}"
+    detail = {
+        "症状描述": text,
+        "是否就医": "是" if any(c in text for c in ("就医", "医院", "住院", "急诊")) else "否",
+    }
+    cls = classify_adverse(detail, batch_count)
+    cues = [c for c in (*SEVERE_CUES, *SOCIAL_CUES) if c in text]
+    return {
+        "is_adverse": True,
+        "level": cls["level"],
+        "deadline_days": cls["deadline_days"],
+        "basis": cls["basis"],
+        "cues": cues,
+        "note": "图片证据仅作辅助；不良反应分级最终以工单记录与人工复核为准",
+        "disclaimer": DISCLAIMER,
+    }
+
+
+def build_report_draft(ticket: dict, card: dict) -> str:
+    """生成不良反应报告草稿（纯文本，供客服/质控复核后粘贴或导出）。
+
+    只做事实归集与法条指引，不替代法务/监管认定；缺失字段明确标注"待补"。
+    """
+    legal = card["legal"]
+    lines = [
+        "化妆品不良反应报告（草稿 · 待人工复核）",
+        f"法规依据：{REG_CITE}第二十三条、第二十四条",
+        "",
+        f"严重程度：{legal['level']}（法定 {legal['deadline_days']} 日内报告）",
+        f"报告时限：{legal['deadline_at'] or '待确认'}",
+        f"平台转交时限：{legal['platform_transfer']['deadline_at'] or '待确认'}"
+        f"（第二十一条，{PLATFORM_TRANSFER_DAYS} 日内转交经营者）",
+        "",
+        "一、报告与患者信息",
+    ]
+    for f in card["fields"]:
+        if f["legal"] in ("报告者信息", "发生不良反应者信息"):
+            lines.append(f"  {f['legal']}：{f['value'] or '待补'}")
+    lines += ["二、症状与产品信息"]
+    for f in card["fields"]:
+        if f["legal"] in ("报告者信息", "发生不良反应者信息"):
+            continue
+        lines.append(f"  {f['legal']}：{f['value'] or '待补'}")
+    if card["missing"]:
+        lines += ["", f"待补字段（{len(card['missing'])} 项）：" + "、".join(card["missing"])]
+    lines += ["", f"说明：{DISCLAIMER}"]
+    return "\n".join(lines)

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>听潮 · 系统架构图</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    width: 1600px; height: 900px; background: #fff; color: #1f2937;
+    font-family: "Source Han Sans SC", "Noto Sans CJK SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    padding: 26px 34px 18px; display: flex; flex-direction: column;
+  }
+  /* ---------- 头部 ---------- */
+  .header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 10px; }
+  .title { font-size: 29px; font-weight: 700; color: #4c1d95; letter-spacing: 1px; }
+  .title small { font-size: 14px; font-weight: 400; color: #7c3aed; margin-left: 10px; letter-spacing: 2px; }
+  .subtitle { font-size: 13.5px; color: #6b7280; margin-top: 4px; }
+  .narration {
+    font-size: 12.5px; color: #7c3aed; margin-top: 4px;
+    background: #f5f3ff; border: 1px dashed #ddd6fe; border-radius: 7px;
+    padding: 4px 10px; display: inline-block;
+  }
+  .badges { display: flex; gap: 7px; flex-wrap: wrap; max-width: 640px; justify-content: flex-end; }
+  .badge { font-size: 12px; color: #6d28d9; background: #f5f3ff; border: 1px solid #ddd6fe;
+           border-radius: 999px; padding: 4px 12px; white-space: nowrap; }
+  /* ---------- 主体 ---------- */
+  .main { flex: 1; display: flex; gap: 10px; }
+  .fast-rail {
+    width: 70px; border-radius: 12px; background: #f5f3ff; border: 1px dashed #c4b5fd;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+    color: #6d28d9; font-size: 12.5px; font-weight: 600; text-align: center;
+  }
+  .fast-rail .arrow { font-size: 24px; line-height: 1; }
+  .fast-rail .dim { font-size: 10.5px; font-weight: 400; color: #8b5cf6; }
+  .bands { flex: 1; display: flex; flex-direction: column; gap: 7px; justify-content: space-between; }
+  .band { border-radius: 12px; padding: 8px 13px; display: flex; flex-direction: column; }
+  .band-head { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+  .band-name { font-size: 15px; font-weight: 700; }
+  .band-note { font-size: 11.5px; color: #6b7280; }
+  .cards { display: flex; gap: 8px; flex: 1; }
+  .card {
+    flex: 1; background: #fff; border-radius: 9px; padding: 7px 10px;
+    display: flex; flex-direction: column; justify-content: center; gap: 2px; min-width: 0;
+  }
+  .card b { font-size: 13.5px; font-weight: 600; }
+  .card span { font-size: 11px; color: #6b7280; line-height: 1.45; }
+  /* 分层配色 */
+  .b-app   { background: #eef2ff; border: 1px solid #c7d2fe; } .b-app   .band-name { color: #3730a3; } .b-app   .card { border: 1px solid #c7d2fe; }
+  .b-llm   { background: #f5f3ff; border: 1px solid #ddd6fe; } .b-llm   .band-name { color: #6d28d9; } .b-llm   .card { border: 1px solid #ddd6fe; }
+  .b-local { background: #ecfdf5; border: 1px solid #a7f3d0; } .b-local .band-name { color: #047857; } .b-local .card { border: 1px solid #a7f3d0; }
+  .b-data  { background: #fffbeb; border: 1px solid #fde68a; } .b-data  .band-name { color: #b45309; } .b-data  .card { border: 1px solid #fde68a; }
+  .flow-arrow { align-self: center; color: #8b5cf6; font-size: 13px; padding: 0; }
+  .card.dashed { border-style: dashed !important; background: #faf5ff; }
+  .card.dashed b { color: #7c3aed; }
+  /* ---------- 底部 ---------- */
+  .footer { margin-top: 9px; display: flex; gap: 8px; align-items: stretch; }
+  .fbox { flex: 1; border-radius: 9px; padding: 7px 12px; font-size: 11.5px; color: #4b5563;
+          background: #f9fafb; border: 1px solid #e5e7eb; display: flex; align-items: center; gap: 7px; }
+  .fbox b { color: #4c1d95; font-size: 12px; white-space: nowrap; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <div class="title">听潮 Tide · 系统架构<small>AI 辅助人工客服工作台</small></div>
+    <div class="subtitle">两段式渐进增强：本地层 0-token 毫秒级秒出 → LLM 精修层异步补齐 ｜ 人工在环，系统不自动外发</div>
+    <div class="narration">讲解动线：① 买家进线 → ② 本地层秒出 → ③ 三档回复 + 接地校验 → ④ 回复彩排 → ⑤ 合规 / 承诺台账 → ⑥ 看板闭环</div>
+  </div>
+  <div class="badges">
+    <div class="badge">0-token 本地层 4~10ms</div>
+    <div class="badge">分级路由 flash · plus · max</div>
+    <div class="badge">NMPA 30/15/3 日 + 平台 7 日</div>
+    <div class="badge">单端口部署 · 无需 Node</div>
+    <div class="badge">Mock 模式可全场演示</div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="fast-rail">
+    <div>fast 路径</div>
+    <div class="arrow">↓</div>
+    <div class="dim">0 token · 4~10ms<br>直连本地层</div>
+    <div class="arrow">↓</div>
+    <div class="dim">/analyze<br>异步补齐</div>
+  </div>
+
+  <div class="bands">
+    <!-- 应用层 -->
+    <div class="band b-app">
+      <div class="band-head"><span class="band-name">应用层 · 前端</span><span class="band-note">React 三栏工作台 + 看板 ｜ 请求代际号防竞态 ｜ 单端口托管</span></div>
+      <div class="cards">
+        <div class="card"><b>三栏工作台</b><span>会话列表 / 对话 / 插件面板<br>三档回复 · 话术库 · 彩排室 · 合规卡<br>工单可编辑 · 案例记忆</span></div>
+        <div class="card"><b>预警看板</b><span>风险分布 / 情绪预警 / 合规时钟<br>跨会话承诺台账 / 工单积压 / 用量<br>内嵌 n8n 式处置流程编排</span></div>
+        <div class="card"><b>前置智能客服</b><span>现场试聊 → 转人工 → 交接简报<br>插件面板提示卡 + 中栏子页面</span></div>
+      </div>
+    </div>
+    <div class="flow-arrow">▼ 调用 API（fast 先出 · full 异步补齐）</div>
+
+    <!-- LLM 层 -->
+    <div class="band b-llm">
+      <div class="band-head"><span class="band-name">LLM 精修层</span><span class="band-note">异步补齐 · 分级路由 · 单次 JSON 输出</span></div>
+      <div class="cards">
+        <div class="card"><b>场景复判</b><span>qwen-flash<br>低置信兜底（规则优先）</span></div>
+        <div class="card"><b>RAG 混合检索</b><span>向量 + 关键词 · 91 知识块<br>0 LLM token · 磁盘缓存</span></div>
+        <div class="card"><b>会话综合</b><span>qwen-plus 单次 JSON<br>情绪 / 风险 / 三档回复 / SOP</span></div>
+        <div class="card"><b>回复护栏 + 接地</b><span>医疗宣称 / 绝对化 / 虚构单号<br>数字·日期·流水号溯源检查</span></div>
+        <div class="card"><b>多模态取证</b><span>qwen3-vl 图片证据解析<br>皮肤图 → 不良反应建议分级</span></div>
+        <div class="card dashed"><b>本地情绪快模型（候选）</b><span>Erlangshen 85.6% · 9.4ms<br>影子运行评估中，不替换现有链路</span></div>
+      </div>
+    </div>
+    <div class="flow-arrow">▼ 合并本地层结论（情绪曲线永远来自本地层）</div>
+
+    <!-- 本地层 -->
+    <div class="band b-local">
+      <div class="band-head"><span class="band-name">0-token 本地层</span><span class="band-note">4~10ms 秒出 ｜ 可解释、可控、离线可跑</span></div>
+      <div class="cards">
+        <div class="card"><b>轨迹还原</b><span>跨 8 表聚合买家全轨迹</span></div>
+        <div class="card"><b>情绪三层管线</b><span>领域词典 + SnowNLP<br>维权/就医封顶</span></div>
+        <div class="card"><b>场景识别</b><span>官方 41 小类 +1 扩展<br>规则优先 · 低置信兜底</span></div>
+        <div class="card"><b>风险信号</b><span>规则信号 + SLA 分级<br>情绪与风险解耦</span></div>
+        <div class="card"><b>行动辅助</b><span>工单预填（可编辑 + 备注）<br>升级路径</span></div>
+        <div class="card"><b>合规 · 台账 · 时光机</b><span>30/15/3 日 + 平台 7 日<br>跨会话承诺台账 · 情绪外推</span></div>
+      </div>
+    </div>
+    <div class="flow-arrow">▼ 读写</div>
+
+    <!-- 数据层 -->
+    <div class="band b-data">
+      <div class="band-head"><span class="band-name">数据层</span><span class="band-note">官方 MOCK 数据 + 自建知识库 ｜ 换数据集一键迁移（./start.sh reload）</span></div>
+      <div class="cards">
+        <div class="card"><b>官方 8 表业务数据</b><span>business_data.xlsx → SQLite<br>schema 校验 / 列名别名 / 旧库备份</span></div>
+        <div class="card"><b>知识库</b><span>13 份文档 → 91 知识块<br>混合索引 · 磁盘缓存</span></div>
+        <div class="card"><b>学习与记忆</b><span>编辑 → 偏好规则 ｜ 已验证 → 案例记忆<br>跨会话承诺台账 · 复盘合并</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  <div class="fbox"><b>模型分级</b>qwen-flash（轻任务）→ qwen-plus（会话综合）→ qwen-max（仲裁预留）</div>
+  <div class="fbox"><b>Token 账</b>本地层 0 · 检索 0 · 综合 1 次主调用 ≈ ¥0.0012/次（较基线 −90%）</div>
+  <div class="fbox"><b>人工在环</b>所有写操作（工单/升级/流转）客服确认后执行，系统不自动外发</div>
+  <div class="fbox"><b>交付与验证</b>单端口启动 · 一键换数据集 · 157 项自动化测试</div>
+</div>
+
+</body>
+</html>

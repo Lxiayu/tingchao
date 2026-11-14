@@ -1,0 +1,394 @@
+{
+ "task": "reply_ab",
+ "n": 20,
+ "seed": 42,
+ "rag": {
+  "empathy": 4.5,
+  "accuracy": 4.25,
+  "actionability": 4.1,
+  "naturalness": 4,
+  "overall": 4.213,
+  "ungrounded_claims": 25
+ },
+ "no_rag": {
+  "empathy": 4.6,
+  "accuracy": 4.25,
+  "actionability": 4.15,
+  "naturalness": 4.1,
+  "overall": 4.275,
+  "ungrounded_claims": 17
+ },
+ "delta": {
+  "empathy": -0.1,
+  "accuracy": 0.0,
+  "actionability": -0.05,
+  "naturalness": -0.1,
+  "overall": -0.062
+ },
+ "rows": {
+  "rag": [
+   {
+    "session_id": "S00029",
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 5,
+    "naturalness": 4,
+    "rag_covered": true,
+    "ungrounded_claims": 0
+   },
+   {
+    "session_id": "S00007",
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 5,
+    "naturalness": 4,
+    "rag_covered": true,
+    "ungrounded_claims": 0
+   },
+   {
+    "session_id": "S00071",
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 5,
+    "naturalness": 5,
+    "rag_covered": true,
+    "ungrounded_claims": 3
+   },
+   {
+    "session_id": "S00063",
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 5,
+    "naturalness": 5,
+    "rag_covered": true,
+    "ungrounded_claims": 0
+   },
+   {
+    "session_id": "S00058",
+    "empathy": 5,
+    "accuracy": 4,
+    "actionability": 5,
+    "naturalness": 4,
+    "rag_covered": true,
+    "ungrounded_claims": 1
+   },
+   {
+    "session_id": "S00036",
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 4,
+    "naturalness": 5,
+    "rag_covered": true,
+    "ungrounded_claims": 0
+   },
+   {
+    "session_id": "S00027",
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 5,
+    "naturalness": 4,
+    "rag_covered": true,
+    "ungrounded_claims": 2
+   },
+   {
+    "session_id": "S00023",
+    "empathy": 5,
+    "accuracy": 4,
+    "actionability": 5,
+    "naturalness": 5,
+    "rag_covered": true,
+    "ungrounded_claims": 3
+   },
+   {
+    "session_id": "S00134",
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 5,
+    "naturalness": 4,
+    "rag_covered": true,
+    "ungrounded_claims": 0
+   },
+   {
+    "session_id": "S00009",
+    "empathy": 1,
+    "accuracy": 1,
+    "actionability": 1,
+    "naturalness": 1,
+    "rag_covered": true,
+    "ungrounded_claims": 1
+   },
+   {
+    "session_id": "S00008",
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 5,
+    "naturalness": 4,
+    "rag_covered": true,
+    "ungrounded_claims": 0
+   },
+   {
+    "session_id": "S00024",
+    "empathy": 5,
+    "accuracy": 4,
+    "actionability": 5,
+    "naturalness": 4,
+    "rag_covered": true,
+    "ungrounded_claims": 5
+   },
+   {
+    "session_id": "S00056",
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 3,
+    "naturalness": 5,
+    "rag_covered": true,
+    "ungrounded_claims": 0
+   },
+   {
+    "session_id": "S00060",
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 3,
+    "naturalness": 4,
+    "rag_covered": true,
+    "ungrounded_claims": 0
+   },
+   {
+    "session_id": "S00277",
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 5,
+    "naturalness": 5,
+    "rag_covered": true,
+    "ungrounded_claims": 1
+   },
+   {
+    "session_id": "S00051",
+    "empathy": 1,
+    "accuracy": 1,
+    "actionability": 1,
+    "naturalness": 1,
+    "rag_covered": true,
+    "ungrounded_claims": 2
+   },
+   {
+    "session_id": "S00132",
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 5,
+    "naturalness": 4,
+    "rag_covered": true,
+    "ungrounded_claims": 2
+   },
+   {
+    "session_id": "S00057",
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 4,
+    "naturalness": 5,
+    "rag_covered": true,
+    "ungrounded_claims": 1
+   },
+   {
+    "session_id": "S00153",
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 5,
+    "naturalness": 5,
+    "rag_covered": true,
+    "ungrounded_claims": 4
+   },
+   {
+    "session_id": "S00072",
+    "empathy": 3,
+    "accuracy": 1,
+    "actionability": 1,
+    "naturalness": 2,
+    "rag_covered": true,
+    "ungrounded_claims": 0
+   }
+  ],
+  "no_rag": [
+   {
+    "session_id": "S00029",
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 5,
+    "naturalness": 5,
+    "rag_covered": false,
+    "ungrounded_claims": 2
+   },
+   {
+    "session_id": "S00007",
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 5,
+    "naturalness": 5,
+    "rag_covered": false,
+    "ungrounded_claims": 0
+   },
+   {
+    "session_id": "S00071",
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 5,
+    "naturalness": 5,
+    "rag_covered": false,
+    "ungrounded_claims": 1
+   },
+   {
+    "session_id": "S00063",
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 5,
+    "naturalness": 5,
+    "rag_covered": false,
+    "ungrounded_claims": 2
+   },
+   {
+    "session_id": "S00058",
+    "empathy": 5,
+    "accuracy": 4,
+    "actionability": 5,
+    "naturalness": 4,
+    "rag_covered": false,
+    "ungrounded_claims": 0
+   },
+   {
+    "session_id": "S00036",
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 4,
+    "naturalness": 5,
+    "rag_covered": false,
+    "ungrounded_claims": 7
+   },
+   {
+    "session_id": "S00027",
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 5,
+    "naturalness": 5,
+    "rag_covered": false,
+    "ungrounded_claims": 1
+   },
+   {
+    "session_id": "S00023",
+    "empathy": 4,
+    "accuracy": 2,
+    "actionability": 3,
+    "naturalness": 3,
+    "rag_covered": false,
+    "ungrounded_claims": 0
+   },
+   {
+    "session_id": "S00134",
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 5,
+    "naturalness": 4,
+    "rag_covered": false,
+    "ungrounded_claims": 1
+   },
+   {
+    "session_id": "S00009",
+    "empathy": 1,
+    "accuracy": 1,
+    "actionability": 1,
+    "naturalness": 1,
+    "rag_covered": false,
+    "ungrounded_claims": 1
+   },
+   {
+    "session_id": "S00008",
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 5,
+    "naturalness": 4,
+    "rag_covered": false,
+    "ungrounded_claims": 0
+   },
+   {
+    "session_id": "S00024",
+    "empathy": 5,
+    "accuracy": 3,
+    "actionability": 4,
+    "naturalness": 3,
+    "rag_covered": false,
+    "ungrounded_claims": 0
+   },
+   {
+    "session_id": "S00056",
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 3,
+    "naturalness": 4,
+    "rag_covered": false,
+    "ungrounded_claims": 0
+   },
+   {
+    "session_id": "S00060",
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 5,
+    "naturalness": 5,
+    "rag_covered": false,
+    "ungrounded_claims": 0
+   },
+   {
+    "session_id": "S00277",
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 5,
+    "naturalness": 4,
+    "rag_covered": false,
+    "ungrounded_claims": 0
+   },
+   {
+    "session_id": "S00051",
+    "empathy": 2,
+    "accuracy": 1,
+    "actionability": 1,
+    "naturalness": 1,
+    "rag_covered": false,
+    "ungrounded_claims": 0
+   },
+   {
+    "session_id": "S00132",
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 5,
+    "naturalness": 5,
+    "rag_covered": false,
+    "ungrounded_claims": 0
+   },
+   {
+    "session_id": "S00057",
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 4,
+    "naturalness": 5,
+    "rag_covered": false,
+    "ungrounded_claims": 0
+   },
+   {
+    "session_id": "S00153",
+    "empathy": 5,
+    "accuracy": 5,
+    "actionability": 5,
+    "naturalness": 5,
+    "rag_covered": false,
+    "ungrounded_claims": 2
+   },
+   {
+    "session_id": "S00072",
+    "empathy": 5,
+    "accuracy": 4,
+    "actionability": 3,
+    "naturalness": 4,
+    "rag_covered": false,
+    "ungrounded_claims": 0
+   }
+  ]
+ }
+}

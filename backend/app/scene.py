@@ -1,4 +1,4 @@
-"""场景识别：官方 10 大类 41 小类体系（考察方向②的量化评估对象）。
+"""场景识别：官方 10 大类 41 小类体系（+1 个自扩展类"直播承诺赠品"）。
 
 两个后端：
 - rule：关键词规则基线，0 token、可解释——mock 模式下的回退，也是评测报告中的对照基线
@@ -9,8 +9,7 @@ TAXONOMY 是结构化的唯一权威定义，prompt 文本由它生成，避免�
 import json
 import re
 
-from . import config
-from .llm import chat_json
+from .llm import chat_json, use_mock
 
 # 官方 10 大类 41 小类（与 xlsx scene_major/scene_minor 完全一致）
 TAXONOMY = {
@@ -141,7 +140,7 @@ def classify(messages, upto_seq=None) -> dict:
     """
     text = buyer_text_of(messages, upto_seq)
     rule = classify_rule(text)
-    if config.LLM_MOCK:
+    if use_mock():
         return rule
     if rule["confidence"] >= 3:
         return {**rule, "method": "rule"}

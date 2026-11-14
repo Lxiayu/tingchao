@@ -108,3 +108,25 @@ def test_card_disclaimer_present():
     card = build_compliance_card(_ticket(), batch_count=1,
                                  as_of=datetime(2026, 5, 9, 12)) or {}
     assert "复核" in str((card.get("legal") or {}).get("disclaimer", ""))
+
+
+# ─── 第二十一条：平台 7 日转交 + 报告草稿 ─────────────────────
+
+def test_platform_transfer_seven_day_clock():
+    card = build_compliance_card(_ticket(), batch_count=1,
+                                 as_of=datetime(2026, 5, 9, 12)) or {}
+    pt = (card.get("legal") or {}).get("platform_transfer") or {}
+    assert pt.get("days") == 7
+    assert pt.get("deadline_at")                     # 有起算点即有转交时限
+    assert pt.get("days_left") is not None
+    assert "第二十一条" in str(pt.get("basis", ""))
+
+
+def test_report_draft_contains_fields_and_disclaimer():
+    card = build_compliance_card(_ticket(), batch_count=1,
+                                 as_of=datetime(2026, 5, 9, 12)) or {}
+    draft = card.get("report_draft") or ""
+    assert "化妆品不良反应报告" in draft
+    assert "第二十三条" in draft and "第二十四条" in draft
+    assert "症状或者体征" in draft
+    assert "复核" in draft                            # 免责声明在草稿内

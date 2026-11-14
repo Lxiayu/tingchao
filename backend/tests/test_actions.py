@@ -42,3 +42,34 @@ def test_risk_status_flow_records_history():
 
 def test_get_risk_status_returns_none_when_unset():
     assert actions.get_risk_status("S99999") is None
+
+
+# ─── 工单预填：场景映射一致性（防"键名脱节 → 静默失效"回归） ───
+
+def test_scene_ticket_map_keys_are_valid_taxonomy_minors():
+    """不变式：映射键必须全部存在于场景分类体系（曾因 10 个简写键对不上，
+    导致 31/138 会话工单预填静默返回 None）。"""
+    from app.scene import MINOR_TO_MAJOR
+    invalid = set(actions.SCENE_TICKET_MAP) - set(MINOR_TO_MAJOR)
+    assert not invalid, f"工单映射键不在场景体系中: {sorted(invalid)}"
+
+
+@pytest.mark.parametrize("minor", [
+    "七天无理由退货", "使用不适退货", "色号不合适退货", "质疑正品退货",
+    "物流停滞疑似丢件", "包裹少件", "退货运费报销", "大促价保补差",
+    "退款金额少退补打", "会员权益加赠补发",
+])
+def test_previously_broken_scene_mappings_now_work(minor):
+    """曾经对不上的 10 个场景，现在必须能生成预填。"""
+    traj = {"current_orders": [], "current_tickets": [], "buyer_overview": {}}
+    prefill = actions.build_ticket_prefill("S1", minor, traj)
+    assert prefill is not None
+    assert prefill["ticket_type"] in (
+        "补发换货", "售后退货", "不良反应", "物流工单", "线下打款")
+
+
+def test_all_mapped_scenes_produce_valid_ticket_type():
+    traj = {"current_orders": [], "current_tickets": [], "buyer_overview": {}}
+    for minor in actions.SCENE_TICKET_MAP:
+        p = actions.build_ticket_prefill("S1", minor, traj)
+        assert p is not None and p["detail"], f"{minor} 预填为空"
