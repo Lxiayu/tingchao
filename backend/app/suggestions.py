@@ -33,6 +33,22 @@ def _is_generic(t: dict) -> bool:
     return bool(GENERIC_PATTERN.search(text)) or text.count("亲") >= 2
 
 
+NEED_KEYWORDS = (
+    "优惠券", "满减", "赠品", "小样", "尾款", "定金", "发货", "单号",
+    "物流", "签收", "退款", "到账", "色号", "换货", "补发", "少件",
+    "漏发", "破损", "过敏", "价保", "补差", "改地址", "拦截", "发票",
+    "催", "加急", "正品", "批次",
+)
+
+
+def _keyword_bonus(target_text: str, template_text: str) -> float:
+    """买家这句话里的具体诉求词，模板里也出现 → 说明它在回答同一件事。"""
+    target = target_text or ""
+    text = template_text or ""
+    hits = sum(1 for w in NEED_KEYWORDS if w in target and w in text)
+    return min(hits * 0.12, 0.36)
+
+
 _metrics = {"local": 0, "cloud": 0, "clarify": 0}
 _templates_cache = {"ts": 0.0, "items": []}
 
@@ -90,7 +106,30 @@ def templates() -> list[dict]:
     return _templates_cache["items"]
 
 
-def extract_slots(traj: dict) -> dict:
+MISSING_ITEM_PATTERNS = (
+    re.compile(r"(?:少了|少发|漏发|缺少|缺|没有|没收到)([^，。！？；\s]{1,20})"),
+    re.compile(r"(?:赠品?|赠)([^，。！？；\s]{1,20})"),
+)
+
+
+def _extract_missing_item(messages: list[dict] | None) -> str:
+    """从买家话里抽取“少/漏/缺”的具体物品，供漏发类模板填槽。"""
+    texts = [m.get("text") or "" for m in (messages or [])
+             if m.get("role") == "买家" and m.get("text")]
+    for text in reversed(texts[-4:]):
+        for pat in MISSING_ITEM_PATTERNS:
+            m = pat.search(text)
+            if not m:
+                continue
+            item = m.group(1).strip()
+            item = re.sub(r"^(了|的|个|件|瓶|支|盒|包|些|点)", "", item)
+            item = re.sub(r"(了|的|吗|呢|呀|啊|哦|哈)+$", "", item)
+            if len(item) >= 2 and item not in ("东西", "商品", "货"):
+                return item
+    return ""
+
+
+def extract_slots(traj: dict, messages: list[dict] | None = None) -> dict:
     """从轨迹事实抽取可填槽位（只取事实，不猜）。"""
     slots = {}
     orders = traj.get("current_orders") or traj.get("buyer_overview", {}).get("orders", [])
@@ -120,6 +159,9 @@ def extract_slots(traj: dict) -> dict:
             break
     if traj.get("buyer_nick"):
         slots["买家"] = traj["buyer_nick"]
+    missing_item = _extract_missing_item(messages)
+    if missing_item or slots.get("商品"):
+        slots["缺失商品"] = missing_item or slots.get("商品")
     return slots
 
 
@@ -155,6 +197,16 @@ def _is_closing_ack(text: str) -> bool:
     if CLOSING_PREFIX.match(probe):
         return True
     return any(w in probe for w in CLOSING_PHRASES)
+
+
+GREETING_RE = re.compile(
+    r"^(在吗|在么|你好|您好|有人吗|哈喽|hello|hi)[啊呀呢哦~!！。？?\s]*$",
+    re.I,
+)
+
+
+def _is_greeting(text: str) -> bool:
+    return bool(GREETING_RE.match((text or "").strip()))
 
 
 def stage_of(messages: list[dict]) -> str:
@@ -359,12 +411,15 @@ def suggest(session_id: str, upto_seq: int | None = None) -> dict:
     local = sentiment.analyze_messages(messages)
     risk_level = traj.get("risk_level", 0)
     stage = stage_of(messages)
-    slots = extract_slots(traj)
+    slots = extract_slots(traj, messages)
     q_vec = _bigrams(_query_text(messages, scene_major, scene_minor))
     known = _known_ids(traj)
+    greeting_only = stage == "首响" and _is_greeting(target.get("text"))
 
     scored = []
     for t in templates():
+        if greeting_only and t.get("stage") != "首响":
+            continue  # 买家只发了“在吗/你好”，先问候探询，不急着推具体商品
         if stage == "收尾" and t.get("stage") != "收尾":
             continue  # 买家已在收尾，不再推"方案/核实"类素材
         if risk_level >= 2 and t.get("stage") == "收尾":
@@ -373,6 +428,7 @@ def suggest(session_id: str, upto_seq: int | None = None) -> dict:
         if generic and stage in ("核实", "方案", "承诺"):
             continue  # 有实质诉求时，不拿"好的亲/稍等"占位
         s = _score(t, q_vec, scene_major, scene_minor, stage, slots, known, generic)
+        s += _keyword_bonus(target.get("text", ""), t.get("text", ""))
         if s < 0.05:
             continue
         text, missing = _fill(t, slots)

@@ -334,11 +334,21 @@ export default function ContextDrawer({
   prefill, coreIssue, sceneMinor, escalation, finalRisk, reasons, compliance, promises,
 }) {
   const active = tab || 'trajectory'
+
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e) => { if (e.key === 'Escape') onClose() }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, onClose])
+
   return (
     <aside className={`panel-drawer ${open ? 'open' : ''}`} aria-hidden={!open}>
+      <button className="pd-retract" onClick={onClose} title="收回" aria-label="收回抽屉">
+        ›
+      </button>
       <div className="pd-head">
         <span>{TITLES[active]}</span>
-        <button className="pd-close" onClick={onClose} title="收起">×</button>
       </div>
       <div className="pd-body">
         {active === 'trajectory' && <TrajectoryPanel trajectory={trajectory} replayAt={replayAt} />}

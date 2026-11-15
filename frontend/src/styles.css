@@ -1944,3 +1944,23 @@ body.col-resizing * { cursor: col-resize !important; user-select: none !importan
   .session-list { width: 220px; }
   .columns .chat-window { min-width: 300px; }
 }
+
+/* 右侧图标组垂直居中；抽屉改为小抽屉 + 左侧收回按钮 */
+.panel-rail { justify-content: center; padding: 0; }
+.panel-drawer {
+  width: min(400px, calc(100% - 170px));
+  border-top-left-radius: 12px;
+  border-bottom-left-radius: 12px;
+  border-left: 1px solid #e8dce6;
+}
+.pd-retract {
+  position: absolute; left: -15px; top: 50%; transform: translateY(-50%);
+  width: 30px; height: 58px; z-index: 2;
+  border: 1px solid #e8dce6; border-right: none;
+  border-radius: 10px 0 0 10px;
+  background: #fff; color: var(--rose);
+  font-size: 20px; line-height: 1; cursor: pointer;
+  box-shadow: -4px 0 12px rgba(43, 22, 38, .10);
+}
+.pd-retract:hover { background: var(--rose-soft); }
+.pd-head { padding-left: 14px; }

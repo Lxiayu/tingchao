@@ -404,3 +404,36 @@ def test_generic_template_filtered_in_verification_stage(tmp_path, monkeypatch, 
 ])
 def test_closing_ack_heuristic(text, expected):
     assert suggestions._is_closing_ack(text) is expected
+
+
+def test_extract_missing_item_from_buyer_text(_fake_context):
+    traj, _ = _fake_context
+    msgs = [{"role": "买家", "text": "下单时页面写赠测试修护精华小样5ml，包裹里没有"}]
+    slots = suggestions.extract_slots(traj, msgs)
+    assert slots["缺失商品"] == "测试修护精华小样5ml"
+
+
+def test_missing_item_falls_back_to_order_product(_fake_context):
+    traj, _ = _fake_context
+    slots = suggestions.extract_slots(traj, [{"role": "买家", "text": "在吗"}])
+    assert slots["缺失商品"] == "测试面霜50ml"
+
+
+def test_greeting_only_uses_first_response_template(tmp_path, monkeypatch, _fake_context):
+    from app import trajectory
+    p = _write_templates(tmp_path, [
+        {"id": "SPEC", "text": "亲亲混干皮推荐咱家修护套装~", "scene_major": "物流异常",
+         "scene_minor": "显示签收未收到", "intent": "咨询", "stage": "通用",
+         "required_slots": [], "optional_slots": [], "source": "history"},
+        {"id": "HELLO", "text": "在的~ 您先说说具体想咨询哪款，或遇到什么问题~",
+         "scene_major": "", "scene_minor": "", "intent": "其他", "stage": "首响",
+         "required_slots": [], "optional_slots": [], "source": "curated"},
+    ])
+    monkeypatch.setattr(suggestions, "HISTORY_FILE", p)
+    monkeypatch.setattr(suggestions, "CURATED_FILE", tmp_path / "none.json")
+    monkeypatch.setattr(trajectory, "get_messages", lambda sid: [
+        {"seq": 1, "role": "买家", "text": "在吗？啊"},
+    ])
+    suggestions.reload_templates()
+    out = suggestions.suggest("S1")
+    assert out["items"] and out["items"][0]["template_id"] == "HELLO"

@@ -8,7 +8,7 @@ import ContextDrawer from './panel/ContextDrawer.jsx'
 import BotHandoffButton from './panel/BotHandoffButton.jsx'
 
 const DEFAULT_PANEL_W = 560
-const MIN_PANEL_W = 460
+const MIN_PANEL_W = 500
 const MAX_PANEL_W = 820
 
 function initialPanelWidth() {
