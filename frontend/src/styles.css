@@ -1964,3 +1964,6 @@ body.col-resizing * { cursor: col-resize !important; user-select: none !importan
 }
 .pd-retract:hover { background: var(--rose-soft); }
 .pd-head { padding-left: 14px; }
+
+/* 抽屉收起时，左侧收回按钮不露出 */
+.panel-drawer:not(.open) .pd-retract { display: none; }
