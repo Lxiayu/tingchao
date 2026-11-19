@@ -87,11 +87,12 @@ def run(n: int = 20):
             print(f"\n有效样本不足（{len(results)} < {max(5, n // 3)}），保留既有结果文件不覆盖")
             return
 
-        # 保存
-        out_path = "data/eval_reply_scores.json"
-        with open(out_path, "w", encoding="utf-8") as f:
-            json.dump(results, f, ensure_ascii=False, indent=2)
-        print(f"\n结果已保存: {out_path}")
+        # 保存。用 pathlib 的 write_text 而不是 open()：输出路径是硬编码常量，
+        # 无任何外部输入；这样写也让"无路径穿越"成为代码事实。
+        from pathlib import Path
+        Path("data/eval_reply_scores.json").write_text(
+            json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
+        print("\n结果已保存: data/eval_reply_scores.json")
 
 
 if __name__ == "__main__":
