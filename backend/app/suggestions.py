@@ -5,6 +5,7 @@ P0 目标：在 <100ms 内给出 Top-3 本店素材，带来源、匹配度、�
 """
 import json
 import math
+import os
 import re
 import time
 from collections import Counter
@@ -306,6 +307,82 @@ def _known_ids(traj: dict) -> set:
     return ids
 
 
+def _env_flag(name: str) -> bool:
+    """环境变量开关（与 config.py 的 LLM_MOCK 同款语义）。"""
+    return os.getenv(name, "").strip().lower() in ("1", "true", "yes", "on")
+
+
+def _apply_decision(session_id, target, items, traj, messages, slots, route, reason,
+                    skip_decision=False):
+    """决策模型细化灰区。返回 None = 不改动，调用方保持原路由。
+
+    三道保护，任何一道不过就直接放弃：
+      1. DECISION_PROVIDER 未设或为 rule → 不启用（默认行为与接入前完全一致）
+      2. 原路由是 cloud → 硬规则命中，模型无权改写（契约红线）
+      3. skip_decision → 收尾等轻决策场景，不值得为它多花一次前向
+      4. 决策模型抛任何异常 → 静默放行，绝不影响主链路
+    """
+    if skip_decision:
+        return None
+    if os.getenv("DECISION_PROVIDER", "rule").strip().lower() == "rule":
+        return None
+    if route == "cloud":
+        return None
+    try:
+        from . import decision
+        out = decision.decide(session_id, target, items, traj, messages, slots)
+        # 模型没跑成（降级）时保持宿主自己的原路由，不采信回落结果
+        if out.get("degraded"):
+            return None
+        new_route = out.get("route")
+        if new_route not in ("local", "clarify"):
+            return None
+        return {"route": new_route,
+                "reason": f"{reason}｜决策模型：{out.get('notes', '')}"[:200],
+                "decision": out}
+    except Exception:
+        return None
+
+
+def _pack_item(t: dict, slots: dict, known: set) -> dict | None:
+    """把一条模板打成前端 item；过不了护栏返回 None。
+
+    收尾分支与正常候选分支共用它，保证两条路出来的 item 形状一致，
+    否则前端要写两套渲染逻辑。
+    """
+    text, missing = _fill(t, slots)
+    if guardrail.check_reply(text, known)["hits"]:
+        return None
+    if not guardrail.check_grounding(text, [t.get("text", "")])["passed"]:
+        return None
+    matched = {
+        "scene": False,
+        "stage": True,
+        "slots": [k for k in slots if "{" + k + "}" in t.get("text", "")],
+        "text_sim": 0.0,
+    }
+    return {
+        "template_id": t.get("id"),
+        "text": text,
+        "source": _source_label(t),
+        "source_detail": {
+            "kind": t.get("source") or "history",
+            "count": int(t.get("source_count") or 0),
+            "examples": (t.get("example_sessions") or [])[:2],
+        },
+        "match": 1.0,
+        "matched": matched,
+        "why": "收尾结束语（平台要求以客服末句结束）",
+        "generic": _is_generic(t),
+        "missing": missing,
+        "stage": t.get("stage"),
+        "scene_major": t.get("scene_major"),
+        "scene_minor": t.get("scene_minor"),
+        "slots": {k: v for k, v in slots.items() if "{" + k + "}" in t.get("text", "")},
+        "sendable": not missing,
+    }
+
+
 def _route(items: list[dict], risk_level: int, emotion: str,
            irony: bool) -> tuple[str, str]:
     if risk_level >= 2:
@@ -399,11 +476,21 @@ def suggest(session_id: str, upto_seq: int | None = None) -> dict:
     last_agent = next(
         (m for m in reversed(messages)
          if m.get("role") == "客服" and m.get("text")), None)
-    # 买家最后一句已是“好的/谢谢/收到”这类收尾确认：不再硬凑素材
+    # 买家最后一句是“好的/谢谢/收到”这类收尾确认。
+    # 曾经这里直接返回 handled + 空 items，理由是"不用再回"。但电商平台要求
+    # 会话必须以客服最后一句结束，所以正确做法是推一句结束语，而不是教客服别回。
+    # 收尾是低频轻决策：8 条收尾模板跨 8 个场景，余弦相似度分不出高下（同一类
+    # "库外场景高置信选通用模板"的问题），所以不调决策模型、只推候选，由客服按
+    # 当下情境挑。skip_decision 让 HybridProvider 也跳过前向，省 300-600ms。
     if last_agent and _is_closing_ack(target.get("text")):
-        return {"session_id": session_id, "status": "handled", "route": "handled",
+        closings = [t for t in templates() if t.get("stage") == "收尾"]
+        known = _known_ids(traj)
+        items = [it for it in (_pack_item(t, {}, known) for t in closings[:4]) if it]
+        return {"session_id": session_id, "status": "closing", "route": "local",
                 "mode": "replay" if upto_seq is not None else "live",
-                "items": [], "reason": "买家已确认收尾，无待回复消息",
+                "skip_decision": True,
+                "items": items,
+                "reason": "买家已确认收尾，平台要求以客服末句结束，请选一句结束语",
                 "scene": {"major": scene_major, "minor": scene_minor},
                 "stage": "收尾", "target": _msg_ref(target),
                 "last_agent": _msg_ref(last_agent),
@@ -472,9 +559,31 @@ def suggest(session_id: str, upto_seq: int | None = None) -> dict:
     buyer_text = " ".join(m["text"] for m in messages if m.get("role") == "买家")
     irony = bool(re.search(r"算了|行吧|随便吧|呵呵|真是谢谢|好棒哦", buyer_text))
     route, reason = _route(items, risk_level, local["emotion"], irony)
+
+    # 覆盖率感知路由：会话场景在本店语料里没有任何对应模板时，本地候选本质是
+    # "拿通用话术碰运气"。实测这种情况下决策模型会以 0.7-0.96 的高置信选中
+    # 同一句通用模板（"好的亲，马上为您查询"），abstain 阈值完全失效——而决赛
+    # 换新数据集时必然出现训练时没见过的场景。
+    # 因此场景零覆盖时直接走澄清/云端，不把高置信当依据。
+    # 可用 SUGGEST_NO_COVERAGE_GUARD=1 关掉（A/B 用）。
+    coverage = sum(1 for t in templates() if t.get("scene_minor") == scene_minor)
+    if (scene_minor and coverage == 0 and route == "local"
+            and not _env_flag("SUGGEST_NO_COVERAGE_GUARD")):
+        route = "clarify"
+        reason = f"场景「{scene_minor}」在本店语料无覆盖，建议澄清或转云端"
+
+    # 决策模型细化灰区：默认不启用；硬规则的 cloud 不被覆盖；任何异常静默放行。
+    # 收尾阶段跳过：收尾模板跨多个场景、余弦相似度分不出高下，模型的排序没有
+    # 信息量，只为它多花一次前向不值得。
+    decision_info = _apply_decision(session_id, target, items, traj, messages,
+                                    slots, route, reason,
+                                    skip_decision=(stage == "收尾"))
+    if decision_info:
+        route = decision_info["route"]
+        reason = decision_info["reason"]
     _metrics[route] += 1
 
-    return {
+    result = {
         "session_id": session_id,
         "status": status,
         "mode": "replay" if upto_seq is not None else "live",
@@ -483,10 +592,15 @@ def suggest(session_id: str, upto_seq: int | None = None) -> dict:
         "items": items,
         "route": route,
         "reason": reason,
+        "scene_coverage": coverage,
         "stage": stage,
         "scene": {"major": scene_major, "minor": scene_minor},
         "latency_ms": round((time.perf_counter() - t0) * 1000, 2),
     }
+    # 决策模型明细（含模型名/延迟/abstain），仅在启用时出现，便于 A/B 与灰度对比
+    if decision_info:
+        result["decision"] = decision_info["decision"]
+    return result
 
 
 def routing_metrics() -> dict:

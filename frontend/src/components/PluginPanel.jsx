@@ -51,6 +51,7 @@ const RAIL_ITEMS = [
   { key: 'escalation', icon: '🚨', label: '升级' },
   { key: 'compliance', icon: '⚖️', label: '合规' },
   { key: 'promises', icon: '📌', label: '承诺' },
+  { key: 'closing', icon: '🎀', label: '结束语' },
 ]
 
 function PanelRail({ active, onToggle, badges }) {

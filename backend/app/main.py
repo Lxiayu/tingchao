@@ -8,8 +8,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from pathlib import Path
 
 from . import (actions, botlog, db, trajectory, config, vision, rehearsal, scene,
-               sentiment, learning, handoff, emotion_forecast, workflow, phrases,
-               memory, promises, workbench, suggestions)
+               llm, sentiment, learning, handoff, emotion_forecast, workflow,
+               phrases, memory, promises, workbench, suggestions)
 from .agent import pipeline
 from .llm import usage_stats, degraded, use_mock, avg_latency_ms
 
@@ -30,7 +30,24 @@ workbench.init_workbench_tables()
 @app.get("/api/health")
 def health():
     return {"ok": True, "llm_mock": use_mock(), "degraded": degraded["active"],
-            "degraded_reason": degraded["reason"]}
+            "degraded_reason": degraded["reason"],
+            "main_model": llm.current_main_model(),
+            "main_model_options": ["qwen-plus", "qwen-flash"],
+            "model_usage": llm.model_usage()}
+
+
+@app.post("/api/llm/main-model")
+def set_main_model(body: dict):
+    """A/B 开关：运行时切换主档模型（qwen-plus / qwen-flash / default）。
+
+    放成接口而不是改 .env，是为了路演时能当场切、不用重启。
+    """
+    name = (body or {}).get("model")
+    try:
+        now = llm.set_main_model(name)
+    except Exception as e:
+        return {"ok": False, "error": str(e)}
+    return {"ok": True, "main_model": now}
 
 
 @app.get("/api/sessions")
@@ -487,6 +504,27 @@ def queue_list(filter: str = "all", limit: int = 50):
 def session_suggestions(session_id: str, upto_seq: int | None = None):
     """本地候选素材（0 token）：Top-3 + 槽位 + 路由。"""
     return suggestions.suggest(session_id, upto_seq)
+
+
+@app.get("/api/closings")
+def list_closings():
+    """结束语库（stage=收尾 的模板）。
+
+    右栏「结束语」卡片常驻展示，与具体会话无关——收尾是低频轻决策，
+    客服按当下情境点一条插入输入框即可，不需要也不应该由模型排序
+    （8 条收尾模板跨 8 个场景，余弦相似度分不出高下）。
+    """
+    items = []
+    for t in suggestions.templates():
+        if t.get("stage") != "收尾":
+            continue
+        items.append({
+            "template_id": t.get("id"),
+            "text": t.get("text") or t.get("example_reply") or "",
+            "scene_minor": t.get("scene_minor") or "",
+            "source": suggestions._source_label(t),
+        })
+    return {"items": items, "total": len(items)}
 
 
 @app.get("/api/sessions/{session_id}/sent-messages")

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { api } from '../../api.js'
-import { toast, truncate } from './utils.js'
+import { toast, truncate, useReply } from './utils.js'
 
 const TITLES = {
   trajectory: '买家全轨迹',
@@ -8,6 +8,7 @@ const TITLES = {
   escalation: '风险升级路径',
   compliance: '法律合规',
   promises: '服务承诺台账',
+  closing: '结束语',
 }
 
 function TrajectoryPanel({ trajectory, replayAt }) {
@@ -45,6 +46,39 @@ function TrajectoryPanel({ trajectory, replayAt }) {
           </div>
         ))}
       </div>
+    </>
+  )
+}
+
+function ClosingPanel() {
+  const [items, setItems] = useState([])
+
+  useEffect(() => {
+    api.closings().then(d => setItems(d.items || [])).catch(() => {})
+  }, [])
+
+  return (
+    <>
+      <p className="pd-note">
+        电商平台要求会话以客服最后一句结束。买家说完最后一句后，
+        点一条插入输入框，可再编辑后发送。
+      </p>
+      <p className="pd-note dim">
+        这些是 stage=收尾 的模板，跨多个场景，文本相似度分不出高下，
+        所以不交给模型排序——按当下情境点选即可。
+      </p>
+      <h4 className="pd-subtitle">可点选的结束语（{items.length}）</h4>
+      {items.map(it => (
+        <div className="mini-item closing-row" key={it.template_id}>
+          <button className="closing-insert" onClick={() => useReply(it.text)}
+                  title="插入并编辑">
+            {it.text}
+          </button>
+          <div className="mini-sub">
+            {it.scene_minor || '通用'} · {it.source} · {it.template_id}
+          </div>
+        </div>
+      ))}
     </>
   )
 }
@@ -362,6 +396,7 @@ export default function ContextDrawer({
         )}
         {active === 'compliance' && <CompliancePanel compliance={compliance} />}
         {active === 'promises' && <PromisePanel sessionId={sessionId} promises={promises} />}
+        {active === 'closing' && <ClosingPanel />}
       </div>
     </aside>
   )

@@ -69,6 +69,18 @@ export default function EmotionHero({ analysis, trajectory, session, replaySeq, 
             {scene?.major ? `${scene.major} / ${scene.minor}` : '场景识别中'}
             {a?.emotion_curve?.length > 1 && <span className="eh-sub-dot">逐句曲线 · 0 token</span>}
           </div>
+          {/* 当前轮情绪：决策模型（Piccolo）单 token 读出，与上面的会话级
+              情绪是两个问题——会话级看全程，当前轮只看买家最后一句。
+              官方语料里多数会话末句已缓和，所以两者经常不同，这不是矛盾。 */}
+          {a?.emotion_current && (
+            <div className="eh-sub eh-current">
+              当前轮 {a.emotion_current}
+              {a.emotion_current_confidence != null &&
+                <span className="eh-sub-dot">
+                  决策模型 · {(a.emotion_current_confidence * 100).toFixed(0)}%
+                </span>}
+            </div>
+          )}
         </div>
         <div className="eh-badges">
           <span className="eh-risk" style={{ background: risk.color }}>{risk.label}</span>

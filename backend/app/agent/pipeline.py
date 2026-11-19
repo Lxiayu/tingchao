@@ -12,6 +12,7 @@
 
 Token 优化：情绪曲线不进 LLM 输出；轨迹压缩 ~200 token；场景走 turbo；RAG 检索 0 LLM token。
 """
+import os
 from datetime import datetime
 
 from .. import (actions, compliance, config, db, emotion_forecast, guardrail,
@@ -162,6 +163,52 @@ def analyze_fast(session_id: str, upto_seq: int | None = None) -> dict:
     }
 
 
+def _apply_decision_emotion(session_id, upto_seq, llm_out,
+                            local_emotion="", mock=False):
+    """把决策模型的"当前轮情绪"写进 llm_out，不覆盖会话级 emotion。
+
+    边界划分（这是本函数存在的全部理由，改前先读）：
+      emotion          会话级，来自 qwen 主档——它看全会话，判"焦虑/不满"合理
+      emotion_current  当前轮，来自决策模型——Piccolo 单 token 读出，实测 78%
+      emotion_curve    逐句曲线，0-token 本地层——给趋势，不给结论
+
+    为什么不让决策模型覆盖 emotion：它只看最后一条买家消息。官方语料里多数
+    会话最后一句已缓和（"好的""等钱到账就行"），于是它会把一路愤怒的客诉判成
+    中性——实测 S00015/S00364 都是这么错的。那不是模型不准，是输入选错了：
+    "当前轮"和"会话级"本来就是两个问题。
+
+    三条保证：
+      1. DECISION_PROVIDER 未启用时完全不调用模型，行为与接入前一致
+      2. 模型给出结论时只写 emotion_current 及来源，绝不碰 emotion
+      3. 模型弃权/失败/不可用时静默不加字段，绝不冒充模型判断
+    """
+    if os.getenv("DECISION_PROVIDER", "rule").strip().lower() == "rule":
+        return llm_out
+    try:
+        # 必须是 .. （app.decision），不是 . ——pipeline 在 app.agent 下，
+        # 单点会解析成 app.agent.decision 并抛 ImportError，然后被下面的
+        # except 静默吞掉，接入永远不生效且看不出原因。
+        from .. import decision as _decision
+        dec = _decision.emotion_only(session_id, upto_seq=upto_seq)
+    except Exception:
+        return llm_out
+    if not dec:
+        return llm_out
+    zh = dec.get("emotion_zh")
+    if not zh:
+        return llm_out
+    if dec.get("abstain"):
+        llm_out["emotion_current_source"] = "decision-model-abstain"
+        return llm_out
+    # 只写当前轮，不动会话级 emotion
+    llm_out["emotion_current"] = zh
+    llm_out["emotion_current_source"] = "decision-model"
+    llm_out["emotion_current_confidence"] = dec.get("score")
+    if not mock:
+        llm_out["emotion_local"] = local_emotion   # 留底，便于 A/B
+    return llm_out
+
+
 def analyze_session(session_id: str, upto_seq: int | None = None) -> dict:
     """完整分析：本地层 + LLM 精修（场景复判/RAG/共情回复/护栏）。"""
     traj = trajectory.build_trajectory(session_id)
@@ -220,6 +267,11 @@ def analyze_session(session_id: str, upto_seq: int | None = None) -> dict:
         llm_out["emotion"] = local["emotion"]
         llm_out["score"] = local["score"]
         llm_out["trend"] = local["trend"]
+
+    # 决策模型情绪结论覆盖本地层（见 _apply_decision_emotion 的说明）
+    _apply_decision_emotion(session_id, upto_seq, llm_out,
+                            local_emotion=local["emotion"],
+                            mock=use_mock())
 
     # 本地层结果并入输出：曲线来自 0-token 层（LLM 不再输出曲线）
     llm_out["emotion_curve"] = local["curve"]

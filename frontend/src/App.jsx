@@ -45,6 +45,19 @@ export default function App() {
     api.health().then(setHealth).catch(() => {})
   }, [notify])
 
+  // 顶栏模型徽标点击后在 qwen-plus / qwen-flash 间轮换，切完重新拉 health。
+  // 这是路演时做 A/B 和成本对比的入口，不用重启、不用改 .env。
+  const cycleMainModel = () => {
+    const opts = (health && health.main_model_options) || ['qwen-plus', 'qwen-flash']
+    const cur = (health && health.main_model) || opts[0]
+    const next = opts[(opts.indexOf(cur) + 1) % opts.length]
+    api.setMainModel(next)
+      .then(() => api.health())
+      .then(setHealth)
+      .then(() => notify(`主档模型已切换：${next}`, 'success'))
+      .catch(() => notify('模型切换失败'))
+  }
+
   // 产品介绍：?intro=1 强制展示；?intro=0 关闭；首次访问自动展示一次
   useEffect(() => {
     const force = new URLSearchParams(window.location.search).get('intro')
@@ -161,9 +174,14 @@ export default function App() {
                     onClick={() => setView('dashboard')}>📊 看板</button>
           </div>
           {health && (
-            <span className={`mode-badge ${health.llm_mock ? 'mock' : 'live'}`}>
-              {health.llm_mock ? '演示模式（本地规则层）' : 'Qwen 已接入'}
-            </span>
+            <button
+              className={`mode-badge clickable ${health.llm_mock ? 'mock' : 'live'}`}
+              onClick={cycleMainModel}
+              title="点击切换主档模型（qwen-plus / qwen-flash），用于 A/B 与成本对比">
+              {health.llm_mock ? '演示模式（本地规则层）'
+                                : `Qwen 已接入 · ${health.main_model || 'qwen-flash'}`}
+              {!health.llm_mock && <span className="badge-swap">⇄</span>}
+            </button>
           )}
           <button className="intro-trigger" onClick={() => setShowIntro(true)}>✦ 产品介绍</button>
           <span className="shop-name">测试美妆旗舰店</span>

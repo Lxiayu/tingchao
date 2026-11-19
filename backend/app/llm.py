@@ -79,6 +79,36 @@ def _retryable(exc: Exception) -> bool:
     return status not in (400, 401, 403, 404)
 
 
+# 运行时模型覆盖：A/B 开关用。只覆盖 main 档（情绪理解/回复生成）——light 档
+# 已经是 flash，heavy 档预留。切换直接写 TIER_MODEL['main']，单一事实来源。
+def set_main_model(name: str | None) -> str:
+    """切换主档模型，返回切换后的名字。传 None 或 'default' 恢复配置默认值。
+
+    注意：必须写回 TIER_MODEL['main']，而不是另存一份——双源真相会让
+    current_main_model() 返回新值而其他读 TIER_MODEL 的地方拿到旧值，
+    表现为"切换成功但模型没变"。
+    """
+    if not name or name.strip().lower() == 'default':
+        TIER_MODEL['main'] = config.MODEL_MAIN
+    else:
+        TIER_MODEL['main'] = name.strip()
+    return TIER_MODEL['main']
+
+
+def current_main_model() -> str:
+    return TIER_MODEL['main']
+
+
+def model_usage() -> dict:
+    """分模型用量与延迟，供前端 A/B 面板展示（成本论证要的数字）。"""
+    out = {}
+    for name, st in usage_stats["by_model"].items():
+        out[name] = dict(st)
+    out["_avg_latency_ms"] = avg_latency_ms()
+    out["_calls"] = usage_stats["calls"]
+    return out
+
+
 def chat(system: str, user: str, tier: str = "main", json_mode: bool = False,
          temperature: float = 0.3, max_tokens: int = 1024) -> str:
     if config.LLM_MOCK:
@@ -87,7 +117,7 @@ def chat(system: str, user: str, tier: str = "main", json_mode: bool = False,
     if degraded["active"] and _degraded_in_cooldown():
         return _mock_reply(system, user, json_mode)
 
-    model = TIER_MODEL[tier]
+    model = current_main_model() if tier == "main" else TIER_MODEL[tier]
     kwargs = {}
     if json_mode:
         kwargs["response_format"] = {"type": "json_object"}

@@ -278,9 +278,17 @@ def run_etl(xlsx_path=XLSX_PATH, db_path=DB_PATH):
     con.commit()
     # 换数据集自动更新商品目录知识文档（避免旧商品名残留）
     export_product_catalog(con)
+    # 表名是本函数内的硬编码白名单，不是外部输入。写成字面量而不是 f-string，
+    # 让"这里没有拼接 SQL"成为代码本身的事实，而不是靠阅读者推断。
     stats = {
-        t: con.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0]
-        for t in ("chat_messages", "orders", "tickets", "sessions")
+        "chat_messages": con.execute(
+            "SELECT COUNT(*) FROM chat_messages").fetchone()[0],
+        "orders": con.execute(
+            "SELECT COUNT(*) FROM orders").fetchone()[0],
+        "tickets": con.execute(
+            "SELECT COUNT(*) FROM tickets").fetchone()[0],
+        "sessions": con.execute(
+            "SELECT COUNT(*) FROM sessions").fetchone()[0],
     }
     con.close()
     # 回填工作台字段（平台/SLA/最后消息/回复状态）；仅对默认库执行

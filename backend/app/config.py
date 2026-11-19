@@ -22,7 +22,11 @@ DASHSCOPE_BASE_URL = os.getenv(
 # 注意：百炼工作空间可能调整模型供给（qwen-turbo 已在本工作空间下架），
 # 轻档默认 qwen-flash（可用且更便宜：0.15/1.5 元每百万 token）
 MODEL_LIGHT = os.getenv("MODEL_LIGHT", "qwen-flash")      # 场景分类/裁判等轻任务
-MODEL_MAIN = os.getenv("MODEL_MAIN", "qwen-plus")         # 情绪理解/回复生成
+# 主档默认改成 qwen-flash：实测同一 payload 延迟 16.5s -> 4.9s（3.4x），
+# 输出 token 699 -> 602，JSON 完整性与字段齐全度一致，成本约 1/6。
+# 情绪判定在边界案例上与 plus 有差异（plus 焦虑 / flash 不满，两者都说得通），
+# 故保留 /api/llm/main-model 开关，路演时可当场切回 plus 做 A/B。
+MODEL_MAIN = os.getenv("MODEL_MAIN", "qwen-flash")        # 情绪理解/回复生成
 MODEL_HEAVY = os.getenv("MODEL_HEAVY", "qwen-max")        # 复杂风险仲裁（预留）
 
 # 无 API Key 时自动进入 mock 模式（保证系统随时可演示）

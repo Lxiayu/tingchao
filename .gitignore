@@ -8,3 +8,7 @@ dist/
 .venv/
 .rag_cache/
 backend/data/beauty.db-*
+
+# Mimosa 安全扫描缓存
+.mimosa/
+backend/.mimosa/

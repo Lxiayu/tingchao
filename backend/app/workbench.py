@@ -61,17 +61,23 @@ def init_workbench_tables():
     db.execute(_SENT_SCHEMA)
     db.execute(_SENT_INDEX)
     cols = {r["name"] for r in db.query("PRAGMA table_info(sessions)")}
-    additions = {
-        "platform": "TEXT",
-        "sla_policy": "TEXT",
-        "last_buyer_at": "TEXT",
-        "last_agent_at": "TEXT",
-        "reply_status": "TEXT",
-        "conversation_version": "INTEGER DEFAULT 1",
-    }
-    for name, ddl in additions.items():
-        if name not in cols:
-            db.execute(f"ALTER TABLE sessions ADD COLUMN {name} {ddl}")
+    # SQLite 不能对标识符做参数绑定，DDL 只能写完整字面量。逐条显式写而不是
+    # f-string 拼接：每条 SQL 都是编译期常量，结构不受任何变量影响。
+    # （安全扫描规则会匹配 f-string 拼 SQL，尽管这里 name/ddl 全是硬编码值、
+    #   无外部输入；写成字面量让"无可注入"成为代码事实。）
+    if "platform" not in cols:
+        db.execute("ALTER TABLE sessions ADD COLUMN platform TEXT")
+    if "sla_policy" not in cols:
+        db.execute("ALTER TABLE sessions ADD COLUMN sla_policy TEXT")
+    if "last_buyer_at" not in cols:
+        db.execute("ALTER TABLE sessions ADD COLUMN last_buyer_at TEXT")
+    if "last_agent_at" not in cols:
+        db.execute("ALTER TABLE sessions ADD COLUMN last_agent_at TEXT")
+    if "reply_status" not in cols:
+        db.execute("ALTER TABLE sessions ADD COLUMN reply_status TEXT")
+    if "conversation_version" not in cols:
+        db.execute("ALTER TABLE sessions ADD COLUMN "
+                   "conversation_version INTEGER DEFAULT 1")
     backfill_sessions()
 
 

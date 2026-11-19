@@ -6,6 +6,8 @@ export default function SessionList({ sessions, sessionsAt, current, onSelect })
   const [filter, setFilter] = useState('all')
   const [kw, setKw] = useState('')
   const [nowTick, setNowTick] = useState(Date.now())
+  // sessionsAt 是宿主拿到会话列表的时间戳；为 0 说明首次请求还没回来
+  const loading = !sessionsAt
 
   useEffect(() => {
     const t = setInterval(() => setNowTick(Date.now()), 1000)
@@ -44,6 +46,11 @@ export default function SessionList({ sessions, sessionsAt, current, onSelect })
         </div>
       </div>
       <div className="list-scroll">
+        {/* 首屏 /api/sessions 要为每个会话建轨迹并查库，实测 2-3s 才返回。
+            这期间旧文案显示"没有符合条件的会话"，会被误读成"没有对话"，
+            用户往往要靠点一下筛选按钮触发重渲染才发现数据其实到了。
+            区分"还在加载"和"真的没有"，别把空窗渲染成空结果。 */}
+        {loading && <div className="list-empty">正在加载会话…</div>}
         {filtered.map(s => {
           const meta = RISK_META[s.risk_level] || RISK_META[0]
           const pending = s.reply_status === 'pending'
@@ -82,7 +89,8 @@ export default function SessionList({ sessions, sessionsAt, current, onSelect })
             </div>
           )
         })}
-        {filtered.length === 0 && <div className="list-empty">没有符合条件的会话</div>}
+        {!loading && filtered.length === 0 &&
+          <div className="list-empty">没有符合条件的会话</div>}
       </div>
     </aside>
   )

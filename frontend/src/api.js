@@ -40,7 +40,9 @@ async function post(path, body) {
 
 export const api = {
   health: () => get('/health'),
+  setMainModel: (model) => post('/llm/main-model', { model }),
   sessions: () => get('/sessions'),
+  closings: () => get('/closings'),
   queue: (filter = 'all', limit = 50) =>
     get(`/queue?filter=${encodeURIComponent(filter)}&limit=${limit}`),
   sentMessages: (id) => get(`/sessions/${id}/sent-messages`),

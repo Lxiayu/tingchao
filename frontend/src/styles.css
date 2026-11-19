@@ -16,6 +16,12 @@ body {
 .mode-badge { font-size: 11px; padding: 2px 8px; border-radius: 10px; }
 .mode-badge.mock { background: #faad14; color: #262626; }
 .mode-badge.live { background: #52c41a; }
+.mode-badge.clickable {
+  border: none; cursor: pointer; display: inline-flex;
+  align-items: center; gap: 5px; transition: filter .15s ease;
+}
+.mode-badge.clickable:hover { filter: brightness(1.12); }
+.mode-badge .badge-swap { font-size: 10px; opacity: .8; }
 .shop-name { font-size: 12px; opacity: .85; }
 
 /* ---- 三栏 ---- */
@@ -1596,6 +1602,8 @@ body.col-resizing * { cursor: col-resize !important; user-select: none !importan
   display: flex; align-items: center; gap: 7px; flex-wrap: wrap;
 }
 .eh-sub-dot { color: #b9a8b3; font-size: 9px; }
+.eh-current { color: #8a6b7d; }
+.eh-current .eh-sub-dot { color: #b08fa5; }
 .eh-badges { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
 .eh-risk { color: #fff; font-size: 10px; padding: 2px 7px; border-radius: 999px; font-weight: 600; }
 .eh-platform {
@@ -1967,3 +1975,25 @@ body.col-resizing * { cursor: col-resize !important; user-select: none !importan
 
 /* 抽屉收起时，左侧收回按钮不露出 */
 .panel-drawer:not(.open) .pd-retract { display: none; }
+
+/* ── 结束语抽屉（panel-rail → ContextDrawer）────────────────────
+   平台要求会话以客服末句结束。收尾是低频轻决策：8 条收尾模板跨 8 个场景，
+   余弦相似度分不出高下，所以不交决策模型排序，列出来由客服点选插入。 */
+.pd-note {
+  font-size: 11px; color: var(--ink-2); line-height: 1.7;
+  margin: 0 0 6px; padding: 8px 10px;
+  background: #fdf7f4; border-left: 2px solid var(--rose); border-radius: 0 6px 6px 0;
+}
+.pd-note.dim { color: var(--ink-3); background: #f8f6f5; border-left-color: #d8cfc9; }
+.closing-row { display: block; }
+.closing-insert {
+  display: block; width: 100%; text-align: left;
+  background: #fff; border: 1px solid #f0e2dc; border-radius: 8px;
+  padding: 8px 10px; font-size: 11.5px; color: var(--ink-1);
+  line-height: 1.6; cursor: pointer;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.closing-insert:hover {
+  border-color: var(--rose);
+  box-shadow: 0 3px 10px rgba(176, 74, 99, .14);
+}
